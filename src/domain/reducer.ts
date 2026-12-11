@@ -2,16 +2,22 @@ import { appendDigit, appendPoint, completeEntry } from './entry.ts';
 import type { Key, Operator } from './keys.ts';
 import { initialState, type State } from './state.ts';
 
-/** FR-10: complete the entry (FR-8) and append the operator. `×` `÷` wait for Increment 3. */
+/**
+ * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
+ * `×` `÷` wait for Increment 3.
+ */
 function pressOperator(state: State, op: Operator): State {
-  if ((op === '+' || op === '−') && state.entry !== '') {
+  if (op !== '+' && op !== '−') return state;
+  if (state.entry !== '') {
     return {
       ...state,
       terms: [...state.terms, { operand: completeEntry(state.entry), op }],
       entry: '',
     };
   }
-  return state;
+  const last = state.terms.at(-1);
+  if (last === undefined) return state;
+  return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
 /**
