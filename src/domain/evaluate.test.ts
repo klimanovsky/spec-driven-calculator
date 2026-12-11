@@ -52,4 +52,10 @@ describe('evaluate', () => {
 
     expect(result.toFixed()).toBe('100000000000.499999999995');
   });
+
+  it('[FR-1][FR-3] multiplies typed decimals exactly: 1.5 × 4 = 6', () => {
+    const result = evaluate({ terms: [{ operand: '1.5', op: '×' }], last: '4' });
+
+    expect(result.toFixed()).toBe('6');
+  });
 });

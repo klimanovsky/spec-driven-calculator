@@ -1,13 +1,13 @@
 import { Dec } from './decimal.ts';
 import type { Operator } from './keys.ts';
 
-/** The operators evaluate handles in Increment 2. Widened to `Operator` with `×` `÷` in Increment 3. */
+/** `+` and `−`, applied after `×` and `÷` (FR-2). */
 export type AdditiveOperator = Extract<Operator, '+' | '−'>;
 
 /** A completed operand (text exactly as typed, ADR-0004) and the operator after it. */
 export interface Term {
   readonly operand: string;
-  readonly op: AdditiveOperator;
+  readonly op: Operator;
 }
 
 /**
@@ -23,14 +23,20 @@ export interface Expression {
  * One entry per operator. A missing key is a compile error, so this is exhaustive without a
  * `switch` default that coverage could never reach (like an EnumMap that must be complete).
  */
-const APPLY: Readonly<Record<AdditiveOperator, (a: Dec, b: Dec) => Dec>> = {
+const APPLY: Readonly<Record<Operator, (a: Dec, b: Dec) => Dec>> = {
   '+': (a, b) => a.plus(b),
   '−': (a, b) => a.minus(b),
+  '×': (a, b) => {
+    throw new Error(`×: not implemented (${a.toFixed()}, ${b.toFixed()})`);
+  },
+  '÷': (a, b) => {
+    throw new Error(`÷: not implemented (${a.toFixed()}, ${b.toFixed()})`);
+  },
 };
 
 interface Pending {
   readonly total: Dec;
-  readonly op: AdditiveOperator;
+  readonly op: Operator;
 }
 
 /** Left to right (FR-2), exact decimals (FR-3). */
