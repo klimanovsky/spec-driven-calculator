@@ -93,14 +93,27 @@ describe('reduce', () => {
     expect(reduce(state, { type: 'equals' })).toBe(state);
   });
 
-  it.each<Key>([
-    { type: 'operator', op: '×' },
-    { type: 'operator', op: '÷' },
-    { type: 'sign' },
-    { type: 'backspace' },
-  ])('[D-24] leaves the state unchanged for a key whose increment has not started: %o', (key) => {
-    expect(reduce(initialState, key)).toBe(initialState);
+  it.each<[string, State, State]>([
+    [
+      'after an entry, × is appended: 5 ×',
+      { kind: 'editing', terms: [], entry: '5' },
+      { kind: 'editing', terms: [{ operand: '5', op: '×' }], entry: '' },
+    ],
+    [
+      'after +, × replaces it: 2 + × gives 2 ×',
+      { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '' },
+      { kind: 'editing', terms: [{ operand: '2', op: '×' }], entry: '' },
+    ],
+  ])('[FR-10][FR-11] × works like + and −: %s', (_title, state, expected) => {
+    expect(reduce(state, { type: 'operator', op: '×' })).toEqual(expected);
   });
+
+  it.each<Key>([{ type: 'sign' }, { type: 'backspace' }])(
+    '[D-24] leaves the state unchanged for a key whose increment has not started: %o',
+    (key) => {
+      expect(reduce(initialState, key)).toBe(initialState);
+    },
+  );
 
   const result: State = {
     kind: 'result',
