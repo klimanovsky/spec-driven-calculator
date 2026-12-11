@@ -79,4 +79,25 @@ describe('reduce', () => {
   ])('[D-24] leaves the state unchanged for a key whose increment has not started: %o', (key) => {
     expect(reduce(initialState, key)).toBe(initialState);
   });
+
+  const result: State = {
+    kind: 'result',
+    expression: { terms: [{ operand: '2', op: '+' }], last: '3' },
+    value: new Dec('5'),
+  };
+
+  it('[FR-19] AC after a result returns the initial state', () => {
+    expect(reduce(result, { type: 'clear' })).toBe(initialState);
+  });
+
+  it.each<Key>([
+    { type: 'digit', digit: '7' },
+    { type: 'point' },
+    { type: 'operator', op: '+' },
+    { type: 'equals' },
+    { type: 'sign' },
+    { type: 'backspace' },
+  ])('[D-24] after a result, a key of Increments 4 and 5 leaves the state unchanged: %o', (key) => {
+    expect(reduce(result, key)).toBe(result);
+  });
 });
