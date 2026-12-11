@@ -33,4 +33,8 @@ describe('entry', () => {
   it('[FR-7] the leading 0 of an entry starting with 0. does not count: 0.00000000001 then 2 gives 0.000000000012', () => {
     expect(appendDigit('0.00000000001', '2')).toBe('0.000000000012');
   });
+
+  it('[FR-7] the point does not count: 12345678901. then 2 gives 12345678901.2', () => {
+    expect(appendDigit('12345678901.', '2')).toBe('12345678901.2');
+  });
 });
