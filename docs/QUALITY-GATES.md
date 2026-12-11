@@ -352,3 +352,14 @@ Stored as `.github/rulesets/main.json` and applied once in Increment 0 (an "ask"
 | Everything CI's `verify` job runs | `pnpm verify` |
 | End-to-end | `pnpm test:e2e` |
 | One gate | `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm test` · `pnpm trace` |
+
+## 10. Implementation notes (Increment 0)
+
+The committed files are authoritative. Where they differ from the design above:
+
+- **L1 paths.** `Edit(...)` rules use `/`-anchored patterns (`Edit(/docs/SPEC.md)`), which anchor at the project root whatever the current directory ([permissions docs](https://code.claude.com/docs/en/permissions)). Added to **allow:** `pnpm install --frozen-lockfile`, `pnpm exec prettier *`, WebFetch for `docs.docker.com` and `hub.docker.com`. Added to **ask:** `.prettierignore`, `Dockerfile`, `compose.yaml`. Added to **deny:** `git push * -f*`, `git commit * -n *`.
+- **G-3 scope.** `pnpm trace` requires tagged tests only for IDs of increments marked `In progress` or `Done` in PLAN §5 (author's decision; SPEC v0.3).
+- **Gate tests.** `tests/lint/architecture.test.ts` lints snippets in memory to prove that the NFR-15, NFR-16 and NFR-20 rules, `noInlineConfig` and the `.only`/`.skip` ban actually fire. `scripts/trace.test.ts` covers the trace parser with fixture docs.
+- **Prettier scope.** Markdown is in `.prettierignore`: Prettier would re-pad every table in SPEC, PLAN and the ADRs and hide real changes in review diffs. Code, JSON, CSS and YAML are checked.
+- **L4.** A third job, `docker`, builds the images, runs `pnpm verify` in the container and serves the app (NFR-23, ADR-0009). It is not in the ruleset's required checks.
+- **Lint extras.** `@typescript-eslint/switch-exhaustiveness-check` (exhaustive switches over unions), `no-restricted-syntax` for default exports in `src/`, `no-restricted-globals` for network APIs in `src/` (NFR-16) and for `Number`, `parseFloat`, `parseInt` and `Math` in `src/domain/` (ADR-0005).
