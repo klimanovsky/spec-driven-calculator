@@ -1,3 +1,5 @@
+import type { Dec } from './decimal.ts';
+
 /**
  * Display text for the domain (FR-27 … FR-29). The only place, with view.ts, that builds
  * display strings.
@@ -9,4 +11,9 @@ export function formatEntry(entry: string): string {
   const integer = point === -1 ? entry : entry.slice(0, point);
   const rest = point === -1 ? '' : entry.slice(point);
   return integer.replace(/\B(?=(\d{3})+$)/g, ',') + rest;
+}
+
+/** FR-28, fixed notation (Increment 2; scientific notation comes with Increment 6). */
+export function formatResult(value: Dec): string {
+  throw new Error(`formatResult: not implemented (${value.toString()})`);
 }
