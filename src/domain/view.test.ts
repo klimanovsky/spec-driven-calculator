@@ -23,4 +23,19 @@ describe('view', () => {
     } satisfies State;
     expect(view(state)).toEqual({ main: '2.5', secondary: '1.50 + 1 =' });
   });
+
+  it.each<[string, State, string]>([
+    ['2 + 0.', { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '0.' }, '2 + 0.'],
+    ['0 +', { kind: 'editing', terms: [{ operand: '0', op: '+' }], entry: '' }, '0 +'],
+    [
+      '1,234 − 5',
+      { kind: 'editing', terms: [{ operand: '1234', op: '−' }], entry: '5' },
+      '1,234 − 5',
+    ],
+  ])(
+    '[FR-26][FR-29] while editing, the main line shows the whole expression: %s',
+    (_label, state, main) => {
+      expect(view(state)).toEqual({ main, secondary: '' });
+    },
+  );
 });
