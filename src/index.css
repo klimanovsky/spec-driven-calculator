@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens from SPEC §4.2 (ADR-0006). Light values in :root, dark values under
+ * prefers-color-scheme (NFR-11, no toggle). Mapped to utilities with @theme inline, so markup
+ * uses semantic classes only (bg-key, text-accent), never raw palette classes.
+ */
+:root {
+  --page-bg: #f4f4f5;
+  --body-bg: #ffffff;
+  --text: #18181b;
+  --text-secondary: #52525b;
+  --key-bg: #e4e4e7;
+  --key-fn-bg: #d4d4d8;
+  --accent: #1d4ed8;
+  --on-accent: #ffffff;
+  --focus-ring: #1d4ed8;
+  --error: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #09090b;
+    --body-bg: #18181b;
+    --text: #fafafa;
+    --text-secondary: #a1a1aa;
+    --key-bg: #27272a;
+    --key-fn-bg: #3f3f46;
+    --accent: #60a5fa;
+    --on-accent: #09090b;
+    --focus-ring: #60a5fa;
+    --error: #f87171;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page-bg);
+  --color-body: var(--body-bg);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-key: var(--key-bg);
+  --color-key-fn: var(--key-fn-bg);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-focus-ring: var(--focus-ring);
+  --color-error: var(--error);
+  --radius-calc: 12px;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}

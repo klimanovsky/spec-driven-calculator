@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+pnpm-workspace.yaml
+dist/
+coverage/
+playwright-report/
+test-results/
+# Hand-written Markdown (SPEC, PLAN, ADRs, CLAUDE.md): Prettier would re-pad every table and
+# rewrap prose, which hides real changes in review diffs. Called out in PR #1 for the author.
+*.md
