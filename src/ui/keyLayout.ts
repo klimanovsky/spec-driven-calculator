@@ -1,4 +1,4 @@
-import type { Key } from '../domain/keys.ts';
+import type { Digit, Key } from '../domain/keys.ts';
 
 /** How a key looks (SPEC §4.2 tokens): digits and operators on key-bg, functions on key-fn-bg. */
 export type KeyVariant = 'digit' | 'operator' | 'function' | 'equals';
@@ -14,7 +14,7 @@ export interface KeySpec {
   readonly wide?: boolean;
 }
 
-const digit = (d: Extract<Key, { type: 'digit' }>['digit']): KeySpec => ({
+const digit = (d: Digit): KeySpec => ({
   key: { type: 'digit', digit: d },
   label: d,
   name: d,
