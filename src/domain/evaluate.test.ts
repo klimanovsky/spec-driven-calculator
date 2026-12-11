@@ -5,13 +5,13 @@ describe('evaluate', () => {
   it('[FR-1][FR-3] adds two typed decimals exactly: 0.1 + 0.2 = 0.3', () => {
     const result = evaluate({ terms: [{ operand: '0.1', op: '+' }], last: '0.2' });
 
-    expect(result.toString()).toBe('0.3');
+    expect(result.toFixed()).toBe('0.3');
   });
 
   it('[FR-1][FR-3] subtracts two typed decimals exactly: 0.3 − 0.1 = 0.2', () => {
     const result = evaluate({ terms: [{ operand: '0.3', op: '−' }], last: '0.1' });
 
-    expect(result.toString()).toBe('0.2');
+    expect(result.toFixed()).toBe('0.2');
   });
 
   it('[FR-2] applies operators of equal precedence left to right: 10 − 4 − 3 = 3', () => {
@@ -23,13 +23,13 @@ describe('evaluate', () => {
       last: '3',
     });
 
-    expect(result.toString()).toBe('3');
+    expect(result.toFixed()).toBe('3');
   });
 
   it('[FR-13] an expression with a single operand evaluates to that operand: 5 = 5', () => {
     const result = evaluate({ terms: [], last: '5' });
 
-    expect(result.toString()).toBe('5');
+    expect(result.toFixed()).toBe('5');
   });
 
   it('[FR-3] + and − never round, even past 20 significant digits: 0.000000000001 + 100000000000 − 100000000000 = 0.000000000001', () => {

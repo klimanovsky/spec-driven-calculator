@@ -36,10 +36,10 @@ interface Pending {
 /** Left to right (FR-2), exact decimals (FR-3). */
 export function evaluate({ terms, last }: Expression): Dec {
   const [first, ...others] = terms;
-  if (first === undefined) return new Dec(last);
+  if (first === undefined) return Dec.parse(last);
   const pending = others.reduce<Pending>(
-    (acc, term) => ({ total: APPLY[acc.op](acc.total, new Dec(term.operand)), op: term.op }),
-    { total: new Dec(first.operand), op: first.op },
+    (acc, term) => ({ total: APPLY[acc.op](acc.total, Dec.parse(term.operand)), op: term.op }),
+    { total: Dec.parse(first.operand), op: first.op },
   );
-  return APPLY[pending.op](pending.total, new Dec(last));
+  return APPLY[pending.op](pending.total, Dec.parse(last));
 }

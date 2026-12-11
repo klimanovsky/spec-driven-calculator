@@ -57,7 +57,7 @@ describe('reduce', () => {
     expect(reduce(state, { type: 'equals' })).toEqual({
       kind: 'result',
       expression: { terms: [{ operand: '5', op: '−' }], last: '5' },
-      value: new Dec('0'),
+      value: Dec.parse('0'),
     });
   });
 
@@ -83,7 +83,7 @@ describe('reduce', () => {
   const result: State = {
     kind: 'result',
     expression: { terms: [{ operand: '2', op: '+' }], last: '3' },
-    value: new Dec('5'),
+    value: Dec.parse('5'),
   };
 
   it('[FR-19] AC after a result returns the initial state', () => {

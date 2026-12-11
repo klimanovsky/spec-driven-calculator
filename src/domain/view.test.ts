@@ -19,7 +19,7 @@ describe('view', () => {
     const state = {
       kind: 'result',
       expression: { terms: [{ operand: '1.50', op: '+' }], last: '1' },
-      value: new Dec('2.5'),
+      value: Dec.parse('2.5'),
     } satisfies State;
     expect(view(state)).toEqual({ main: '2.5', secondary: '1.50 + 1 =' });
   });

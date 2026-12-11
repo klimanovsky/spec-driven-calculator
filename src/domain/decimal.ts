@@ -1,10 +1,49 @@
 /**
- * The only module that imports decimal.js (ADR-0005). A private configuration, never the global
- * `Decimal.set`. decimal.js rounds every operation to `precision` significant digits, so `+ − ×`
- * use the maximum (1e9) and are exact (FR-3), like BigDecimal with MathContext.UNLIMITED.
- * Increment 3 adds a 20-digit HALF_UP context for `÷` only (D-3).
+ * The only module that imports decimal.js (ADR-0005). It exposes only what the domain needs, so no
+ * caller can reach `toNumber()` or other float exits, and switching libraries touches one file.
+ * Like a Java value class wrapping a BigDecimal it never hands out.
  */
 import Decimal from 'decimal.js';
 
-export const Dec = Decimal.clone({ precision: 1e9, rounding: Decimal.ROUND_HALF_UP });
-export type Dec = InstanceType<typeof Dec>;
+/**
+ * A private configuration, never the global `Decimal.set`. decimal.js rounds every operation to
+ * `precision` significant digits, so `+ − ×` use the maximum (1e9) and are exact (FR-3), like
+ * MathContext.UNLIMITED. Increment 3 adds a 20-digit HALF_UP context for `÷` only (D-3).
+ */
+const Exact = Decimal.clone({ precision: 1e9, rounding: Decimal.ROUND_HALF_UP });
+type Exact = InstanceType<typeof Exact>;
+
+/** An exact decimal number. Immutable: every operation returns a new value. */
+export class Dec {
+  private readonly value: Exact;
+
+  private constructor(value: Exact) {
+    this.value = value;
+  }
+
+  /** A completed operand, exactly as typed (FR-8). */
+  static parse(text: string): Dec {
+    return new Dec(new Exact(text));
+  }
+
+  plus(other: Dec): Dec {
+    return new Dec(this.value.plus(other.value));
+  }
+
+  minus(other: Dec): Dec {
+    return new Dec(this.value.minus(other.value));
+  }
+
+  abs(): Dec {
+    return new Dec(this.value.abs());
+  }
+
+  isNegative(): boolean {
+    return this.value.isNegative();
+  }
+
+  /** Plain notation, never an exponent; the shortest exact form, so no trailing zeros. */
+  toFixed(): string {
+    return this.value.toFixed();
+  }
+}
