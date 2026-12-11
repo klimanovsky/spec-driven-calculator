@@ -9,5 +9,5 @@ export function appendDigit(entry: string, digit: Digit): string {
 }
 
 export function appendPoint(entry: string): string {
-  throw new Error(`appendPoint: not implemented (${entry})`);
+  return entry === '' ? '0.' : entry + '.';
 }
