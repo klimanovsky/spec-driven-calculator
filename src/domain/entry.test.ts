@@ -25,4 +25,8 @@ describe('entry', () => {
   it('[FR-6] a point on an entry that already has one is ignored: 5. then . stays 5.', () => {
     expect(appendPoint('5.')).toBe('5.');
   });
+
+  it('[FR-7] a 13th digit is ignored: 123456789012 then 3 stays 123456789012', () => {
+    expect(appendDigit('123456789012', '3')).toBe('123456789012');
+  });
 });
