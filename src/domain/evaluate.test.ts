@@ -13,4 +13,16 @@ describe('evaluate', () => {
 
     expect(result.toString()).toBe('0.2');
   });
+
+  it('[FR-2] applies operators of equal precedence left to right: 10 − 4 − 3 = 3', () => {
+    const result = evaluate({
+      first: '10',
+      rest: [
+        { op: '−', operand: '4' },
+        { op: '−', operand: '3' },
+      ],
+    });
+
+    expect(result.toString()).toBe('3');
+  });
 });
