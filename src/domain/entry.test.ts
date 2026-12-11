@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendDigit, appendPoint } from './entry.ts';
+import { appendDigit, appendPoint, completeEntry } from './entry.ts';
 
 describe('entry', () => {
   it('[FR-5] appends a digit to the entry: 1 then 0 gives 10', () => {
@@ -36,5 +36,9 @@ describe('entry', () => {
 
   it('[FR-7] the point does not count: 12345678901. then 2 gives 12345678901.2', () => {
     expect(appendDigit('12345678901.', '2')).toBe('12345678901.2');
+  });
+
+  it('[FR-8] completing an entry removes a trailing point: 5. becomes 5', () => {
+    expect(completeEntry('5.')).toBe('5');
   });
 });
