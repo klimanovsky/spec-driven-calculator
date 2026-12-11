@@ -3,14 +3,19 @@ import type { Key } from './keys.ts';
 import { reduce } from './reducer.ts';
 import { initialState } from './state.ts';
 
-describe('reduce (skeleton, ADR-0004)', () => {
+describe('reduce', () => {
   it('[FR-19] AC returns the initial state', () => {
     expect(reduce(initialState, { type: 'clear' })).toBe(initialState);
   });
 
+  it('[FR-5] a digit is appended to the entry', () => {
+    expect(reduce(initialState, { type: 'digit', digit: '7' })).toEqual({
+      kind: 'editing',
+      entry: '7',
+    });
+  });
+
   it.each<Key>([
-    { type: 'digit', digit: '7' },
-    { type: 'point' },
     { type: 'operator', op: '+' },
     { type: 'equals' },
     { type: 'sign' },
