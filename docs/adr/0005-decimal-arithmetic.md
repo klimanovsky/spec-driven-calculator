@@ -22,8 +22,9 @@ With big.js, a division like `1e-90 ÷ 3` would need a decimal-places setting th
 ## Decision
 
 - Use **decimal.js**, a runtime dependency allowed by NFR-21.
-- `src/domain/decimal.ts` is the **only** module that imports it (ESLint `no-restricted-imports` everywhere else). It exports a configured class made with `Decimal.clone({ precision: 20, rounding: Decimal.ROUND_HALF_UP })`. It never calls the global `Decimal.set`, so there is no shared mutable configuration. Java analogy: a private `MathContext(20, RoundingMode.HALF_UP)` used by every `BigDecimal.divide`.
-- The adapter exposes only what the domain needs: parse from typed text, `plus`, `minus`, `times`, `div`, `toSignificantDigits(12)`, `isZero`, `abs`, `cmp`, exponent and digits for formatting.
+- `src/domain/decimal.ts` is the **only** module that imports it (ESLint `no-restricted-imports` everywhere else). It uses private configurations made with `Decimal.clone`, never the global `Decimal.set`, so there is no shared mutable configuration.
+- **Two contexts** (amended 2026-12-11, review R1 of PR #6, author's decision). decimal.js rounds the result of *every* operation to `precision` significant digits ([docs](https://mikemcl.github.io/decimal.js/#precision)), not only division. A single 20-digit context therefore rounded sums: `0.000000000001 + 100000000000 − 100000000000` gave `0`. So `+ − ×` use `precision: 1e9`, the library maximum, which is exact for any typed operands (Java: `MathContext.UNLIMITED`). `÷` alone uses `precision: 20, rounding: ROUND_HALF_UP` (Java: `MathContext(20, RoundingMode.HALF_UP)`), added in Increment 3.
+- **A narrow adapter** (amended 2026-12-11, review R3 of PR #6, author's decision). The adapter does not export the decimal.js class. It exports a `Dec` value class with a private constructor that exposes only what the domain uses: `parse` for typed text, `plus`, `minus`, `abs`, `isNegative` and `toFixed` for formatting. Later increments add `times`, `div`, `toSignificantDigits(12)`, `isZero`, `cmp`, exponent and digits as their tests need them. No caller can reach `toNumber()` or `valueOf()`.
 - Operands never pass through JavaScript `number`. A lint rule bans `Number(` and `parseFloat` in `src/domain/`.
 
 ## Consequences
