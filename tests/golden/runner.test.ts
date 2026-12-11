@@ -76,7 +76,7 @@ describe('golden runner', () => {
       'equals',
       'toggle sign',
       'backspace',
-      'all clear',
+      'AC, all clear',
     ]);
   });
 });

@@ -5,7 +5,7 @@
 | Field | Value |
 |---|---|
 | Status | Approved at G1; amended at G2 and in Increment 0 |
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-11 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -23,6 +23,7 @@
 | 0.1 | 2026-12-11 | First version, from the requirements interview. |
 | 0.2 | 2026-12-11 | G2 decisions: pnpm 12 replaces npm and Node 26 is the LTS (D-20, NFR-22, G-1…G-3, G-5, §7); decimal.js chosen (D-2); test tools fixed (D-13, D-23, ADR-0007); new D-28 (Tailwind CSS v4) and D-29 (guardrails, PR-only `main`, public repository); G-4 withdrawn from the MVP and Firefox/WebKit end-to-end moved to the backlog (NFR-17, G-5); Q-1…Q-5 answered. See `docs/PLAN.md` and `docs/adr/`. |
 | 0.3 | 2026-12-11 | Increment 0 decisions: G-3 requires tagged tests only for requirements of increments that are In progress or Done in `docs/PLAN.md` §5 (the others are listed as planned); Q-6 answered and the Docker path moved into Increment 0 (NFR-23, ADR-0009); D-21 Accepted after the `docker` CI job passed on PR #1. |
+| 0.4 | 2026-12-11 | NFR-2: the `AC` button's accessible name becomes "AC, all clear" (was "all clear"), so the name contains the visible label (WCAG 2.5.3; axe `label-content-name-mismatch` failed NFR-8 in Increment 1). Author's decision. |
 
 ---
 
@@ -386,7 +387,7 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 | ID | Requirement | Derives from | Verified |
 |---|---|---|---|
 | NFR-1 | The app shall conform to WCAG 2.2 level AA. | D-13 | T (NFR-2…8), I |
-| NFR-2 | Every button shall have an accessible name: digits by their digit; `.` "decimal point"; `+` "plus"; `−` "minus"; `×` "times"; `÷` "divided by"; `=` "equals"; `±` "toggle sign"; `⌫` "backspace"; `AC` "all clear". | D-13 | T |
+| NFR-2 | Every button shall have an accessible name: digits by their digit; `.` "decimal point"; `+` "plus"; `−` "minus"; `×` "times"; `÷` "divided by"; `=` "equals"; `±` "toggle sign"; `⌫` "backspace"; `AC` "AC, all clear" (the name contains the visible label, WCAG 2.5.3). | D-13 | T |
 | NFR-3 | The main line shall be a polite, atomic live region, so changes are announced. Error messages shall be announced immediately (`role="alert"`). | D-13 | T |
 | NFR-4 | Every focusable element shall have a visible focus indicator: a 2 px outline with a 2 px offset, at least 3:1 against the surrounding background. Tab order shall follow the visual order of the keys. | D-13 | T, I |
 | NFR-5 | Text contrast shall be at least 4.5:1 in both themes (values in §4.2). | D-13 | T, I |

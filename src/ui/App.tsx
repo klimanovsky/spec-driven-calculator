@@ -1,8 +1,16 @@
+import { useReducer } from 'react';
+import { reduce } from '../domain/reducer.ts';
+import { initialState } from '../domain/state.ts';
+import { view } from '../domain/view.ts';
+import { Display } from './Display.tsx';
+import { Keypad } from './Keypad.tsx';
+
 /**
- * Walking skeleton (Increment 0): the page shell and a display showing 0.
- * Increment 1 replaces the hard-coded value with view(state) from the domain (ADR-0004).
+ * The calculator: the domain reducer behind React's useReducer (ADR-0004). The UI renders
+ * view(state) and turns presses into Keys; it holds no calculator logic.
  */
 export function App() {
+  const [state, dispatch] = useReducer(reduce, initialState);
   return (
     <main className="bg-page text-text flex min-h-dvh items-center justify-center p-4 font-sans">
       <section
@@ -12,9 +20,8 @@ export function App() {
         <h1 id="calc-title" className="sr-only">
           Calculator
         </h1>
-        <output aria-label="Display" className="block text-right text-[2.5rem] break-all">
-          0
-        </output>
+        <Display model={view(state)} />
+        <Keypad onKey={dispatch} />
       </section>
     </main>
   );
