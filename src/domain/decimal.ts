@@ -34,6 +34,10 @@ export class Dec {
     return new Dec(this.value.minus(other.value));
   }
 
+  times(other: Dec): Dec {
+    return new Dec(this.value.times(other.value));
+  }
+
   abs(): Dec {
     return new Dec(this.value.abs());
   }
