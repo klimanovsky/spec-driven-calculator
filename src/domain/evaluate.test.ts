@@ -25,4 +25,10 @@ describe('evaluate', () => {
 
     expect(result.toString()).toBe('3');
   });
+
+  it('[FR-13] an expression with a single operand evaluates to that operand: 5 = 5', () => {
+    const result = evaluate({ first: '5', rest: [] });
+
+    expect(result.toString()).toBe('5');
+  });
 });
