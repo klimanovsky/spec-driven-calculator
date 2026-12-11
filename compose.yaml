@@ -1,0 +1,14 @@
+# Docker path (NFR-23). `docker compose up` serves the production build on http://localhost:${PORT:-8080}.
+# `docker compose run --rm verify` runs `pnpm verify` in the container.
+services:
+  app:
+    build:
+      context: .
+      target: app
+    ports:
+      - '${PORT:-8080}:8080'
+  verify:
+    build:
+      context: .
+      target: verify
+    profiles: [verify]
