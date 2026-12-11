@@ -5,5 +5,5 @@
 
 /** A typed entry or operand: en-US grouping in the integer part, fraction exactly as typed. */
 export function formatEntry(entry: string): string {
-  throw new Error(`formatEntry: not implemented (${entry})`);
+  return entry.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
