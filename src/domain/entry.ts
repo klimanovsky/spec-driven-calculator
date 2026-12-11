@@ -7,3 +7,7 @@ import type { Digit } from './keys.ts';
 export function appendDigit(entry: string, digit: Digit): string {
   return entry === '0' ? digit : entry + digit;
 }
+
+export function appendPoint(entry: string): string {
+  throw new Error(`appendPoint: not implemented (${entry})`);
+}
