@@ -5,5 +5,5 @@ import type { Digit } from './keys.ts';
  * the empty string is the empty entry.
  */
 export function appendDigit(entry: string, digit: Digit): string {
-  return entry + digit;
+  return entry === '0' ? digit : entry + digit;
 }
