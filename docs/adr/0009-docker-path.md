@@ -1,6 +1,6 @@
 # ADR-0009: Docker path: pnpm image to build, unprivileged nginx to serve
 
-- **Status:** Accepted (D-21 stays "Pending verification" until the `docker` CI job is green)
+- **Status:** Accepted (D-21 Accepted after the `docker` CI job passed on PR #1)
 - **Date:** 2026-12-11
 - **Spec links:** D-21, NFR-23; answers Q-6
 

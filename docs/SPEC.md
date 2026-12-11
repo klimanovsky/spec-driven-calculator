@@ -22,7 +22,7 @@
 |---|---|---|
 | 0.1 | 2026-12-11 | First version, from the requirements interview. |
 | 0.2 | 2026-12-11 | G2 decisions: pnpm 12 replaces npm and Node 26 is the LTS (D-20, NFR-22, G-1…G-3, G-5, §7); decimal.js chosen (D-2); test tools fixed (D-13, D-23, ADR-0007); new D-28 (Tailwind CSS v4) and D-29 (guardrails, PR-only `main`, public repository); G-4 withdrawn from the MVP and Firefox/WebKit end-to-end moved to the backlog (NFR-17, G-5); Q-1…Q-5 answered. See `docs/PLAN.md` and `docs/adr/`. |
-| 0.3 | 2026-12-11 | Increment 0 decisions: G-3 requires tagged tests only for requirements of increments that are In progress or Done in `docs/PLAN.md` §5 (the others are listed as planned); Q-6 answered and the Docker path moved into Increment 0 (D-21, NFR-23, ADR-0009). |
+| 0.3 | 2026-12-11 | Increment 0 decisions: G-3 requires tagged tests only for requirements of increments that are In progress or Done in `docs/PLAN.md` §5 (the others are listed as planned); Q-6 answered and the Docker path moved into Increment 0 (NFR-23, ADR-0009); D-21 Accepted after the `docker` CI job passed on PR #1. |
 
 ---
 
@@ -488,7 +488,7 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-18 | Mobile-first; 4-column grid; maximum width; long values shrink, then wrap. | Desktop-first. | Calculators are used on phones; no clipping. | Accepted | NFR-6, NFR-12 |
 | D-19 | English UI, README and spec. | Hebrew UI with right-to-left layout; English plus a Hebrew summary. | Consistent with the code and transcript; no right-to-left work. | Accepted | NFR-14 |
 | D-20 | pnpm 12 path with pinned Node 26 LTS, lockfile and a single `verify` command (amended in v0.2: pnpm instead of npm). | npm. | A single `verify` command, like `mvn verify`; pnpm for strict dependency isolation (author's choice at G2). Node version: Q-4 closed (ADR-0002). | Accepted | NFR-22 |
-| D-21 | Docker path in addition to pnpm. | pnpm only. | Reviewers without Node can run the app and the gates. Base image: Q-6 answered (ADR-0009); Accepted once the `docker` CI job is green. | Pending verification | NFR-23 |
+| D-21 | Docker path in addition to pnpm. | pnpm only. | Reviewers without Node can run the app and the gates. Base image: Q-6 answered (ADR-0009); verified by the `docker` CI job (builds the images, runs `pnpm verify` in the container, serves the app). | Accepted | NFR-23 |
 | D-22 | Deploy to GitHub Pages. | No live URL; another host. | Reviewers can try the app without installing anything. Requirements: Q-5 answered (public repository, Actions deployment). The author confirms before the first public push. | Pending verification | NFR-24 |
 | D-23 | Test strategy: domain unit tests, property-based tests, component tests, end-to-end tests; gates G-1 … G-5. | Without mutation and property tests; minimal. | Shows the methodology; the gates check the tests, not only the code. Tools: Q-3 closed (ADR-0007). Mutation testing (G-4) is in the backlog since v0.2. | Accepted | NFR-8, NFR-19, §6 |
 | D-24 | Architecture: the domain is a pure state machine `(state, key) → state` plus an evaluator and a formatter, with no React or DOM imports. The UI is a thin layer; buttons and keyboard send the same key actions. | Logic inside React components. | Follows from D-1: the domain can be tested in isolation, like a plain Java domain package with no framework dependency. | Proposed | NFR-20, NFR-21 |

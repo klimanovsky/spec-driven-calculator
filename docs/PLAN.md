@@ -184,5 +184,5 @@ Not scheduled and not detailed. Picked up only after Increment 11, with the auth
 | Q-1 | Answered: `/export [filename]` exports a session as plain text | Procedure written in Increment 11 |
 | Q-2, Q-3, Q-4 | Closed (ADR-0005, ADR-0007, ADR-0002) | — |
 | Q-5 | Answered: public repo; Pages from Actions; `base` = `/<repo>/` | Increment 10 |
-| Q-6 | Answered in Increment 0 (ADR-0009) | D-21 becomes Accepted once the `docker` CI job is green |
+| Q-6 | Answered in Increment 0 (ADR-0009) | Closed: D-21 Accepted after the `docker` CI job passed on PR #1 |
 | Q-7, Q-8 | Open (author's decision) | Increment 11 |
