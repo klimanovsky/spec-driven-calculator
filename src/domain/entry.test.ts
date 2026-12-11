@@ -17,4 +17,8 @@ describe('entry', () => {
   it('[FR-6] a point on an empty entry gives 0.', () => {
     expect(appendPoint('')).toBe('0.');
   });
+
+  it('[FR-6] a point after digits is appended: 5 then . gives 5.', () => {
+    expect(appendPoint('5')).toBe('5.');
+  });
 });
