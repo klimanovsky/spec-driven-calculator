@@ -1,5 +1,7 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config.ts';
+// One list of test locations for Vitest and `pnpm trace` (G-3), so counted tests are run tests.
+import { DOMAIN_TEST_GLOBS, UI_TEST_GLOBS } from './scripts/test-globs.ts';
 
 // Vitest 5: inline `test.projects` (https://vitest.dev/guide/projects); coverage is global and
 // configured at the root (https://vitest.dev/config/coverage). Thresholds per QUALITY-GATES §2 (G-2).
@@ -13,12 +15,7 @@ export default mergeConfig(
           test: {
             name: 'domain',
             environment: 'node',
-            include: [
-              'src/domain/**/*.test.ts',
-              'tests/golden/**/*.test.ts',
-              'tests/lint/**/*.test.ts',
-              'scripts/**/*.test.ts',
-            ],
+            include: DOMAIN_TEST_GLOBS,
           },
         },
         {
@@ -26,7 +23,7 @@ export default mergeConfig(
           test: {
             name: 'ui',
             environment: 'jsdom',
-            include: ['src/ui/**/*.test.tsx'],
+            include: UI_TEST_GLOBS,
             setupFiles: ['tests/setup/ui.ts'],
           },
         },

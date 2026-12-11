@@ -8,6 +8,8 @@ const isCI = process.env.CI !== undefined;
 
 export default defineConfig({
   testDir: 'e2e',
+  // Same match as E2E_TEST_GLOBS in scripts/test-globs.ts (the default would also run *.test.ts).
+  testMatch: '**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,

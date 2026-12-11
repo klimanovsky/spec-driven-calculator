@@ -11,6 +11,7 @@
  *  4. PLAN §5 names an ID the SPEC does not define, or has an unknown status.
  */
 import { globSync, readFileSync } from 'node:fs';
+import { RUN_TEST_GLOBS, TEST_LIKE_GLOBS, unrunTestFiles } from './test-globs.ts';
 
 const ID_FAMILIES = 'SRC|DL|FR|NFR|D|G|Q';
 const ID = new RegExp(`\\b(?:${ID_FAMILIES})-\\d+\\b`, 'g');
@@ -157,8 +158,18 @@ export function citedIds(testSource: string): string[] {
   return ids;
 }
 
-export function trace(spec: SpecIndex, plan: PlanIndex, cited: readonly string[]): TraceReport {
-  const errors = [...plan.errors];
+export function trace(
+  spec: SpecIndex,
+  plan: PlanIndex,
+  cited: readonly string[],
+  unrunFiles: readonly string[] = [],
+): TraceReport {
+  const errors = [
+    ...plan.errors,
+    ...unrunFiles.map(
+      (file) => `${file} is a test file that no test project runs (scripts/test-globs.ts)`,
+    ),
+  ];
   const citedSet = new Set(cited);
 
   for (const id of [...citedSet].sort(compareIds)) {
@@ -189,13 +200,6 @@ function compareIds(a: string, b: string): number {
   return fa === fb ? Number(na) - Number(nb) : fa.localeCompare(fb);
 }
 
-export const TEST_GLOBS = [
-  'src/**/*.test.{ts,tsx}',
-  'tests/**/*.test.ts',
-  'scripts/**/*.test.ts',
-  'e2e/**/*.spec.ts',
-];
-
 /** IDs from golden rows: their titles are built at runtime, so they're read from the JSON. */
 export function goldenIds(json: string): string[] {
   const data: unknown = JSON.parse(json);
@@ -210,12 +214,13 @@ export function goldenIds(json: string): string[] {
 function main(): number {
   const spec = parseSpec(readFileSync('docs/SPEC.md', 'utf8'));
   const plan = parsePlan(readFileSync('docs/PLAN.md', 'utf8'));
-  const files = globSync(TEST_GLOBS);
+  // Only files a test project runs count toward G-3; stray test files are an error (R1, PR #1).
+  const files = globSync(RUN_TEST_GLOBS);
   const cited = [
     ...files.flatMap((file) => citedIds(readFileSync(file, 'utf8'))),
     ...goldenIds(readFileSync('tests/golden/acceptance.json', 'utf8')),
   ];
-  const report = trace(spec, plan, cited);
+  const report = trace(spec, plan, cited, unrunTestFiles(globSync(TEST_LIKE_GLOBS)));
 
   console.log('G-3 traceability');
   console.log(

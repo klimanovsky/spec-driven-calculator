@@ -90,6 +90,13 @@ describe('trace (G-3)', () => {
     expect(report.errors).toEqual(['D-5 (Accepted) is not referenced by any FR, NFR or gate']);
   });
 
+  it('[G-3] fails for test files that no test project runs', () => {
+    const report = trace(spec, plan, ['FR-1', 'NFR-1', 'NFR-3'], ['src/ui/keymap.spec.ts']);
+    expect(report.errors).toContain(
+      'src/ui/keymap.spec.ts is a test file that no test project runs (scripts/test-globs.ts)',
+    );
+  });
+
   it('[G-3] fails for missing tests, unknown cited IDs and unknown plan IDs', () => {
     const badPlan = { ...plan, all: new Set([...plan.all, 'FR-99']) };
     const report = trace(spec, badPlan, ['FR-1', 'FR-42']);
