@@ -58,8 +58,8 @@ describe('App', () => {
     for (const name of ['1', 'decimal point', '5', '0', 'plus', '1', 'equals']) {
       await user.click(screen.getByRole('button', { name }));
     }
-    expect(screen.getByTestId('display-main')).toHaveTextContent('2.5');
-    expect(screen.getByTestId('display-secondary')).toHaveTextContent('1.50 + 1 =');
+    expect(screen.getByTestId('display-main')).toHaveTextContent(/^2\.5$/);
+    expect(screen.getByTestId('display-secondary')).toHaveTextContent(/^1\.50 \+ 1 =$/);
   });
 
   it('[NFR-8] has no axe violations', async () => {
