@@ -11,16 +11,32 @@ describe('reduce', () => {
   it('[FR-5] a digit is appended to the entry', () => {
     expect(reduce(initialState, { type: 'digit', digit: '7' })).toEqual({
       kind: 'editing',
+      terms: [],
       entry: '7',
     });
   });
 
   it('[FR-6] a point is added to the entry', () => {
-    expect(reduce(initialState, { type: 'point' })).toEqual({ kind: 'editing', entry: '0.' });
+    expect(reduce(initialState, { type: 'point' })).toEqual({
+      kind: 'editing',
+      terms: [],
+      entry: '0.',
+    });
+  });
+
+  it('[FR-10][FR-8] an operator after an entry completes it and appends the operator', () => {
+    expect(
+      reduce({ kind: 'editing', terms: [], entry: '5.' }, { type: 'operator', op: '+' }),
+    ).toEqual({
+      kind: 'editing',
+      terms: [{ operand: '5', op: '+' }],
+      entry: '',
+    });
   });
 
   it.each<Key>([
-    { type: 'operator', op: '+' },
+    { type: 'operator', op: '×' },
+    { type: 'operator', op: '÷' },
     { type: 'equals' },
     { type: 'sign' },
     { type: 'backspace' },

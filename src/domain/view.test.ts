@@ -8,6 +8,9 @@ describe('view', () => {
   });
 
   it('[FR-26][FR-27] while editing, the main line shows the formatted entry: 1234 shows 1,234', () => {
-    expect(view({ kind: 'editing', entry: '1234' })).toEqual({ main: '1,234', secondary: '' });
+    expect(view({ kind: 'editing', terms: [], entry: '1234' })).toEqual({
+      main: '1,234',
+      secondary: '',
+    });
   });
 });
