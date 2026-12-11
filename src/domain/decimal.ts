@@ -46,6 +46,11 @@ export class Dec {
     return new Dec(new Exact(Division.div(this.value, other.value)));
   }
 
+  /** Half-up, ties away from zero (FR-4), like BigDecimal.round(new MathContext(n, HALF_UP)). */
+  toSignificantDigits(digits: number): Dec {
+    return new Dec(this.value.toSignificantDigits(digits, Decimal.ROUND_HALF_UP));
+  }
+
   abs(): Dec {
     return new Dec(this.value.abs());
   }

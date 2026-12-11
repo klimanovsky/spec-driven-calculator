@@ -21,6 +21,9 @@ function pressOperator(state: Editing, op: Operator): State {
   return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
+/** FR-4: the final result is rounded half-up to 12 significant digits. */
+const RESULT_DIGITS = 12;
+
 /**
  * FR-13: complete the entry (FR-8), evaluate, and show the result. FR-14: with no entry (an empty
  * expression, or one ending with an operator), nothing changes.
@@ -28,7 +31,11 @@ function pressOperator(state: Editing, op: Operator): State {
 function pressEquals(state: Editing): State {
   if (state.entry === '') return state;
   const expression = { terms: state.terms, last: completeEntry(state.entry) };
-  return { kind: 'result', expression, value: evaluate(expression) };
+  return {
+    kind: 'result',
+    expression,
+    value: evaluate(expression).toSignificantDigits(RESULT_DIGITS),
+  };
 }
 
 /** SPEC §3.9, Editing row. */
