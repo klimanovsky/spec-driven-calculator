@@ -43,6 +43,14 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-12] an operator on an empty expression makes 0 the first operand: + gives 0 +', () => {
+    expect(reduce(initialState, { type: 'operator', op: '+' })).toEqual({
+      kind: 'editing',
+      terms: [{ operand: '0', op: '+' }],
+      entry: '',
+    });
+  });
+
   it.each<Key>([
     { type: 'operator', op: '×' },
     { type: 'operator', op: '÷' },
