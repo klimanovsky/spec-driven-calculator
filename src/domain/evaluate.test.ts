@@ -31,4 +31,25 @@ describe('evaluate', () => {
 
     expect(result.toString()).toBe('5');
   });
+
+  it('[FR-3] + and − never round, even past 20 significant digits: 0.000000000001 + 100000000000 − 100000000000 = 0.000000000001', () => {
+    const result = evaluate({
+      terms: [
+        { operand: '0.000000000001', op: '+' },
+        { operand: '100000000000', op: '−' },
+      ],
+      last: '100000000000',
+    });
+
+    expect(result.toFixed()).toBe('0.000000000001');
+  });
+
+  it('[FR-3] a sum with 24 significant digits is exact: 100000000000 + 0.499999999995 = 100000000000.499999999995', () => {
+    const result = evaluate({
+      terms: [{ operand: '100000000000', op: '+' }],
+      last: '0.499999999995',
+    });
+
+    expect(result.toFixed()).toBe('100000000000.499999999995');
+  });
 });
