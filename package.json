@@ -17,6 +17,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run --coverage",
     "trace": "node scripts/trace.ts",
+    "evals": "node scripts/evals.ts",
     "verify": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm trace && pnpm build",
     "test:e2e": "playwright test",
     "prepare": "husky"

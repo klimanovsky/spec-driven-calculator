@@ -13,3 +13,4 @@ Short records of the decisions that shape the code, the toolchain and the delive
 | [0007](0007-testing-double-loop.md) | Testing: double loop with golden evals outside and unit TDD inside | Accepted | D-23, D-13, G-2, G-3, G-5 |
 | [0008](0008-guardrails-and-delivery.md) | Guardrails and delivery: agent rules, hooks, PR-only `main` | Accepted | D-22, D-29, G-1, G-5 |
 | [0009](0009-docker-path.md) | Docker path: pnpm image to build, unprivileged nginx to serve | Accepted | D-21, NFR-23, Q-6 |
+| [0010](0010-golden-evals-runner.md) | Golden evals: every case up front, one runner at two levels, scoped by increment (amends 0007) | Accepted | D-23, G-2, G-3, G-5, FR-1 … FR-32 |

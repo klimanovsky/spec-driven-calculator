@@ -1,1 +1,795 @@
-[]
+[
+  {
+    "case": "FR-2/01",
+    "id": "FR-2",
+    "also": ["FR-1", "FR-13", "FR-29"],
+    "increment": 3,
+    "keys": "2 + 3 × 4 =",
+    "main": "14",
+    "secondary": "2 + 3 × 4 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-2/02",
+    "id": "FR-2",
+    "also": ["FR-1"],
+    "increment": 3,
+    "keys": "10 − 4 − 3 =",
+    "main": "3",
+    "secondary": "10 − 4 − 3 ="
+  },
+  {
+    "case": "FR-2/03",
+    "id": "FR-2",
+    "also": ["FR-1"],
+    "increment": 3,
+    "keys": "8 ÷ 4 ÷ 2 =",
+    "main": "1",
+    "secondary": "8 ÷ 4 ÷ 2 ="
+  },
+  {
+    "case": "FR-2/04",
+    "id": "FR-2",
+    "increment": 3,
+    "keys": "2 × 3 + 4 × 5 =",
+    "main": "26",
+    "secondary": "2 × 3 + 4 × 5 ="
+  },
+  {
+    "case": "FR-2/05",
+    "id": "FR-2",
+    "increment": 3,
+    "keys": "7 ÷ 2 =",
+    "main": "3.5",
+    "secondary": "7 ÷ 2 ="
+  },
+  {
+    "case": "FR-3/01",
+    "id": "FR-3",
+    "increment": 2,
+    "keys": "0.1 + 0.2 =",
+    "main": "0.3",
+    "e2e": true
+  },
+  {
+    "case": "FR-3/02",
+    "id": "FR-3",
+    "increment": 3,
+    "keys": "1 ÷ 3 × 3 =",
+    "main": "1"
+  },
+  {
+    "case": "FR-3/03",
+    "id": "FR-3",
+    "increment": 2,
+    "keys": "0.3 − 0.1 =",
+    "main": "0.2"
+  },
+  {
+    "case": "FR-4/01",
+    "id": "FR-4",
+    "increment": 3,
+    "keys": "1 ÷ 3 =",
+    "main": "0.333333333333",
+    "e2e": true
+  },
+  {
+    "case": "FR-4/02",
+    "id": "FR-4",
+    "increment": 3,
+    "keys": "2 ÷ 3 =",
+    "main": "0.666666666667"
+  },
+  {
+    "case": "FR-4/03",
+    "id": "FR-4",
+    "also": ["FR-9", "FR-29"],
+    "increment": 5,
+    "keys": "2 ± ÷ 3 =",
+    "main": "−0.666666666667"
+  },
+  {
+    "case": "FR-4/04",
+    "id": "FR-4",
+    "also": ["FR-28"],
+    "increment": 6,
+    "keys": "999999999999 + 0.5 =",
+    "main": "1e+12"
+  },
+  {
+    "case": "FR-5/01",
+    "id": "FR-5",
+    "increment": 1,
+    "keys": "0 5",
+    "main": "5",
+    "e2e": true
+  },
+  {
+    "case": "FR-5/02",
+    "id": "FR-5",
+    "increment": 1,
+    "keys": "0 0",
+    "main": "0"
+  },
+  {
+    "case": "FR-5/03",
+    "id": "FR-5",
+    "increment": 1,
+    "keys": "1 0 0",
+    "main": "100"
+  },
+  {
+    "case": "FR-6/01",
+    "id": "FR-6",
+    "increment": 1,
+    "keys": ".",
+    "main": "0.",
+    "e2e": true
+  },
+  {
+    "case": "FR-6/02",
+    "id": "FR-6",
+    "increment": 1,
+    "keys": "5 . . 2",
+    "main": "5.2"
+  },
+  {
+    "case": "FR-6/03",
+    "id": "FR-6",
+    "also": ["FR-10"],
+    "increment": 2,
+    "keys": "2 + .",
+    "main": "2 + 0."
+  },
+  {
+    "case": "FR-7/01",
+    "id": "FR-7",
+    "also": ["FR-27"],
+    "increment": 1,
+    "keys": "1234567890123",
+    "main": "123,456,789,012",
+    "e2e": true
+  },
+  {
+    "case": "FR-7/02",
+    "id": "FR-7",
+    "increment": 1,
+    "keys": "0.0000000000012",
+    "main": "0.000000000001"
+  },
+  {
+    "case": "FR-8/01",
+    "id": "FR-8",
+    "also": ["FR-10"],
+    "increment": 2,
+    "keys": "5 . +",
+    "main": "5 +",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-8/02",
+    "id": "FR-8",
+    "also": ["FR-10"],
+    "increment": 5,
+    "keys": "0.5 ± ⌫ +",
+    "main": "0 +",
+    "secondary": ""
+  },
+  {
+    "case": "FR-8/03",
+    "id": "FR-8",
+    "also": ["FR-13"],
+    "increment": 2,
+    "keys": "1.50 + 1 =",
+    "main": "2.5",
+    "secondary": "1.50 + 1 ="
+  },
+  {
+    "case": "FR-9/01",
+    "id": "FR-9",
+    "also": ["FR-29"],
+    "increment": 5,
+    "keys": "5 ±",
+    "main": "−5",
+    "e2e": true
+  },
+  {
+    "case": "FR-9/02",
+    "id": "FR-9",
+    "increment": 5,
+    "keys": "5 ± ±",
+    "main": "5"
+  },
+  {
+    "case": "FR-9/03",
+    "id": "FR-9",
+    "increment": 5,
+    "keys": "±",
+    "main": "0"
+  },
+  {
+    "case": "FR-9/04",
+    "id": "FR-9",
+    "increment": 5,
+    "keys": "0 ±",
+    "main": "0"
+  },
+  {
+    "case": "FR-9/05",
+    "id": "FR-9",
+    "increment": 5,
+    "keys": "2 × ±",
+    "main": "2 ×"
+  },
+  {
+    "case": "FR-9/06",
+    "id": "FR-9",
+    "also": ["FR-29"],
+    "increment": 5,
+    "keys": "2 × 3 ±",
+    "main": "2 × −3"
+  },
+  {
+    "case": "FR-11/01",
+    "id": "FR-11",
+    "increment": 3,
+    "keys": "2 + ×",
+    "main": "2 ×",
+    "e2e": true
+  },
+  {
+    "case": "FR-11/02",
+    "id": "FR-11",
+    "increment": 3,
+    "keys": "2 + × 3 =",
+    "main": "6"
+  },
+  {
+    "case": "FR-11/03",
+    "id": "FR-11",
+    "increment": 3,
+    "keys": "2 × −",
+    "main": "2 −"
+  },
+  {
+    "case": "FR-12/01",
+    "id": "FR-12",
+    "increment": 2,
+    "keys": "+",
+    "main": "0 +",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-12/02",
+    "id": "FR-12",
+    "increment": 2,
+    "keys": "+ 5 =",
+    "main": "5",
+    "secondary": "0 + 5 ="
+  },
+  {
+    "case": "FR-13/01",
+    "id": "FR-13",
+    "also": ["FR-26"],
+    "increment": 2,
+    "keys": "5 =",
+    "main": "5",
+    "secondary": "5 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-13/02",
+    "id": "FR-13",
+    "also": ["FR-26"],
+    "increment": 2,
+    "keys": "5 − 5 =",
+    "main": "0",
+    "secondary": "5 − 5 ="
+  },
+  {
+    "case": "FR-14/01",
+    "id": "FR-14",
+    "also": ["FR-26"],
+    "increment": 2,
+    "keys": "=",
+    "main": "0",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-14/02",
+    "id": "FR-14",
+    "increment": 2,
+    "keys": "2 + =",
+    "main": "2 +",
+    "secondary": ""
+  },
+  {
+    "case": "FR-15/01",
+    "id": "FR-15",
+    "increment": 4,
+    "keys": "2 + 3 = 7",
+    "main": "7",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-15/02",
+    "id": "FR-15",
+    "increment": 4,
+    "keys": "2 + 3 = .",
+    "main": "0.",
+    "secondary": ""
+  },
+  {
+    "case": "FR-16/01",
+    "id": "FR-16",
+    "increment": 4,
+    "keys": "2 + 3 = × 2 =",
+    "main": "10",
+    "secondary": "5 × 2 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-17/01",
+    "id": "FR-17",
+    "increment": 4,
+    "keys": "2 + 3 = =",
+    "main": "5",
+    "secondary": "2 + 3 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-18/01",
+    "id": "FR-18",
+    "also": ["FR-26"],
+    "increment": 5,
+    "keys": "2 + 3 = ±",
+    "main": "−5",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-18/02",
+    "id": "FR-18",
+    "also": ["FR-16"],
+    "increment": 5,
+    "keys": "2 + 3 = ± × 2 =",
+    "main": "−10",
+    "secondary": "−5 × 2 ="
+  },
+  {
+    "case": "FR-16/02",
+    "id": "FR-16",
+    "increment": 4,
+    "keys": "1 ÷ 3 = × 3 =",
+    "main": "0.999999999999",
+    "secondary": "0.333333333333 × 3 ="
+  },
+  {
+    "case": "FR-20/01",
+    "id": "FR-20",
+    "increment": 5,
+    "keys": "123 ⌫",
+    "main": "12",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-20/02",
+    "id": "FR-20",
+    "increment": 5,
+    "keys": "2 + 3 ⌫",
+    "main": "2 +",
+    "secondary": ""
+  },
+  {
+    "case": "FR-20/03",
+    "id": "FR-20",
+    "increment": 5,
+    "keys": "2 + 3 ⌫ ⌫",
+    "main": "2",
+    "secondary": ""
+  },
+  {
+    "case": "FR-20/04",
+    "id": "FR-20",
+    "increment": 5,
+    "keys": "2 + 3 ⌫ ⌫ 5",
+    "main": "25",
+    "secondary": ""
+  },
+  {
+    "case": "FR-21/01",
+    "id": "FR-21",
+    "increment": 5,
+    "keys": "5 ± ⌫",
+    "main": "0",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-20/05",
+    "id": "FR-20",
+    "also": ["FR-21"],
+    "increment": 5,
+    "keys": "5.2 ± ⌫",
+    "main": "−5.",
+    "secondary": ""
+  },
+  {
+    "case": "FR-20/06",
+    "id": "FR-20",
+    "also": ["FR-21"],
+    "increment": 5,
+    "keys": "0.5 ± ⌫ 3",
+    "main": "−0.3",
+    "secondary": ""
+  },
+  {
+    "case": "FR-20/07",
+    "id": "FR-20",
+    "increment": 5,
+    "keys": "⌫",
+    "main": "0",
+    "secondary": ""
+  },
+  {
+    "case": "FR-22/01",
+    "id": "FR-22",
+    "increment": 5,
+    "keys": "2 + 3 = ⌫",
+    "main": "5",
+    "secondary": "2 + 3 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-20/08",
+    "id": "FR-20",
+    "also": ["FR-16"],
+    "increment": 5,
+    "keys": "2 + 3 = + ⌫ ⌫",
+    "main": "0",
+    "secondary": ""
+  },
+  {
+    "case": "FR-23/01",
+    "id": "FR-23",
+    "also": ["FR-26"],
+    "increment": 6,
+    "keys": "5 ÷ 0 =",
+    "main": "Can't divide by zero",
+    "secondary": "5 ÷ 0 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-23/02",
+    "id": "FR-23",
+    "increment": 6,
+    "keys": "0 ÷ 0 =",
+    "main": "Can't divide by zero",
+    "secondary": "0 ÷ 0 ="
+  },
+  {
+    "case": "FR-23/03",
+    "id": "FR-23",
+    "increment": 6,
+    "keys": "5 ÷ 0.00 =",
+    "main": "Can't divide by zero",
+    "secondary": "5 ÷ 0.00 ="
+  },
+  {
+    "case": "FR-23/04",
+    "id": "FR-23",
+    "increment": 6,
+    "keys": "1 + 2 ÷ 0 × 3 =",
+    "main": "Can't divide by zero",
+    "secondary": "1 + 2 ÷ 0 × 3 ="
+  },
+  {
+    "case": "FR-25/01",
+    "id": "FR-25",
+    "increment": 6,
+    "keys": "5 ÷ 0 = 7",
+    "main": "7",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-25/02",
+    "id": "FR-25",
+    "increment": 6,
+    "keys": "5 ÷ 0 = ⌫",
+    "main": "5 ÷ 0",
+    "secondary": ""
+  },
+  {
+    "case": "FR-25/03",
+    "id": "FR-25",
+    "increment": 6,
+    "keys": "5 ÷ 0 = ⌫ ⌫ 2 =",
+    "main": "2.5",
+    "secondary": "5 ÷ 2 ="
+  },
+  {
+    "case": "FR-25/04",
+    "id": "FR-25",
+    "increment": 6,
+    "keys": "5 ÷ 0 = + ± =",
+    "main": "Can't divide by zero",
+    "secondary": "5 ÷ 0 ="
+  },
+  {
+    "case": "FR-25/05",
+    "id": "FR-25",
+    "also": ["FR-19"],
+    "increment": 6,
+    "keys": "5 ÷ 0 = AC",
+    "main": "0",
+    "secondary": ""
+  },
+  {
+    "case": "FR-24/01",
+    "id": "FR-24",
+    "also": ["FR-28"],
+    "increment": 6,
+    "keys": "T × T × T × T × T × T × T × T × T =",
+    "main": "1e+99",
+    "e2e": true
+  },
+  {
+    "case": "FR-24/02",
+    "id": "FR-24",
+    "also": ["FR-16"],
+    "increment": 6,
+    "keys": "T × T × T × T × T × T × T × T × T = × 10 =",
+    "main": "Out of range",
+    "secondary": "1e+99 × 10 ="
+  },
+  {
+    "case": "FR-24/03",
+    "id": "FR-24",
+    "also": ["FR-28"],
+    "increment": 6,
+    "keys": "S × S × S × S × S × S × S × S =",
+    "main": "1e-96"
+  },
+  {
+    "case": "FR-24/04",
+    "id": "FR-24",
+    "also": ["FR-16"],
+    "increment": 6,
+    "keys": "S × S × S × S × S × S × S × S = ÷ 10000 =",
+    "main": "1e-100",
+    "secondary": "1e-96 ÷ 10000 ="
+  },
+  {
+    "case": "FR-24/05",
+    "id": "FR-24",
+    "increment": 6,
+    "keys": "S × S × S × S × S × S × S × S = ÷ 10000 = ÷ 10 =",
+    "main": "Out of range",
+    "secondary": "1e-100 ÷ 10 ="
+  },
+  {
+    "case": "FR-27/01",
+    "id": "FR-27",
+    "increment": 1,
+    "keys": "1234",
+    "main": "1,234",
+    "e2e": true
+  },
+  {
+    "case": "FR-27/02",
+    "id": "FR-27",
+    "increment": 1,
+    "keys": "12345.50",
+    "main": "12,345.50"
+  },
+  {
+    "case": "FR-27/03",
+    "id": "FR-27",
+    "increment": 1,
+    "keys": "1000.",
+    "main": "1,000."
+  },
+  {
+    "case": "FR-28/01",
+    "id": "FR-28",
+    "increment": 6,
+    "keys": "1234567 × 10 =",
+    "main": "12,345,670",
+    "e2e": true
+  },
+  {
+    "case": "FR-28/02",
+    "id": "FR-28",
+    "increment": 6,
+    "keys": "999999999999 + 1 =",
+    "main": "1e+12"
+  },
+  {
+    "case": "FR-28/03",
+    "id": "FR-28",
+    "increment": 6,
+    "keys": "1000000 × 1000000 =",
+    "main": "1e+12"
+  },
+  {
+    "case": "FR-28/04",
+    "id": "FR-28",
+    "increment": 6,
+    "keys": "999999999999 × 999999999999 =",
+    "main": "9.99999999998e+23"
+  },
+  {
+    "case": "FR-28/05",
+    "id": "FR-28",
+    "increment": 6,
+    "keys": "0.000001 × 1 =",
+    "main": "0.000001"
+  },
+  {
+    "case": "FR-28/06",
+    "id": "FR-28",
+    "increment": 6,
+    "keys": "0.000001 ÷ 10 =",
+    "main": "1e-7"
+  },
+  {
+    "case": "FR-28/07",
+    "id": "FR-28",
+    "increment": 6,
+    "keys": "2.50 × 1 =",
+    "main": "2.5"
+  },
+  {
+    "case": "FR-28/08",
+    "id": "FR-28",
+    "also": ["FR-29"],
+    "increment": 6,
+    "keys": "999999999999 ± =",
+    "main": "−999,999,999,999"
+  },
+  {
+    "case": "FR-30/01",
+    "id": "FR-30",
+    "also": ["FR-7", "FR-27"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "1234567890123",
+    "main": "123,456,789,012",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/02",
+    "id": "FR-30",
+    "also": ["FR-6"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "5 . . 2",
+    "main": "5.2",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/03",
+    "id": "FR-30",
+    "also": ["FR-6"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "5 , , 2",
+    "main": "5.2",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/04",
+    "id": "FR-30",
+    "also": ["FR-12"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "+ 5 Enter",
+    "main": "5",
+    "secondary": "0 + 5 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/05",
+    "id": "FR-30",
+    "also": ["FR-2"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "10 - 4 - 3 =",
+    "main": "3",
+    "secondary": "10 − 4 − 3 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/06",
+    "id": "FR-30",
+    "also": ["FR-2"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "2 + 3 * 4 Enter",
+    "main": "14",
+    "secondary": "2 + 3 × 4 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/07",
+    "id": "FR-30",
+    "also": ["FR-2"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "2 x 3 + 4 x 5 Enter",
+    "main": "26",
+    "secondary": "2 × 3 + 4 × 5 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/08",
+    "id": "FR-30",
+    "also": ["FR-2"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "2 X 3 + 4 X 5 =",
+    "main": "26",
+    "secondary": "2 × 3 + 4 × 5 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/09",
+    "id": "FR-30",
+    "also": ["FR-2"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "8 / 4 / 2 Enter",
+    "main": "1",
+    "secondary": "8 ÷ 4 ÷ 2 =",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/10",
+    "id": "FR-30",
+    "also": ["FR-20"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "2 + 3 Backspace Backspace 5",
+    "main": "25",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/11",
+    "id": "FR-30",
+    "also": ["FR-19", "FR-25"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "5 / 0 Enter Escape",
+    "main": "0",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/12",
+    "id": "FR-30",
+    "also": ["FR-19", "FR-25"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "5 / 0 Enter Delete",
+    "main": "0",
+    "secondary": "",
+    "e2e": true
+  },
+  {
+    "case": "FR-30/13",
+    "id": "FR-30",
+    "also": ["FR-9"],
+    "increment": 7,
+    "input": "keyboard",
+    "keys": "2 * 3 F9",
+    "main": "2 × −3",
+    "e2e": true
+  }
+]

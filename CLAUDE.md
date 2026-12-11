@@ -22,7 +22,7 @@ Read before working:
 - One increment = one feature branch (`feat/NN-slug`) = one PR. Never commit or push to `main`: pre-commit and pre-push refuse, deny rules block it, and the GitHub ruleset (`.github/rulesets/main.json`) accepts changes only through a PR whose `verify` and `e2e` checks are green.
 - A PR is merged (squash, by the author) only after CI is green.
 - Double loop (PLAN §4):
-  1. Add the increment's golden rows. They fail (red).
+  1. Set the increment In progress in PLAN §5. Its golden rows (already in `acceptance.json`, ADR-0010) now run and fail (red).
   2. Inner TDD: one failing unit test → minimal code → refactor. Repeat until the golden rows pass.
   3. UI wiring with a component test, then the e2e rows.
   4. `pnpm verify` green → push (ask first) → PR.
@@ -41,6 +41,7 @@ Read before working:
 | Static checks | `pnpm typecheck` · `pnpm lint` · `pnpm format:check` (`pnpm format` to fix) |
 | Unit, component, golden + coverage | `pnpm test` |
 | Traceability (G-3) | `pnpm trace` |
+| Golden evals report: pass rate per FR, every case at both levels (not a gate) | `pnpm evals` |
 | All local gates (= CI `verify`) | `pnpm verify` |
 | End-to-end | `pnpm test:e2e` |
 | Production build | `pnpm build` |
