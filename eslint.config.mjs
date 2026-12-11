@@ -7,6 +7,19 @@ import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
+// NFR-20: what no domain file may import. Shared by the domain block and the decimal.ts override.
+const domainReactPaths = ['react', 'react-dom'].map((name) => ({
+  name,
+  message: 'The domain must not depend on React (NFR-20).',
+}));
+const domainImportPatterns = [
+  { group: ['react/*', 'react-dom/*'], message: 'The domain must not depend on React (NFR-20).' },
+  {
+    group: ['**/ui', '**/ui/**'],
+    message: 'The UI depends on the domain, never the reverse (NFR-20).',
+  },
+];
+
 const namedExportsOnly = {
   selector: 'ExportDefaultDeclaration',
   message: 'Use named exports (CLAUDE.md).',
@@ -99,7 +112,7 @@ export default defineConfig([
   },
   {
     // NFR-20: the domain is pure TypeScript. No React, DOM, UI or float maths (ADR-0005).
-    files: ['src/domain/**/*.ts'],
+    files: ['src/domain/**/*.{ts,tsx}'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -109,19 +122,9 @@ export default defineConfig([
               name: 'decimal.js',
               message: 'Import the adapter src/domain/decimal.ts instead (ADR-0005).',
             },
-            { name: 'react', message: 'The domain must not depend on React (NFR-20).' },
-            { name: 'react-dom', message: 'The domain must not depend on React (NFR-20).' },
+            ...domainReactPaths,
           ],
-          patterns: [
-            {
-              group: ['react/*', 'react-dom/*'],
-              message: 'The domain must not depend on React (NFR-20).',
-            },
-            {
-              group: ['**/ui', '**/ui/**'],
-              message: 'The UI depends on the domain, never the reverse (NFR-20).',
-            },
-          ],
+          patterns: domainImportPatterns,
         },
       ],
       'no-restricted-globals': [
@@ -148,16 +151,12 @@ export default defineConfig([
     },
   },
   {
+    // The adapter may import decimal.js; every other domain rule still applies (review R3, PR #1).
     files: ['src/domain/decimal.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
-        {
-          paths: [
-            { name: 'react', message: 'The domain must not depend on React (NFR-20).' },
-            { name: 'react-dom', message: 'The domain must not depend on React (NFR-20).' },
-          ],
-        },
+        { paths: domainReactPaths, patterns: domainImportPatterns },
       ],
     },
   },

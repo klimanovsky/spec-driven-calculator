@@ -49,6 +49,21 @@ describe('architecture lint rules', () => {
     expect(await ruleIds(code, 'src/domain/decimal.ts')).toEqual([]);
   });
 
+  it.each([
+    ["import { App } from '../ui/App.tsx';\nexport const x = App;", 'src/domain/decimal.ts'],
+    [
+      "import { createRoot } from 'react-dom/client';\nexport const x = createRoot;",
+      'src/domain/decimal.ts',
+    ],
+    ["import { useState } from 'react';\nexport const x = useState;", 'src/domain/sample.tsx'],
+    ['export const w = window.innerWidth;', 'src/domain/sample.tsx'],
+  ])('[NFR-20] no domain file escapes the purity rules: %s in %s', async (code, filePath) => {
+    const ids = await ruleIds(code, filePath);
+    expect(ids.some((id) => id === 'no-restricted-imports' || id === 'no-restricted-globals')).toBe(
+      true,
+    );
+  });
+
   it.each([["eval('1 + 1');"], ["export const f = new Function('return 1');"]])(
     '[NFR-15] dynamic code is rejected: %s',
     async (code) => {
