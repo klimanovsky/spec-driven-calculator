@@ -58,7 +58,7 @@ Read before working:
 ## TypeScript and React conventions
 
 - `strict`. No `any`, no non-null `!`, no `as` casts except at a parsing boundary, with a comment.
-- Model alternatives as discriminated unions. Every `switch` over them ends in `assertNever` (an exhaustive switch over a sealed type).
+- Model alternatives as discriminated unions. A `switch` over them lists every case and has no `default`: `@typescript-eslint/switch-exhaustiveness-check` and `noImplicitReturns` reject a missing case at compile time (like a Java 21 `switch` over a sealed type), and no unreachable line blocks 100% domain coverage (ADR-0004, amended).
 - `readonly` data. Reducers return new objects.
 - Named exports. Function components only. No `forwardRef` (React 19: `ref` is a prop), no `<Context.Provider>`.
 - Tailwind v4 utilities that map to the SPEC tokens (`bg-key`, `text-accent`). No raw palette classes, no inline colors.
