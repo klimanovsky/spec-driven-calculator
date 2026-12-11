@@ -1,4 +1,4 @@
-import type { Dec } from './decimal.ts';
+import { Dec } from './decimal.ts';
 import type { Operator } from './keys.ts';
 
 /**
@@ -11,5 +11,8 @@ export interface Expression {
 }
 
 export function evaluate(expression: Expression): Dec {
-  throw new Error(`evaluate: not implemented (${expression.first} …)`);
+  return expression.rest.reduce(
+    (total, { operand }) => total.plus(operand),
+    new Dec(expression.first),
+  );
 }
