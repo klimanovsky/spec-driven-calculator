@@ -15,9 +15,9 @@ export function formatEntry(entry: string): string {
 
 /**
  * FR-28, fixed notation (Increment 2; scientific notation comes with Increment 6). FR-29: a
- * negative number has U+2212 directly before its digits.
+ * negative number has U+2212 directly before its digits; zero, even decimal.js `-0`, has no sign.
  */
 export function formatResult(value: Dec): string {
   const digits = formatEntry(value.abs().toFixed());
-  return value.isNegative() ? `−${digits}` : digits;
+  return value.isNegative() && !value.isZero() ? `−${digits}` : digits;
 }

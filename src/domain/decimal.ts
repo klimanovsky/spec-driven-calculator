@@ -42,6 +42,10 @@ export class Dec {
     return this.value.isNegative();
   }
 
+  isZero(): boolean {
+    return this.value.isZero();
+  }
+
   /** Plain notation, never an exponent; the shortest exact form, so no trailing zeros. */
   toFixed(): string {
     return this.value.toFixed();
