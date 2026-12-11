@@ -21,4 +21,8 @@ describe('entry', () => {
   it('[FR-6] a point after digits is appended: 5 then . gives 5.', () => {
     expect(appendPoint('5')).toBe('5.');
   });
+
+  it('[FR-6] a point on an entry that already has one is ignored: 5. then . stays 5.', () => {
+    expect(appendPoint('5.')).toBe('5.');
+  });
 });
