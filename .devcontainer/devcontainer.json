@@ -41,6 +41,14 @@
   // that Playwright 1.66.0 expects, with its system libraries (Playwright uses sudo for apt).
   "postCreateCommand": "sudo chown node:node node_modules /home/node/.claude && pnpm dlx playwright@1.66.0 install --with-deps chromium",
 
+  // VS Code copies the host ~/.gitconfig into the container on startup, so a host-only credential helper
+  // path (e.g. /opt/homebrew/bin/gh) can come back. On every attach, point git at this container's gh.
+  // Guarded and never fails: gh is logged out after a rebuild (~/.config/gh is not a volume), and a failing
+  // lifecycle script would skip the ones after it. Idempotent; covers github.com and gist.github.com.
+  //   https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials
+  //   https://cli.github.com/manual/gh_auth_setup-git
+  "postAttachCommand": "gh auth status >/dev/null 2>&1 && gh auth setup-git || true",
+
   "forwardPorts": [5173],
   "portsAttributes": {
     "5173": { "label": "Vite dev server", "onAutoForward": "notify" }
