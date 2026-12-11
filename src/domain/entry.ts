@@ -27,5 +27,5 @@ export function appendPoint(entry: string): string {
 
 /** FR-8: the operand an entry becomes when an operator or `=` is pressed. */
 export function completeEntry(entry: string): string {
-  throw new Error(`completeEntry: not implemented (${entry})`);
+  return entry.endsWith('.') ? entry.slice(0, -1) : entry;
 }
