@@ -116,7 +116,12 @@ const INVARIANTS: readonly { readonly increment: number; readonly register: () =
         '[FR-28] a result never has more than 12 significant digits',
         async (expression) => {
           const main = await mainLine(expressionKeys(expression));
-          if (parseDisplay(main) !== undefined)
+          const shown = parseDisplay(main);
+          // From 10¹² up, FR-28 switches to scientific notation (Increment 6); until then such a
+          // result shows in fixed notation with trailing integer zeros (author, Inc 3).
+          const magnitude = shown === undefined ? 0n : shown.n < 0n ? -shown.n : shown.n;
+          const fixedRange = shown !== undefined && magnitude < 10n ** 12n * shown.d;
+          if (shown !== undefined && (due(6) || fixedRange))
             expect(significantDigits(main)).toBeLessThanOrEqual(12);
         },
       );
