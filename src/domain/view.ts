@@ -15,6 +15,14 @@ function expressionText(terms: readonly Term[], last: string): string {
   );
 }
 
+/** FR-26 Editing: the expression so far, or 0 when it is empty. */
+function editingText(terms: readonly Term[], entry: string): string {
+  if (entry !== '') return expressionText(terms, entry);
+  return terms.length === 0
+    ? '0'
+    : terms.flatMap((term) => [formatEntry(term.operand), term.op]).join(' ');
+}
+
 /**
  * The only place display strings are built (ADR-0004). FR-26 Editing: the main line shows the
  * entry (0 when it is empty); the secondary line is empty.
@@ -22,7 +30,7 @@ function expressionText(terms: readonly Term[], last: string): string {
 export function view(state: State): DisplayModel {
   switch (state.kind) {
     case 'editing':
-      return { main: state.entry === '' ? '0' : formatEntry(state.entry), secondary: '' };
+      return { main: editingText(state.terms, state.entry), secondary: '' };
     case 'result':
       return {
         main: formatResult(state.value),
