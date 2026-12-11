@@ -1,0 +1,62 @@
+{
+  // Dev container for the calculator. Versions follow docs/PLAN.md §2 (Node 26 LTS, pnpm 12.29.0, Playwright 1.66.0).
+  // Sources (checked 2026-12-11):
+  //   Claude Code in containers: https://code.claude.com/docs/en/devcontainer
+  //   node_modules volume:       https://code.visualstudio.com/remote/advancedcontainers/improve-performance
+  //   Spec:                      https://containers.dev/implementors/json_reference/
+  "name": "calculator",
+
+  // Debian 12 base with Node 26 and a non-root "node" user that has sudo.
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:26-bookworm",
+  "remoteUser": "node",
+
+  "features": {
+    // Node from the image is kept (version 26); the feature adds pnpm, pinned as in PLAN.md. No Corepack.
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "26",
+      "pnpmVersion": "12.29.0"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // Installs the latest Claude Code CLI and the VS Code extension.
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  // The Claude Code docs say Node must be present before the Claude Code feature runs.
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/devcontainers/features/github-cli",
+    "ghcr.io/anthropics/devcontainer-features/claude-code"
+  ],
+
+  // Named volumes only; nothing from the host home directory is mounted.
+  "mounts": [
+    "source=${localWorkspaceFolderBasename}-node_modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
+    "source=claude-code-config-${devcontainerId},target=/home/node/.claude,type=volume"
+  ],
+  "containerEnv": {
+    // Keeps ~/.claude.json (login, trust state) inside the volume, so it survives rebuilds.
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
+  },
+
+  // Volumes are created root-owned: hand them to the node user, then install the Chromium build
+  // that Playwright 1.66.0 expects, with its system libraries (Playwright uses sudo for apt).
+  "postCreateCommand": "sudo chown node:node node_modules /home/node/.claude && pnpm dlx playwright@1.66.0 install --with-deps chromium",
+
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Vite dev server", "onAutoForward": "notify" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "anthropic.claude-code",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss",
+        "vitest.explorer",
+        "ms-playwright.playwright",
+        "github.vscode-github-actions"
+      ]
+    }
+  }
+}
