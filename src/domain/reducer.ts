@@ -5,10 +5,9 @@ import { type Editing, initialState, type State } from './state.ts';
 
 /**
  * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
- * FR-12: on an empty expression, the first operand is 0. `×` `÷` wait for Increment 3.
+ * FR-12: on an empty expression, the first operand is 0.
  */
 function pressOperator(state: Editing, op: Operator): State {
-  if (op !== '+' && op !== '−') return state;
   if (state.entry !== '') {
     return {
       ...state,
