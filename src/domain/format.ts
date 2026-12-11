@@ -15,5 +15,5 @@ export function formatEntry(entry: string): string {
 
 /** FR-28, fixed notation (Increment 2; scientific notation comes with Increment 6). */
 export function formatResult(value: Dec): string {
-  throw new Error(`formatResult: not implemented (${value.toString()})`);
+  return formatEntry(value.toFixed());
 }
