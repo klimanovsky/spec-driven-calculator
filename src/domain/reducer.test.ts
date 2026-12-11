@@ -15,6 +15,10 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-6] a point is added to the entry', () => {
+    expect(reduce(initialState, { type: 'point' })).toEqual({ kind: 'editing', entry: '0.' });
+  });
+
   it.each<Key>([
     { type: 'operator', op: '+' },
     { type: 'equals' },
