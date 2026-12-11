@@ -28,14 +28,15 @@ const due = (increment: number): boolean => scope === 'all' || plan.started.has(
 
 // ---- Generators ----
 
-/** A typed entry within FR-7: at most 12 digits (the leading 0 of "0." not counted), maybe ±. */
+/** A typed entry within FR-7: at most 12 digits (the leading 0 of "0." not counted), maybe ± (from Inc 5). */
 const typedOperand: fc.Arbitrary<TypedOperand> = fc
   .integer({ min: 1, max: 12 })
   .chain((length) =>
     fc.record({
       digits: fc.bigInt({ min: 0n, max: 10n ** BigInt(length) - 1n }),
       scale: fc.integer({ min: 0, max: 12 }),
-      negative: fc.boolean(),
+      // Negative operands are typed with ± (FR-9), so they join once Increment 5 starts (author, Inc 3).
+      negative: due(5) ? fc.boolean() : fc.constant(false),
     }),
   )
   .map(({ digits, scale, negative }) => ({ text: operandText(digits, scale), negative }));
