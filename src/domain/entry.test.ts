@@ -5,4 +5,8 @@ describe('entry', () => {
   it('[FR-5] appends a digit to the entry: 1 then 0 gives 10', () => {
     expect(appendDigit('1', '0')).toBe('10');
   });
+
+  it('[FR-5] a digit replaces an entry that is exactly 0: 0 then 5 gives 5', () => {
+    expect(appendDigit('0', '5')).toBe('5');
+  });
 });
