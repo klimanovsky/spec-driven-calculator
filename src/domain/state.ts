@@ -1,14 +1,24 @@
-import type { Term } from './evaluate.ts';
+import type { Dec } from './decimal.ts';
+import type { Expression, Term } from './evaluate.ts';
 
-/**
- * Calculator state (ADR-0004). Editing: the completed terms (operand and the operator after it)
- * and the entry being typed, exactly as typed ('' is empty). Later increments make this a
- * discriminated union on `kind` (editing, result, error), like a sealed interface in Java.
- */
-export interface State {
+/** Typing: the completed terms and the entry being typed, exactly as typed ('' is empty). */
+export interface Editing {
   readonly kind: 'editing';
   readonly terms: readonly Term[];
   readonly entry: string;
 }
+
+/** After `=` (FR-13): the evaluated expression and its value. */
+export interface Result {
+  readonly kind: 'result';
+  readonly expression: Expression;
+  readonly value: Dec;
+}
+
+/**
+ * Calculator state (ADR-0004): a discriminated union on `kind`, like a sealed interface with
+ * record implementations in Java. Increment 6 adds `error`.
+ */
+export type State = Editing | Result;
 
 export const initialState: State = { kind: 'editing', terms: [], entry: '' };

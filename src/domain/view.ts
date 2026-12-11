@@ -12,5 +12,10 @@ export interface DisplayModel {
  * entry (0 when it is empty); the secondary line is empty.
  */
 export function view(state: State): DisplayModel {
-  return { main: state.entry === '' ? '0' : formatEntry(state.entry), secondary: '' };
+  switch (state.kind) {
+    case 'editing':
+      return { main: state.entry === '' ? '0' : formatEntry(state.entry), secondary: '' };
+    case 'result':
+      throw new Error(`view(result): not implemented (${state.value.toString()})`);
+  }
 }

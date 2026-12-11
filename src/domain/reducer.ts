@@ -1,12 +1,12 @@
 import { appendDigit, appendPoint, completeEntry } from './entry.ts';
 import type { Key, Operator } from './keys.ts';
-import { initialState, type State } from './state.ts';
+import { type Editing, initialState, type State } from './state.ts';
 
 /**
  * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
  * FR-12: on an empty expression, the first operand is 0. `×` `÷` wait for Increment 3.
  */
-function pressOperator(state: State, op: Operator): State {
+function pressOperator(state: Editing, op: Operator): State {
   if (op !== '+' && op !== '−') return state;
   if (state.entry !== '') {
     return {
@@ -20,11 +20,8 @@ function pressOperator(state: State, op: Operator): State {
   return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
-/**
- * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9). Keys of later increments leave
- * the state unchanged (PLAN §5). Every case is listed, with no default (ADR-0004, amended).
- */
-export function reduce(state: State, key: Key): State {
+/** SPEC §3.9, Editing row. */
+function reduceEditing(state: Editing, key: Key): State {
   switch (key.type) {
     case 'digit':
       return { ...state, entry: appendDigit(state.entry, key.digit) };
@@ -38,5 +35,18 @@ export function reduce(state: State, key: Key): State {
       return state;
     case 'clear':
       return initialState;
+  }
+}
+
+/**
+ * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9). Keys of later increments leave
+ * the state unchanged (PLAN §5). Every case is listed, with no default (ADR-0004, amended).
+ */
+export function reduce(state: State, key: Key): State {
+  switch (state.kind) {
+    case 'editing':
+      return reduceEditing(state, key);
+    case 'result':
+      return state;
   }
 }

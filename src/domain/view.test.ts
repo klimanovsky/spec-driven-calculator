@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { initialState } from './state.ts';
+import { Dec } from './decimal.ts';
+import { initialState, type State } from './state.ts';
 import { view } from './view.ts';
 
 describe('view', () => {
@@ -12,5 +13,14 @@ describe('view', () => {
       main: '1,234',
       secondary: '',
     });
+  });
+
+  it('[FR-13][FR-26] a result shows the value on the main line and the expression with = on the secondary line', () => {
+    const state = {
+      kind: 'result',
+      expression: { terms: [{ operand: '1.50', op: '+' }], last: '1' },
+      value: new Dec('2.5'),
+    } satisfies State;
+    expect(view(state)).toEqual({ main: '2.5', secondary: '1.50 + 1 =' });
   });
 });
