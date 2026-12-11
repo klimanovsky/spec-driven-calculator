@@ -25,8 +25,9 @@ function editingText(terms: readonly Term[], entry: string): string {
 }
 
 /**
- * The only place display strings are built (ADR-0004). FR-26 Editing: the main line shows the
- * entry (0 when it is empty); the secondary line is empty.
+ * The only place display strings are built (ADR-0004). FR-26: Editing shows the expression so far
+ * (0 when it is empty) and an empty secondary line; Result shows the value (FR-28) and the
+ * evaluated expression followed by ` =` (FR-13).
  */
 export function view(state: State): DisplayModel {
   switch (state.kind) {
