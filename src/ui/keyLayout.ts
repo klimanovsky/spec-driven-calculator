@@ -23,7 +23,7 @@ const digit = (d: Extract<Key, { type: 'digit' }>['digit']): KeySpec => ({
 
 /** The key layout of SPEC §4.2, row by row, top to bottom. The one table the keypad renders. */
 export const KEY_LAYOUT: readonly KeySpec[] = [
-  { key: { type: 'clear' }, label: 'AC', name: 'all clear', variant: 'function' },
+  { key: { type: 'clear' }, label: 'AC', name: 'AC, all clear', variant: 'function' },
   { key: { type: 'backspace' }, label: '⌫', name: 'backspace', variant: 'function' },
   { key: { type: 'sign' }, label: '±', name: 'toggle sign', variant: 'function' },
   { key: { type: 'operator', op: '÷' }, label: '÷', name: 'divided by', variant: 'operator' },
