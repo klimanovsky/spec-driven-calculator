@@ -7,13 +7,23 @@ import { defineConfig } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
-const focusedOrSkipped = ['describe', 'it', 'test'].flatMap((object) =>
-  ['only', 'skip'].map((property) => ({
-    object,
-    property,
-    message: '.only and .skip are not allowed (QUALITY-GATES §8).',
-  })),
-);
+const namedExportsOnly = {
+  selector: 'ExportDefaultDeclaration',
+  message: 'Use named exports (CLAUDE.md).',
+};
+
+// Focused or disabled tests, one or two levels down a Vitest or Playwright chain:
+// it.skip, it.concurrent.skip, it.skipIf(…), describe.runIf(…), test.describe.skip, test.fixme.
+// `.todo` stays allowed: it is a visible placeholder, not a disabled test (code review R2, PR #1).
+const TEST_ROOT = '/^(describe|it|test)$/';
+const FOCUS_OR_DISABLE = '/^(only|skip|skipIf|runIf|fixme)$/';
+const focusedOrDisabledTests = [
+  `MemberExpression[object.name=${TEST_ROOT}][property.name=${FOCUS_OR_DISABLE}]`,
+  `MemberExpression[object.object.name=${TEST_ROOT}][property.name=${FOCUS_OR_DISABLE}]`,
+].map((selector) => ({
+  selector,
+  message: '.only, .skip, .skipIf, .runIf and .fixme are not allowed (QUALITY-GATES §8).',
+}));
 
 export default defineConfig([
   {
@@ -53,7 +63,6 @@ export default defineConfig([
         'error',
         { 'ts-ignore': true, 'ts-expect-error': true, 'ts-nocheck': true, 'ts-check': false },
       ],
-      'no-restricted-properties': ['error', ...focusedOrSkipped],
       // Every switch over a union is exhaustive (CLAUDE.md: assertNever).
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',
@@ -78,10 +87,7 @@ export default defineConfig([
     files: ['src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        { selector: 'ExportDefaultDeclaration', message: 'Use named exports (CLAUDE.md).' },
-      ],
+      'no-restricted-syntax': ['error', namedExportsOnly],
       'no-restricted-globals': [
         'error',
         ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'].map((name) => ({
@@ -153,6 +159,14 @@ export default defineConfig([
           ],
         },
       ],
+    },
+  },
+  {
+    // Test files (Vitest and Playwright). This block's no-restricted-syntax replaces the one above
+    // for src/ test files, so it repeats the named-exports rule.
+    files: ['**/*.{test,spec}.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', namedExportsOnly, ...focusedOrDisabledTests],
     },
   },
   {

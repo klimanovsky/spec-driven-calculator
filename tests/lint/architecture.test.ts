@@ -68,10 +68,27 @@ describe('architecture lint rules', () => {
     expect(await ruleIds(code, 'src/ui/sample.ts')).toContain('no-eval');
   });
 
-  it('[G-1] .only and .skip are rejected in tests', async () => {
-    const code = "import { it } from 'vitest';\nit.only('x', () => {});\nit.skip('y', () => {});";
-    const ids = await ruleIds(code, 'src/ui/sample.test.ts');
-    expect(ids.filter((id) => id === 'no-restricted-properties')).toHaveLength(2);
+  it.each([
+    ["it.only('x', () => {});", 'src/ui/sample.test.tsx'],
+    ["it.skip('x', () => {});", 'src/domain/sample.test.ts'],
+    ["describe.skip('x', () => {});", 'tests/golden/sample.test.ts'],
+    ["it.concurrent.skip('x', () => {});", 'scripts/sample.test.ts'],
+    ["it.skipIf(true)('x', () => {});", 'src/ui/sample.test.ts'],
+    ["describe.runIf(false)('x', () => {});", 'tests/lint/sample.test.ts'],
+    ["test.describe.skip('x', () => {});", 'e2e/sample.spec.ts'],
+    ["test.describe.only('x', () => {});", 'e2e/sample.spec.ts'],
+    ["test.fixme('x', async () => {});", 'e2e/sample.spec.ts'],
+    ["test.skip('x', async () => {});", 'e2e/sample.spec.ts'],
+  ])('[G-1] focused or disabled tests are rejected: %s in %s', async (code, filePath) => {
+    expect(await ruleIds(code, filePath)).toContain('no-restricted-syntax');
+  });
+
+  it.each([
+    ["it.each([[1]])('row %s', () => {});", 'src/domain/sample.test.ts'],
+    ["it.todo('later');", 'src/domain/sample.test.ts'],
+    ["test.describe('x', () => {});", 'e2e/sample.spec.ts'],
+  ])('[G-1] ordinary and placeholder tests are allowed: %s', async (code, filePath) => {
+    expect(await ruleIds(code, filePath)).not.toContain('no-restricted-syntax');
   });
 
   it('[G-1] default exports are rejected in application code', async () => {
