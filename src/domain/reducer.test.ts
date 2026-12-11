@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Dec } from './decimal.ts';
-import type { Key } from './keys.ts';
+import type { Key, Operator } from './keys.ts';
 import { reduce } from './reducer.ts';
 import { initialState, type State } from './state.ts';
 
@@ -105,19 +105,27 @@ describe('reduce', () => {
     expect(reduce(state, { type: 'equals' })).toBe(state);
   });
 
-  it.each<[string, State, State]>([
+  it.each<[string, Operator, State, State]>([
     [
       'after an entry, × is appended: 5 ×',
+      '×',
       { kind: 'editing', terms: [], entry: '5' },
       { kind: 'editing', terms: [{ operand: '5', op: '×' }], entry: '' },
     ],
     [
       'after +, × replaces it: 2 + × gives 2 ×',
+      '×',
       { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '' },
       { kind: 'editing', terms: [{ operand: '2', op: '×' }], entry: '' },
     ],
-  ])('[FR-10][FR-11] × works like + and −: %s', (_title, state, expected) => {
-    expect(reduce(state, { type: 'operator', op: '×' })).toEqual(expected);
+    [
+      'after ×, ÷ replaces it: 2 × ÷ gives 2 ÷',
+      '÷',
+      { kind: 'editing', terms: [{ operand: '2', op: '×' }], entry: '' },
+      { kind: 'editing', terms: [{ operand: '2', op: '÷' }], entry: '' },
+    ],
+  ])('[FR-10][FR-11] × and ÷ work like + and −: %s', (_title, op, state, expected) => {
+    expect(reduce(state, { type: 'operator', op })).toEqual(expected);
   });
 
   it.each<Key>([{ type: 'sign' }, { type: 'backspace' }])(
