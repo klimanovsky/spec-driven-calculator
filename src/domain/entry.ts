@@ -6,9 +6,10 @@ import type { Digit } from './keys.ts';
  */
 const MAX_DIGITS = 12;
 
-/** Digits in the entry; the point does not count. */
+/** Digits that count toward FR-7: not the point, and not the leading 0 of `0.`. */
 function digitCount(entry: string): number {
-  return entry.replace('.', '').length;
+  const counted = entry.startsWith('0.') ? entry.slice(2) : entry.replace('.', '');
+  return counted.length;
 }
 
 export function appendDigit(entry: string, digit: Digit): string {
