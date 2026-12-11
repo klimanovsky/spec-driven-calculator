@@ -27,9 +27,7 @@ const APPLY: Readonly<Record<Operator, (a: Dec, b: Dec) => Dec>> = {
   '+': (a, b) => a.plus(b),
   '−': (a, b) => a.minus(b),
   '×': (a, b) => a.times(b),
-  '÷': (a, b) => {
-    throw new Error(`÷: not implemented (${a.toFixed()}, ${b.toFixed()})`);
-  },
+  '÷': (a, b) => a.div(b),
 };
 
 interface Pending {
