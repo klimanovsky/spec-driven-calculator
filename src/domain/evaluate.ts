@@ -4,13 +4,19 @@ import type { Operator } from './keys.ts';
 /** The operators evaluate handles in Increment 2. Widened to `Operator` with `×` `÷` in Increment 3. */
 export type AdditiveOperator = Extract<Operator, '+' | '−'>;
 
+/** A completed operand (text exactly as typed, ADR-0004) and the operator after it. */
+export interface Term {
+  readonly operand: string;
+  readonly op: AdditiveOperator;
+}
+
 /**
- * An expression as typed: operand text kept exactly (ADR-0004). Non-empty and alternating by
- * construction, so `2 + + 3` cannot be represented.
+ * An expression ready to evaluate: completed terms, then the last operand. `2 + 3` is
+ * `{ terms: [{ operand: '2', op: '+' }], last: '3' }`. Non-empty and alternating by construction.
  */
 export interface Expression {
-  readonly first: string;
-  readonly rest: readonly { readonly op: AdditiveOperator; readonly operand: string }[];
+  readonly terms: readonly Term[];
+  readonly last: string;
 }
 
 /**
@@ -22,9 +28,18 @@ const APPLY: Readonly<Record<AdditiveOperator, (a: Dec, b: Dec) => Dec>> = {
   '−': (a, b) => a.minus(b),
 };
 
-export function evaluate(expression: Expression): Dec {
-  return expression.rest.reduce(
-    (total, { op, operand }) => APPLY[op](total, new Dec(operand)),
-    new Dec(expression.first),
+interface Pending {
+  readonly total: Dec;
+  readonly op: AdditiveOperator;
+}
+
+/** Left to right (FR-2), exact decimals (FR-3). */
+export function evaluate({ terms, last }: Expression): Dec {
+  const [first, ...others] = terms;
+  if (first === undefined) return new Dec(last);
+  const pending = others.reduce<Pending>(
+    (acc, term) => ({ total: APPLY[acc.op](acc.total, new Dec(term.operand)), op: term.op }),
+    { total: new Dec(first.operand), op: first.op },
   );
+  return APPLY[pending.op](pending.total, new Dec(last));
 }
