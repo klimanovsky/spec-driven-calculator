@@ -33,4 +33,8 @@ describe('formatResult', () => {
   it('[FR-29] a negative result is written with U+2212 directly before its digits: −1234 shows −1,234', () => {
     expect(formatResult(Dec.parse('-1234'))).toBe('−1,234');
   });
+
+  it('[FR-28] negative zero shows as 0, without a sign', () => {
+    expect(formatResult(Dec.parse('-0'))).toBe('0');
+  });
 });
