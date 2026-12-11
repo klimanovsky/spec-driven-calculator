@@ -1,0 +1,9 @@
+# L3 gate (QUALITY-GATES §5): no commits on main; lint and format staged files; typecheck.
+# No tests here, so a TDD red step can be committed on a feature branch (ADR-0008).
+branch="$(git branch --show-current)"
+if [ "$branch" = "main" ]; then
+  echo "pre-commit: commits on main are not allowed. Create a feature branch (see docs/PLAN.md)." >&2
+  exit 1
+fi
+pnpm exec lint-staged
+pnpm typecheck
