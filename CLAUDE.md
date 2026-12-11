@@ -19,7 +19,8 @@ Read before working:
 
 ## Workflow
 
-- One increment = one branch (`feat/NN-slug`) = one PR. Never commit on `main` (pre-commit refuses).
+- One increment = one feature branch (`feat/NN-slug`) = one PR. Never commit or push to `main`: pre-commit and pre-push refuse, deny rules block it, and the GitHub ruleset (`.github/rulesets/main.json`) accepts changes only through a PR whose `verify` and `e2e` checks are green.
+- A PR is merged (squash, by the author) only after CI is green.
 - Double loop (PLAN §4):
   1. Add the increment's golden rows. They fail (red).
   2. Inner TDD: one failing unit test → minimal code → refactor. Repeat until the golden rows pass.
