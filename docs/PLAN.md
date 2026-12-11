@@ -97,7 +97,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 
 | # | Branch | Goal | Spec IDs | Status |
 |---|---|---|---|---|
-| 0 | `chore/00-bootstrap` | Repo, toolchain, gates, walking skeleton, Docker path | D-20, D-21, D-29, G-1, G-2, G-3, G-5, NFR-15, NFR-19, NFR-20, NFR-22, NFR-23; Q-6 | In progress |
+| 0 | `chore/00-bootstrap` | Repo, toolchain, gates, walking skeleton, Docker path | D-20, D-21, D-29, G-1, G-2, G-3, G-5, NFR-15, NFR-19, NFR-20, NFR-22, NFR-23; Q-6 | Done |
 | 1 | `feat/01-number-entry` | Type a number and see it formatted | FR-5, FR-6, FR-7, FR-26 (Editing), FR-27, FR-29 (partial); NFR-2 (digits, point) | Planned |
 | 2 | `feat/02-add-subtract` | `+`, `−`, `=` with exact decimals | FR-1 (+ −), FR-3 (+ −), FR-8, FR-10, FR-11, FR-12, FR-13, FR-14, FR-26 (Result), FR-28 (fixed); NFR-2 (operators) | Planned |
 | 3 | `feat/03-multiply-divide` | `×`, `÷`, precedence, rounding | FR-1, FR-2, FR-3 (÷), FR-4 | Planned |
@@ -106,7 +106,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific); NFR-3 | Planned |
 | 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Planned |
 | 8 | `feat/08-a11y-visual` | Accessibility and visual design | NFR-1, NFR-4 … NFR-13, NFR-16, NFR-17 (Chromium), NFR-18 | Planned |
-| 9 | `feat/09-docker` | Docker path: moved into Increment 0 (author, 2026-12-11) | — | In progress |
+| 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
 | 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Planned |
 | 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
 
