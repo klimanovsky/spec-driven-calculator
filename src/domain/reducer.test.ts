@@ -70,6 +70,18 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-4] an exact tie rounds up: 100000000000 + 0.5 = 100000000001', () => {
+    const state: State = {
+      kind: 'editing',
+      terms: [{ operand: '100000000000', op: '+' }],
+      entry: '0.5',
+    };
+    expect(reduce(state, { type: 'equals' })).toMatchObject({
+      kind: 'result',
+      value: Dec.parse('100000000001'),
+    });
+  });
+
   it('[FR-3][FR-4] ÷ keeps guard digits, so 1 ÷ 3 × 3 = 1', () => {
     const state: State = {
       kind: 'editing',
