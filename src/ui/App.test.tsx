@@ -20,7 +20,7 @@ describe('App', () => {
   });
 
   it.each([
-    'all clear',
+    'AC, all clear',
     'backspace',
     'toggle sign',
     'divided by',
