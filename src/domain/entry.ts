@@ -9,5 +9,6 @@ export function appendDigit(entry: string, digit: Digit): string {
 }
 
 export function appendPoint(entry: string): string {
+  if (entry.includes('.')) return entry;
   return entry === '' ? '0.' : entry + '.';
 }
