@@ -64,4 +64,37 @@ describe('evaluate', () => {
 
     expect(result.toFixed()).toBe('0.66666666666666666667');
   });
+
+  it.each([
+    [
+      '2 + 3 × 4',
+      [
+        { operand: '2', op: '+' },
+        { operand: '3', op: '×' },
+      ],
+      '4',
+      '14',
+    ],
+    [
+      '2 × 3 + 4 × 5',
+      [
+        { operand: '2', op: '×' },
+        { operand: '3', op: '+' },
+        { operand: '4', op: '×' },
+      ],
+      '5',
+      '26',
+    ],
+    [
+      '10 − 8 ÷ 4',
+      [
+        { operand: '10', op: '−' },
+        { operand: '8', op: '÷' },
+      ],
+      '4',
+      '8',
+    ],
+  ] as const)('[FR-2] × and ÷ bind before + and −: %s = %s', (_label, terms, last, expected) => {
+    expect(evaluate({ terms, last }).toFixed()).toBe(expected);
+  });
 });
