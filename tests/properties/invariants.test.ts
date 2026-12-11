@@ -28,14 +28,15 @@ const due = (increment: number): boolean => scope === 'all' || plan.started.has(
 
 // ---- Generators ----
 
-/** A typed entry within FR-7: at most 12 digits (the leading 0 of "0." not counted), maybe ±. */
+/** A typed entry within FR-7: at most 12 digits (the leading 0 of "0." not counted), maybe ± (from Inc 5). */
 const typedOperand: fc.Arbitrary<TypedOperand> = fc
   .integer({ min: 1, max: 12 })
   .chain((length) =>
     fc.record({
       digits: fc.bigInt({ min: 0n, max: 10n ** BigInt(length) - 1n }),
       scale: fc.integer({ min: 0, max: 12 }),
-      negative: fc.boolean(),
+      // Negative operands are typed with ± (FR-9), so they join once Increment 5 starts (author, Inc 3).
+      negative: due(5) ? fc.boolean() : fc.constant(false),
     }),
   )
   .map(({ digits, scale, negative }) => ({ text: operandText(digits, scale), negative }));
@@ -115,7 +116,12 @@ const INVARIANTS: readonly { readonly increment: number; readonly register: () =
         '[FR-28] a result never has more than 12 significant digits',
         async (expression) => {
           const main = await mainLine(expressionKeys(expression));
-          if (parseDisplay(main) !== undefined)
+          const shown = parseDisplay(main);
+          // From 10¹² up, FR-28 switches to scientific notation (Increment 6); until then such a
+          // result shows in fixed notation with trailing integer zeros (author, Inc 3).
+          const magnitude = shown === undefined ? 0n : shown.n < 0n ? -shown.n : shown.n;
+          const fixedRange = shown !== undefined && magnitude < 10n ** 12n * shown.d;
+          if (shown !== undefined && (due(6) || fixedRange))
             expect(significantDigits(main)).toBeLessThanOrEqual(12);
         },
       );

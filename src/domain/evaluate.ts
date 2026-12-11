@@ -1,13 +1,19 @@
 import { Dec } from './decimal.ts';
 import type { Operator } from './keys.ts';
 
-/** The operators evaluate handles in Increment 2. Widened to `Operator` with `×` `÷` in Increment 3. */
-export type AdditiveOperator = Extract<Operator, '+' | '−'>;
+/** `+` and `−`, applied after `×` and `÷` (FR-2). */
+type AdditiveOperator = Extract<Operator, '+' | '−'>;
+type MultiplicativeOperator = Exclude<Operator, AdditiveOperator>;
+
+/** The runtime check for AdditiveOperator; in the false branch `op` narrows to `×` or `÷`. */
+function isAdditive(op: Operator): op is AdditiveOperator {
+  return op === '+' || op === '−';
+}
 
 /** A completed operand (text exactly as typed, ADR-0004) and the operator after it. */
 export interface Term {
   readonly operand: string;
-  readonly op: AdditiveOperator;
+  readonly op: Operator;
 }
 
 /**
@@ -20,26 +26,53 @@ export interface Expression {
 }
 
 /**
- * One entry per operator. A missing key is a compile error, so this is exhaustive without a
- * `switch` default that coverage could never reach (like an EnumMap that must be complete).
+ * One entry per operator. A missing key is a compile error, so these are exhaustive without a
+ * `switch` default (like an EnumMap that must be complete).
  */
-const APPLY: Readonly<Record<AdditiveOperator, (a: Dec, b: Dec) => Dec>> = {
+const ADD: Readonly<Record<AdditiveOperator, (a: Dec, b: Dec) => Dec>> = {
   '+': (a, b) => a.plus(b),
   '−': (a, b) => a.minus(b),
 };
+const MULTIPLY: Readonly<Record<MultiplicativeOperator, (a: Dec, b: Dec) => Dec>> = {
+  '×': (a, b) => a.times(b),
+  '÷': (a, b) => a.div(b),
+};
 
-interface Pending {
-  readonly total: Dec;
-  readonly op: AdditiveOperator;
+/** A run of `×` `÷` folded into one product, with the `+` or `−` before it. */
+interface Group {
+  readonly sign: AdditiveOperator;
+  readonly product: Dec;
 }
 
-/** Left to right (FR-2), exact decimals (FR-3). */
+interface Pass {
+  readonly closed: readonly Group[];
+  readonly open: Group;
+}
+
+/** One operator and the operand after it: `+ −` start a new group, `× ÷` extend the open one. */
+function step(pass: Pass, op: Operator, operand: Dec): Pass {
+  if (isAdditive(op)) {
+    return { closed: [...pass.closed, pass.open], open: { sign: op, product: operand } };
+  }
+  return {
+    closed: pass.closed,
+    open: { ...pass.open, product: MULTIPLY[op](pass.open.product, operand) },
+  };
+}
+
+/**
+ * Two passes (FR-2): fold each run of `×` `÷` into a product, then add and subtract the products,
+ * both left to right. `+ − ×` are exact and `÷` keeps 20 significant digits (FR-3).
+ */
 export function evaluate({ terms, last }: Expression): Dec {
-  const [first, ...others] = terms;
-  if (first === undefined) return Dec.parse(last);
-  const pending = others.reduce<Pending>(
-    (acc, term) => ({ total: APPLY[acc.op](acc.total, Dec.parse(term.operand)), op: term.op }),
-    { total: Dec.parse(first.operand), op: first.op },
+  const operandAfter = (i: number): Dec => Dec.parse(terms[i + 1]?.operand ?? last);
+  const first: Group = { sign: '+', product: Dec.parse(terms[0]?.operand ?? last) };
+  const pass = terms.reduce<Pass>((acc, { op }, i) => step(acc, op, operandAfter(i)), {
+    closed: [],
+    open: first,
+  });
+  return [...pass.closed, pass.open].reduce(
+    (total, { sign, product }) => ADD[sign](total, product),
+    Dec.parse('0'),
   );
-  return APPLY[pending.op](pending.total, Dec.parse(last));
 }

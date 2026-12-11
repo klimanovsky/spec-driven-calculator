@@ -8,10 +8,13 @@ import Decimal from 'decimal.js';
 /**
  * A private configuration, never the global `Decimal.set`. decimal.js rounds every operation to
  * `precision` significant digits, so `+ − ×` use the maximum (1e9) and are exact (FR-3), like
- * MathContext.UNLIMITED. Increment 3 adds a 20-digit HALF_UP context for `÷` only (D-3).
+ * MathContext.UNLIMITED.
  */
 const Exact = Decimal.clone({ precision: 1e9, rounding: Decimal.ROUND_HALF_UP });
 type Exact = InstanceType<typeof Exact>;
+
+/** `÷` only: 20 significant digits, half-up (FR-3, D-3), like MathContext(20, HALF_UP). */
+const Division = Decimal.clone({ precision: 20, rounding: Decimal.ROUND_HALF_UP });
 
 /** An exact decimal number. Immutable: every operation returns a new value. */
 export class Dec {
@@ -32,6 +35,20 @@ export class Dec {
 
   minus(other: Dec): Dec {
     return new Dec(this.value.minus(other.value));
+  }
+
+  times(other: Dec): Dec {
+    return new Dec(this.value.times(other.value));
+  }
+
+  /** 20 significant digits, half-up (FR-3). Division by zero is FR-23 (Increment 6). */
+  div(other: Dec): Dec {
+    return new Dec(new Exact(Division.div(this.value, other.value)));
+  }
+
+  /** Half-up, ties away from zero (FR-4), like BigDecimal.round(new MathContext(n, HALF_UP)). */
+  toSignificantDigits(digits: number): Dec {
+    return new Dec(this.value.toSignificantDigits(digits, Decimal.ROUND_HALF_UP));
   }
 
   abs(): Dec {

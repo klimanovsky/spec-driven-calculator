@@ -5,10 +5,9 @@ import { type Editing, initialState, type State } from './state.ts';
 
 /**
  * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
- * FR-12: on an empty expression, the first operand is 0. `×` `÷` wait for Increment 3.
+ * FR-12: on an empty expression, the first operand is 0.
  */
 function pressOperator(state: Editing, op: Operator): State {
-  if (op !== '+' && op !== '−') return state;
   if (state.entry !== '') {
     return {
       ...state,
@@ -21,6 +20,9 @@ function pressOperator(state: Editing, op: Operator): State {
   return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
+/** FR-4: the final result is rounded half-up to 12 significant digits. */
+const RESULT_DIGITS = 12;
+
 /**
  * FR-13: complete the entry (FR-8), evaluate, and show the result. FR-14: with no entry (an empty
  * expression, or one ending with an operator), nothing changes.
@@ -28,7 +30,11 @@ function pressOperator(state: Editing, op: Operator): State {
 function pressEquals(state: Editing): State {
   if (state.entry === '') return state;
   const expression = { terms: state.terms, last: completeEntry(state.entry) };
-  return { kind: 'result', expression, value: evaluate(expression) };
+  return {
+    kind: 'result',
+    expression,
+    value: evaluate(expression).toSignificantDigits(RESULT_DIGITS),
+  };
 }
 
 /** SPEC §3.9, Editing row. */

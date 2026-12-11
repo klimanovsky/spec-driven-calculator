@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluate } from './evaluate.ts';
+import { evaluate, type Term } from './evaluate.ts';
 
 describe('evaluate', () => {
   it('[FR-1][FR-3] adds two typed decimals exactly: 0.1 + 0.2 = 0.3', () => {
@@ -51,5 +51,68 @@ describe('evaluate', () => {
     });
 
     expect(result.toFixed()).toBe('100000000000.499999999995');
+  });
+
+  it('[FR-1][FR-3] multiplies typed decimals exactly: 1.5 × 4 = 6', () => {
+    const result = evaluate({ terms: [{ operand: '1.5', op: '×' }], last: '4' });
+
+    expect(result.toFixed()).toBe('6');
+  });
+
+  it('[FR-1][FR-3] divides to 20 significant digits, rounded half-up: 2 ÷ 3 = 0.66666666666666666667', () => {
+    const result = evaluate({ terms: [{ operand: '2', op: '÷' }], last: '3' });
+
+    expect(result.toFixed()).toBe('0.66666666666666666667');
+  });
+
+  it.each<[string, string, readonly Term[], string]>([
+    [
+      '2 + 3 × 4',
+      '14',
+      [
+        { operand: '2', op: '+' },
+        { operand: '3', op: '×' },
+      ],
+      '4',
+    ],
+    [
+      '2 × 3 + 4 × 5',
+      '26',
+      [
+        { operand: '2', op: '×' },
+        { operand: '3', op: '+' },
+        { operand: '4', op: '×' },
+      ],
+      '5',
+    ],
+    [
+      '10 − 8 ÷ 4',
+      '8',
+      [
+        { operand: '10', op: '−' },
+        { operand: '8', op: '÷' },
+      ],
+      '4',
+    ],
+  ])('[FR-2] × and ÷ bind before + and −: %s = %s', (_label, expected, terms, last) => {
+    expect(evaluate({ terms, last }).toFixed()).toBe(expected);
+  });
+
+  it('[FR-3] × after ÷ stays exact: 2 ÷ 3 × 3 = 2.00000000000000000001', () => {
+    const result = evaluate({
+      terms: [
+        { operand: '2', op: '÷' },
+        { operand: '3', op: '×' },
+      ],
+      last: '3',
+    });
+
+    expect(result.toFixed()).toBe('2.00000000000000000001');
+  });
+
+  it('[FR-3] ÷ rounds an exact tie up at 20 digits: 1 ÷ 536870912 = 0.0000000018626451492309570313', () => {
+    const result = evaluate({ terms: [{ operand: '1', op: '÷' }], last: '536870912' });
+
+    expect(result.toFixed()).toBe('0.0000000018626451492309570313');
   });
 });

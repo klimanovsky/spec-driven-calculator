@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Dec } from './decimal.ts';
-import type { Key } from './keys.ts';
+import type { Key, Operator } from './keys.ts';
 import { reduce } from './reducer.ts';
 import { initialState, type State } from './state.ts';
 
@@ -61,6 +61,40 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-4] = rounds the final result half-up to 12 significant digits: 2 ÷ 3 = 0.666666666667', () => {
+    const state: State = { kind: 'editing', terms: [{ operand: '2', op: '÷' }], entry: '3' };
+    expect(reduce(state, { type: 'equals' })).toEqual({
+      kind: 'result',
+      expression: { terms: [{ operand: '2', op: '÷' }], last: '3' },
+      value: Dec.parse('0.666666666667'),
+    });
+  });
+
+  it('[FR-4] an exact tie rounds up: 100000000000 + 0.5 = 100000000001', () => {
+    const state: State = {
+      kind: 'editing',
+      terms: [{ operand: '100000000000', op: '+' }],
+      entry: '0.5',
+    };
+    expect(reduce(state, { type: 'equals' })).toMatchObject({
+      kind: 'result',
+      value: Dec.parse('100000000001'),
+    });
+  });
+
+  it('[FR-3][FR-4] ÷ keeps guard digits, so 1 ÷ 3 × 3 = 1', () => {
+    const state: State = {
+      kind: 'editing',
+      terms: [
+        { operand: '1', op: '÷' },
+        { operand: '3', op: '×' },
+      ],
+      entry: '3',
+    };
+    const next = reduce(state, { type: 'equals' });
+    expect(next).toMatchObject({ kind: 'result', value: Dec.parse('1') });
+  });
+
   it.each<[string, State]>([
     ['the expression is empty', initialState],
     [
@@ -71,14 +105,35 @@ describe('reduce', () => {
     expect(reduce(state, { type: 'equals' })).toBe(state);
   });
 
-  it.each<Key>([
-    { type: 'operator', op: '×' },
-    { type: 'operator', op: '÷' },
-    { type: 'sign' },
-    { type: 'backspace' },
-  ])('[D-24] leaves the state unchanged for a key whose increment has not started: %o', (key) => {
-    expect(reduce(initialState, key)).toBe(initialState);
+  it.each<[string, Operator, State, State]>([
+    [
+      'after an entry, × is appended: 5 ×',
+      '×',
+      { kind: 'editing', terms: [], entry: '5' },
+      { kind: 'editing', terms: [{ operand: '5', op: '×' }], entry: '' },
+    ],
+    [
+      'after +, × replaces it: 2 + × gives 2 ×',
+      '×',
+      { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '' },
+      { kind: 'editing', terms: [{ operand: '2', op: '×' }], entry: '' },
+    ],
+    [
+      'after ×, ÷ replaces it: 2 × ÷ gives 2 ÷',
+      '÷',
+      { kind: 'editing', terms: [{ operand: '2', op: '×' }], entry: '' },
+      { kind: 'editing', terms: [{ operand: '2', op: '÷' }], entry: '' },
+    ],
+  ])('[FR-10][FR-11] × and ÷ work like + and −: %s', (_title, op, state, expected) => {
+    expect(reduce(state, { type: 'operator', op })).toEqual(expected);
   });
+
+  it.each<Key>([{ type: 'sign' }, { type: 'backspace' }])(
+    '[D-24] leaves the state unchanged for a key whose increment has not started: %o',
+    (key) => {
+      expect(reduce(initialState, key)).toBe(initialState);
+    },
+  );
 
   const result: State = {
     kind: 'result',
