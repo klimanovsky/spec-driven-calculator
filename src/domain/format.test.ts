@@ -24,4 +24,9 @@ describe('formatResult', () => {
   it('[FR-28] a result in fixed notation is grouped in thousands: 1234567.5 shows 1,234,567.5', () => {
     expect(formatResult(new Dec('1234567.5'))).toBe('1,234,567.5');
   });
+
+  it('[FR-28] trailing zeros after the point, then the point, are removed: 2.50 shows 2.5, 3.0 shows 3', () => {
+    expect(formatResult(new Dec('2.50'))).toBe('2.5');
+    expect(formatResult(new Dec('3.0'))).toBe('3');
+  });
 });
