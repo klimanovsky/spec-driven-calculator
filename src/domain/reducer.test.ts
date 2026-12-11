@@ -61,6 +61,16 @@ describe('reduce', () => {
     });
   });
 
+  it.each<[string, State]>([
+    ['the expression is empty', initialState],
+    [
+      'it ends with an operator',
+      { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '' },
+    ],
+  ])('[FR-14] = changes nothing when %s', (_label, state) => {
+    expect(reduce(state, { type: 'equals' })).toBe(state);
+  });
+
   it.each<Key>([
     { type: 'operator', op: '×' },
     { type: 'operator', op: '÷' },
