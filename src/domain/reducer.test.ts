@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Dec } from './decimal.ts';
 import type { Key } from './keys.ts';
 import { reduce } from './reducer.ts';
 import { initialState, type State } from './state.ts';
@@ -51,10 +52,18 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-13][FR-8] = after an entry completes it and evaluates: 5 − 5. = is a result of 0', () => {
+    const state: State = { kind: 'editing', terms: [{ operand: '5', op: '−' }], entry: '5.' };
+    expect(reduce(state, { type: 'equals' })).toEqual({
+      kind: 'result',
+      expression: { terms: [{ operand: '5', op: '−' }], last: '5' },
+      value: new Dec('0'),
+    });
+  });
+
   it.each<Key>([
     { type: 'operator', op: '×' },
     { type: 'operator', op: '÷' },
-    { type: 'equals' },
     { type: 'sign' },
     { type: 'backspace' },
   ])('[D-24] leaves the state unchanged for a key whose increment has not started: %o', (key) => {
