@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Key } from './keys.ts';
 import { reduce } from './reducer.ts';
-import { initialState } from './state.ts';
+import { initialState, type State } from './state.ts';
 
 describe('reduce', () => {
   it('[FR-19] AC returns the initial state', () => {
@@ -30,6 +30,15 @@ describe('reduce', () => {
     ).toEqual({
       kind: 'editing',
       terms: [{ operand: '5', op: '+' }],
+      entry: '',
+    });
+  });
+
+  it('[FR-11] an operator after an operator replaces it: 2 + − gives 2 −', () => {
+    const state: State = { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '' };
+    expect(reduce(state, { type: 'operator', op: '−' })).toEqual({
+      kind: 'editing',
+      terms: [{ operand: '2', op: '−' }],
       entry: '',
     });
   });
