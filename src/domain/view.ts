@@ -1,3 +1,4 @@
+import { formatEntry } from './format.ts';
 import type { State } from './state.ts';
 
 /** What the display shows (FR-26). ADR-0004 adds `status` and `activeOperator` in later increments. */
@@ -6,12 +7,10 @@ export interface DisplayModel {
   readonly secondary: string;
 }
 
-const DISPLAY: Readonly<Record<State['kind'], DisplayModel>> = {
-  // FR-26 Editing: an empty expression shows 0; the secondary line is empty.
-  editing: { main: '0', secondary: '' },
-};
-
-/** The only place display strings are built (ADR-0004). Skeleton until Increment 1. */
+/**
+ * The only place display strings are built (ADR-0004). FR-26 Editing: the main line shows the
+ * entry (0 when it is empty); the secondary line is empty.
+ */
 export function view(state: State): DisplayModel {
-  return DISPLAY[state.kind];
+  return { main: state.entry === '' ? '0' : formatEntry(state.entry), secondary: '' };
 }
