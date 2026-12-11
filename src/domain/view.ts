@@ -1,10 +1,18 @@
-import { formatEntry } from './format.ts';
+import type { Term } from './evaluate.ts';
+import { formatEntry, formatResult } from './format.ts';
 import type { State } from './state.ts';
 
 /** What the display shows (FR-26). ADR-0004 adds `status` and `activeOperator` in later increments. */
 export interface DisplayModel {
   readonly main: string;
   readonly secondary: string;
+}
+
+/** Operands as typed (FR-27), operators with one space on each side (FR-29). */
+function expressionText(terms: readonly Term[], last: string): string {
+  return [...terms.flatMap((term) => [formatEntry(term.operand), term.op]), formatEntry(last)].join(
+    ' ',
+  );
 }
 
 /**
@@ -16,6 +24,9 @@ export function view(state: State): DisplayModel {
     case 'editing':
       return { main: state.entry === '' ? '0' : formatEntry(state.entry), secondary: '' };
     case 'result':
-      throw new Error(`view(result): not implemented (${state.value.toString()})`);
+      return {
+        main: formatResult(state.value),
+        secondary: `${expressionText(state.expression.terms, state.expression.last)} =`,
+      };
   }
 }
