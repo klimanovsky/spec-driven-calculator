@@ -97,4 +97,22 @@ describe('evaluate', () => {
   ])('[FR-2] × and ÷ bind before + and −: %s = %s', (_label, expected, terms, last) => {
     expect(evaluate({ terms, last }).toFixed()).toBe(expected);
   });
+
+  it('[FR-3] × after ÷ stays exact: 2 ÷ 3 × 3 = 2.00000000000000000001', () => {
+    const result = evaluate({
+      terms: [
+        { operand: '2', op: '÷' },
+        { operand: '3', op: '×' },
+      ],
+      last: '3',
+    });
+
+    expect(result.toFixed()).toBe('2.00000000000000000001');
+  });
+
+  it('[FR-3] ÷ rounds an exact tie up at 20 digits: 1 ÷ 536870912 = 0.0000000018626451492309570313', () => {
+    const result = evaluate({ terms: [{ operand: '1', op: '÷' }], last: '536870912' });
+
+    expect(result.toFixed()).toBe('0.0000000018626451492309570313');
+  });
 });
