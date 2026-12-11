@@ -99,7 +99,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | # | Branch | Goal | Spec IDs | Status |
 |---|---|---|---|---|
 | 0 | `chore/00-bootstrap` | Repo, toolchain, gates, walking skeleton, Docker path | D-20, D-21, D-29, G-1, G-2, G-3, G-5, NFR-15, NFR-19, NFR-20, NFR-22, NFR-23; Q-6 | Done |
-| 1 | `feat/01-number-entry` | Type a number and see it formatted | FR-5, FR-6, FR-7, FR-26 (Editing), FR-27, FR-29 (partial); NFR-2 (digits, point) | Planned |
+| 1 | `feat/01-number-entry` | Type a number and see it formatted | FR-5, FR-6, FR-7, FR-26 (Editing), FR-27, FR-29 (partial); NFR-2 (digits, point) | In progress |
 | 2 | `feat/02-add-subtract` | `+`, `−`, `=` with exact decimals | FR-1 (+ −), FR-3 (+ −), FR-8, FR-10, FR-11, FR-12, FR-13, FR-14, FR-26 (Result), FR-28 (fixed); NFR-2 (operators) | Planned |
 | 3 | `feat/03-multiply-divide` | `×`, `÷`, precedence, rounding | FR-1, FR-2, FR-3 (÷), FR-4 | Planned |
 | 4 | `feat/04-after-result` | Continue or restart after `=` | FR-15, FR-16, FR-17 (D-26) | Planned |

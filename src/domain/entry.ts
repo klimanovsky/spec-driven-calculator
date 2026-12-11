@@ -1,0 +1,9 @@
+import type { Digit } from './keys.ts';
+
+/**
+ * Number-entry rules (FR-5 … FR-9). An entry is the operand text exactly as typed (ADR-0004);
+ * the empty string is the empty entry.
+ */
+export function appendDigit(entry: string, digit: Digit): string {
+  throw new Error(`appendDigit: not implemented (${entry} ${digit})`);
+}
