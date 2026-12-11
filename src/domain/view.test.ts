@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { initialState } from './state.ts';
+import { Dec } from './decimal.ts';
+import { initialState, type State } from './state.ts';
 import { view } from './view.ts';
 
 describe('view', () => {
@@ -8,6 +9,33 @@ describe('view', () => {
   });
 
   it('[FR-26][FR-27] while editing, the main line shows the formatted entry: 1234 shows 1,234', () => {
-    expect(view({ kind: 'editing', entry: '1234' })).toEqual({ main: '1,234', secondary: '' });
+    expect(view({ kind: 'editing', terms: [], entry: '1234' })).toEqual({
+      main: '1,234',
+      secondary: '',
+    });
   });
+
+  it('[FR-13][FR-26] a result shows the value on the main line and the expression with = on the secondary line', () => {
+    const state = {
+      kind: 'result',
+      expression: { terms: [{ operand: '1.50', op: '+' }], last: '1' },
+      value: Dec.parse('2.5'),
+    } satisfies State;
+    expect(view(state)).toEqual({ main: '2.5', secondary: '1.50 + 1 =' });
+  });
+
+  it.each<[string, State, string]>([
+    ['2 + 0.', { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '0.' }, '2 + 0.'],
+    ['0 +', { kind: 'editing', terms: [{ operand: '0', op: '+' }], entry: '' }, '0 +'],
+    [
+      '1,234 − 5',
+      { kind: 'editing', terms: [{ operand: '1234', op: '−' }], entry: '5' },
+      '1,234 − 5',
+    ],
+  ])(
+    '[FR-26][FR-29] while editing, the main line shows the whole expression: %s',
+    (_label, state, main) => {
+      expect(view(state)).toEqual({ main, secondary: '' });
+    },
+  );
 });

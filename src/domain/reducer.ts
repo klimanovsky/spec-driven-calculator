@@ -1,14 +1,65 @@
-import { appendDigit, appendPoint } from './entry.ts';
-import type { Key } from './keys.ts';
-import { initialState, type State } from './state.ts';
+import { appendDigit, appendPoint, completeEntry } from './entry.ts';
+import { evaluate } from './evaluate.ts';
+import type { Key, Operator } from './keys.ts';
+import { type Editing, initialState, type State } from './state.ts';
 
 /**
- * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9). Increment 1: digits and the
- * point edit the entry, AC resets (FR-19); every other key leaves the state unchanged until its
- * increment implements it (PLAN §5).
+ * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
+ * FR-12: on an empty expression, the first operand is 0. `×` `÷` wait for Increment 3.
+ */
+function pressOperator(state: Editing, op: Operator): State {
+  if (op !== '+' && op !== '−') return state;
+  if (state.entry !== '') {
+    return {
+      ...state,
+      terms: [...state.terms, { operand: completeEntry(state.entry), op }],
+      entry: '',
+    };
+  }
+  const last = state.terms.at(-1);
+  if (last === undefined) return { ...state, terms: [{ operand: '0', op }] };
+  return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
+}
+
+/**
+ * FR-13: complete the entry (FR-8), evaluate, and show the result. FR-14: with no entry (an empty
+ * expression, or one ending with an operator), nothing changes.
+ */
+function pressEquals(state: Editing): State {
+  if (state.entry === '') return state;
+  const expression = { terms: state.terms, last: completeEntry(state.entry) };
+  return { kind: 'result', expression, value: evaluate(expression) };
+}
+
+/** SPEC §3.9, Editing row. */
+function reduceEditing(state: Editing, key: Key): State {
+  switch (key.type) {
+    case 'digit':
+      return { ...state, entry: appendDigit(state.entry, key.digit) };
+    case 'point':
+      return { ...state, entry: appendPoint(state.entry) };
+    case 'operator':
+      return pressOperator(state, key.op);
+    case 'equals':
+      return pressEquals(state);
+    case 'sign':
+    case 'backspace':
+      return state;
+    case 'clear':
+      return initialState;
+  }
+}
+
+/**
+ * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9). Keys of later increments leave
+ * the state unchanged (PLAN §5). Every case is listed, with no default (ADR-0004, amended).
  */
 export function reduce(state: State, key: Key): State {
-  if (key.type === 'digit') return { ...state, entry: appendDigit(state.entry, key.digit) };
-  if (key.type === 'point') return { ...state, entry: appendPoint(state.entry) };
-  return key.type === 'clear' ? initialState : state;
+  switch (state.kind) {
+    case 'editing':
+      return reduceEditing(state, key);
+    case 'result':
+      // FR-15 … FR-18 and FR-22 come with Increments 4 and 5; only AC (FR-19) acts here now.
+      return key.type === 'clear' ? initialState : state;
+  }
 }

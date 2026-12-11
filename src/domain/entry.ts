@@ -24,3 +24,8 @@ export function appendPoint(entry: string): string {
   if (entry.includes('.')) return entry;
   return entry === '' ? '0.' : entry + '.';
 }
+
+/** FR-8: the operand an entry becomes when an operator or `=` is pressed. */
+export function completeEntry(entry: string): string {
+  return entry.endsWith('.') ? entry.slice(0, -1) : entry;
+}

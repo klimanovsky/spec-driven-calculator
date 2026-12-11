@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { formatEntry } from './format.ts';
+import { Dec } from './decimal.ts';
+import { formatEntry, formatResult } from './format.ts';
 
 describe('formatEntry', () => {
   it('[FR-27] groups the integer part in thousands: 1234 shows 1,234', () => {
@@ -16,5 +17,24 @@ describe('formatEntry', () => {
     ['1000.', '1,000.'],
   ])('[FR-27] SPEC table: %s shows %s (trailing zeros and point kept)', (entry, shown) => {
     expect(formatEntry(entry)).toBe(shown);
+  });
+});
+
+describe('formatResult', () => {
+  it('[FR-28] a result in fixed notation is grouped in thousands: 1234567.5 shows 1,234,567.5', () => {
+    expect(formatResult(Dec.parse('1234567.5'))).toBe('1,234,567.5');
+  });
+
+  it('[FR-28] trailing zeros after the point, then the point, are removed: 2.50 shows 2.5, 3.0 shows 3', () => {
+    expect(formatResult(Dec.parse('2.50'))).toBe('2.5');
+    expect(formatResult(Dec.parse('3.0'))).toBe('3');
+  });
+
+  it('[FR-29] a negative result is written with U+2212 directly before its digits: −1234 shows −1,234', () => {
+    expect(formatResult(Dec.parse('-1234'))).toBe('−1,234');
+  });
+
+  it('[FR-28] negative zero shows as 0, without a sign', () => {
+    expect(formatResult(Dec.parse('-0'))).toBe('0');
   });
 });

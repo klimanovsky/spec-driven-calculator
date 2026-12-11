@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { Dec } from './decimal.ts';
 import type { Key } from './keys.ts';
 import { reduce } from './reducer.ts';
-import { initialState } from './state.ts';
+import { initialState, type State } from './state.ts';
 
 describe('reduce', () => {
   it('[FR-19] AC returns the initial state', () => {
@@ -11,20 +12,92 @@ describe('reduce', () => {
   it('[FR-5] a digit is appended to the entry', () => {
     expect(reduce(initialState, { type: 'digit', digit: '7' })).toEqual({
       kind: 'editing',
+      terms: [],
       entry: '7',
     });
   });
 
   it('[FR-6] a point is added to the entry', () => {
-    expect(reduce(initialState, { type: 'point' })).toEqual({ kind: 'editing', entry: '0.' });
+    expect(reduce(initialState, { type: 'point' })).toEqual({
+      kind: 'editing',
+      terms: [],
+      entry: '0.',
+    });
+  });
+
+  it('[FR-10][FR-8] an operator after an entry completes it and appends the operator', () => {
+    expect(
+      reduce({ kind: 'editing', terms: [], entry: '5.' }, { type: 'operator', op: '+' }),
+    ).toEqual({
+      kind: 'editing',
+      terms: [{ operand: '5', op: '+' }],
+      entry: '',
+    });
+  });
+
+  it('[FR-11] an operator after an operator replaces it: 2 + − gives 2 −', () => {
+    const state: State = { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '' };
+    expect(reduce(state, { type: 'operator', op: '−' })).toEqual({
+      kind: 'editing',
+      terms: [{ operand: '2', op: '−' }],
+      entry: '',
+    });
+  });
+
+  it('[FR-12] an operator on an empty expression makes 0 the first operand: + gives 0 +', () => {
+    expect(reduce(initialState, { type: 'operator', op: '+' })).toEqual({
+      kind: 'editing',
+      terms: [{ operand: '0', op: '+' }],
+      entry: '',
+    });
+  });
+
+  it('[FR-13][FR-8] = after an entry completes it and evaluates: 5 − 5. = is a result of 0', () => {
+    const state: State = { kind: 'editing', terms: [{ operand: '5', op: '−' }], entry: '5.' };
+    expect(reduce(state, { type: 'equals' })).toEqual({
+      kind: 'result',
+      expression: { terms: [{ operand: '5', op: '−' }], last: '5' },
+      value: Dec.parse('0'),
+    });
+  });
+
+  it.each<[string, State]>([
+    ['the expression is empty', initialState],
+    [
+      'it ends with an operator',
+      { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '' },
+    ],
+  ])('[FR-14] = changes nothing when %s', (_label, state) => {
+    expect(reduce(state, { type: 'equals' })).toBe(state);
   });
 
   it.each<Key>([
-    { type: 'operator', op: '+' },
-    { type: 'equals' },
+    { type: 'operator', op: '×' },
+    { type: 'operator', op: '÷' },
     { type: 'sign' },
     { type: 'backspace' },
   ])('[D-24] leaves the state unchanged for a key whose increment has not started: %o', (key) => {
     expect(reduce(initialState, key)).toBe(initialState);
+  });
+
+  const result: State = {
+    kind: 'result',
+    expression: { terms: [{ operand: '2', op: '+' }], last: '3' },
+    value: Dec.parse('5'),
+  };
+
+  it('[FR-19] AC after a result returns the initial state', () => {
+    expect(reduce(result, { type: 'clear' })).toBe(initialState);
+  });
+
+  it.each<Key>([
+    { type: 'digit', digit: '7' },
+    { type: 'point' },
+    { type: 'operator', op: '+' },
+    { type: 'equals' },
+    { type: 'sign' },
+    { type: 'backspace' },
+  ])('[D-24] after a result, a key of Increments 4 and 5 leaves the state unchanged: %o', (key) => {
+    expect(reduce(result, key)).toBe(result);
   });
 });
