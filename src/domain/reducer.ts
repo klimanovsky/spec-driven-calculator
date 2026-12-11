@@ -1,4 +1,4 @@
-import { appendDigit } from './entry.ts';
+import { appendDigit, appendPoint } from './entry.ts';
 import type { Key } from './keys.ts';
 import { initialState, type State } from './state.ts';
 
@@ -9,5 +9,6 @@ import { initialState, type State } from './state.ts';
  */
 export function reduce(state: State, key: Key): State {
   if (key.type === 'digit') return { ...state, entry: appendDigit(state.entry, key.digit) };
+  if (key.type === 'point') return { ...state, entry: appendPoint(state.entry) };
   return key.type === 'clear' ? initialState : state;
 }
