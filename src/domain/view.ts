@@ -8,19 +8,20 @@ export interface DisplayModel {
   readonly secondary: string;
 }
 
-/** Operands as typed (FR-27), operators with one space on each side (FR-29). */
+/** Operands as typed (FR-27), each followed by its operator. */
+function termParts(terms: readonly Term[]): string[] {
+  return terms.flatMap((term) => [formatEntry(term.operand), term.op]);
+}
+
+/** Joined with one space on each side of every operator (FR-29). */
 function expressionText(terms: readonly Term[], last: string): string {
-  return [...terms.flatMap((term) => [formatEntry(term.operand), term.op]), formatEntry(last)].join(
-    ' ',
-  );
+  return [...termParts(terms), formatEntry(last)].join(' ');
 }
 
 /** FR-26 Editing: the expression so far, or 0 when it is empty. */
 function editingText(terms: readonly Term[], entry: string): string {
   if (entry !== '') return expressionText(terms, entry);
-  return terms.length === 0
-    ? '0'
-    : terms.flatMap((term) => [formatEntry(term.operand), term.op]).join(' ');
+  return terms.length === 0 ? '0' : termParts(terms).join(' ');
 }
 
 /**
