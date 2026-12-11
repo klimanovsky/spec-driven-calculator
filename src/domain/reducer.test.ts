@@ -70,6 +70,19 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-3][FR-4] ÷ keeps guard digits, so 1 ÷ 3 × 3 = 1', () => {
+    const state: State = {
+      kind: 'editing',
+      terms: [
+        { operand: '1', op: '÷' },
+        { operand: '3', op: '×' },
+      ],
+      entry: '3',
+    };
+    const next = reduce(state, { type: 'equals' });
+    expect(next).toMatchObject({ kind: 'result', value: Dec.parse('1') });
+  });
+
   it.each<[string, State]>([
     ['the expression is empty', initialState],
     [
