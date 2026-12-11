@@ -95,20 +95,20 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 
 ## 5. Increments
 
-| # | Branch | Goal | Spec IDs |
-|---|---|---|---|
-| 0 | `chore/00-bootstrap` | Repo, toolchain, gates, empty skeleton | D-20, D-29, G-1, G-2, G-3, G-5, NFR-15, NFR-19, NFR-20, NFR-22 |
-| 1 | `feat/01-number-entry` | Type a number and see it formatted | FR-5, FR-6, FR-7, FR-26 (Editing), FR-27, FR-29 (partial); NFR-2 (digits, point) |
-| 2 | `feat/02-add-subtract` | `+`, `−`, `=` with exact decimals | FR-1 (+ −), FR-3 (+ −), FR-8, FR-10, FR-11, FR-12, FR-13, FR-14, FR-26 (Result), FR-28 (fixed); NFR-2 (operators) |
-| 3 | `feat/03-multiply-divide` | `×`, `÷`, precedence, rounding | FR-1, FR-2, FR-3 (÷), FR-4 |
-| 4 | `feat/04-after-result` | Continue or restart after `=` | FR-15, FR-16, FR-17 (D-26) |
-| 5 | `feat/05-sign-clear-backspace` | `±`, `AC`, `⌫` | FR-9, FR-18, FR-19, FR-20, FR-21, FR-22; NFR-2 (function keys) |
-| 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific); NFR-3 |
-| 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) |
-| 8 | `feat/08-a11y-visual` | Accessibility and visual design | NFR-1, NFR-4 … NFR-13, NFR-16, NFR-17 (Chromium), NFR-18 |
-| 9 | `feat/09-docker` | Docker path | NFR-23 (D-21); Q-6 |
-| 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) |
-| 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 |
+| # | Branch | Goal | Spec IDs | Status |
+|---|---|---|---|---|
+| 0 | `chore/00-bootstrap` | Repo, toolchain, gates, walking skeleton, Docker path | D-20, D-21, D-29, G-1, G-2, G-3, G-5, NFR-15, NFR-19, NFR-20, NFR-22, NFR-23; Q-6 | In progress |
+| 1 | `feat/01-number-entry` | Type a number and see it formatted | FR-5, FR-6, FR-7, FR-26 (Editing), FR-27, FR-29 (partial); NFR-2 (digits, point) | Planned |
+| 2 | `feat/02-add-subtract` | `+`, `−`, `=` with exact decimals | FR-1 (+ −), FR-3 (+ −), FR-8, FR-10, FR-11, FR-12, FR-13, FR-14, FR-26 (Result), FR-28 (fixed); NFR-2 (operators) | Planned |
+| 3 | `feat/03-multiply-divide` | `×`, `÷`, precedence, rounding | FR-1, FR-2, FR-3 (÷), FR-4 | Planned |
+| 4 | `feat/04-after-result` | Continue or restart after `=` | FR-15, FR-16, FR-17 (D-26) | Planned |
+| 5 | `feat/05-sign-clear-backspace` | `±`, `AC`, `⌫` | FR-9, FR-18, FR-19, FR-20, FR-21, FR-22; NFR-2 (function keys) | Planned |
+| 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific); NFR-3 | Planned |
+| 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Planned |
+| 8 | `feat/08-a11y-visual` | Accessibility and visual design | NFR-1, NFR-4 … NFR-13, NFR-16, NFR-17 (Chromium), NFR-18 | Planned |
+| 9 | `feat/09-docker` | Docker path: moved into Increment 0 (author, 2026-12-11) | — | In progress |
+| 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Planned |
+| 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
 
 ### Increment 0: bootstrap (`chore/00-bootstrap`)
 
@@ -125,9 +125,12 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
    - Playwright config (Chromium light/dark, `webServer.url`) with a smoke test: the page loads, shows `0`, axe finds 0 violations.
    - husky + lint-staged (L3); `.claude/settings.json` + Stop hook (L1, L2); `.github/workflows/ci.yml` (L4).
    - Check the pnpm 12 dependency build-script policy (which packages need approval to run install scripts) against pnpm docs; record it in ADR-0002.
+   - **Added by the author on 2026-12-11:** the Docker path from Increment 9 (multi-stage `Dockerfile`, `compose.yaml` with a configurable host port, a `docker` CI job, [ADR-0009](adr/0009-docker-path.md), Q-6); `.gitattributes` with LF line endings; [docs/SETUP.md](SETUP.md) for a native install; a `Status` column in §5 that scopes G-3.
 5. **Exit criteria:** PR #1 shows `verify` and `e2e` as required checks, both green. A test PR or local commit on `main` is refused. The Stop hook blocks on a deliberate type error, then is reverted.
 
 ### Increments 1–8 (feature increments)
+
+**Status column.** `Planned`, `In progress` or `Done`. `pnpm trace` (G-3) requires tagged tests only for the IDs of increments that are `In progress` or `Done`, and lists the rest as planned (author's decision, 2026-12-11; SPEC v0.3). The branch that starts an increment sets it to `In progress`; the PR that finishes it sets `Done`.
 
 Each follows §4. The golden rows are the acceptance-table rows of the listed FRs in SPEC §3. Only additions specific to an increment are noted here.
 
@@ -142,7 +145,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 
 ### Increments 9–11 (running and packaging)
 
-- **9. Docker.** Resolve Q-6 (base image and static server) from the official image docs. Multi-stage `Dockerfile` (Node 26 + pnpm 12 build, then a static server) and `compose.yaml` with an `app` service and a `verify` service (NFR-23).
+- **9. Docker.** Moved into Increment 0 at the author's request. Q-6 answered in [ADR-0009](adr/0009-docker-path.md): build on `ghcr.io/pnpm/pnpm`, serve with `nginx/nginx-unprivileged`. The `docker` CI job builds both images, runs `pnpm verify` in the container and serves the app (NFR-23).
 - **10. GitHub Pages.** `deploy` job in `ci.yml`: `needs: [verify, e2e]`, only on push to `main`. `base` comes from `VITE_BASE` set in CI only (`/<repo>/`), so local and Docker builds keep `/`. The README gets the live URL (NFR-24).
 - **11. Submission.** README per SPEC §7.2 (including "How AI was used" with pointers into the transcript). `TRANSCRIPT.txt` assembled from `/export` per session (Q-1, §7.3). Packaging script that builds the ZIP from committed files, adds the questionnaire at packaging time, and fails above 5 MB (NFR-25). Author decides Q-7 and Q-8. Work through the §7.4 checklist.
 
@@ -163,7 +166,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 | NFR-15, NFR-19, NFR-20 | 0 (lint rules), 7 (NFR-20 test) |
 | NFR-16 … NFR-18 | 8 |
 | NFR-21 | every PR (`pnpm add` is an ask action); inspection in 11 |
-| NFR-22 … NFR-24 | 0, 9, 10 |
+| NFR-22 … NFR-24 | 0 (NFR-22, NFR-23), 10 |
 | NFR-25 | 11 |
 
 ## 7. Backlog (nice-to-have)
@@ -181,5 +184,5 @@ Not scheduled and not detailed. Picked up only after Increment 11, with the auth
 | Q-1 | Answered: `/export [filename]` exports a session as plain text | Procedure written in Increment 11 |
 | Q-2, Q-3, Q-4 | Closed (ADR-0005, ADR-0007, ADR-0002) | — |
 | Q-5 | Answered: public repo; Pages from Actions; `base` = `/<repo>/` | Increment 10 |
-| Q-6 | Open | Increment 9 |
+| Q-6 | Answered in Increment 0 (ADR-0009) | D-21 becomes Accepted once the `docker` CI job is green |
 | Q-7, Q-8 | Open (author's decision) | Increment 11 |
