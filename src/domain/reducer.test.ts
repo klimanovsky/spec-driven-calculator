@@ -61,6 +61,15 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-4] = rounds the final result half-up to 12 significant digits: 2 ÷ 3 = 0.666666666667', () => {
+    const state: State = { kind: 'editing', terms: [{ operand: '2', op: '÷' }], entry: '3' };
+    expect(reduce(state, { type: 'equals' })).toEqual({
+      kind: 'result',
+      expression: { terms: [{ operand: '2', op: '÷' }], last: '3' },
+      value: Dec.parse('0.666666666667'),
+    });
+  });
+
   it.each<[string, State]>([
     ['the expression is empty', initialState],
     [
