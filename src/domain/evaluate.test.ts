@@ -58,4 +58,10 @@ describe('evaluate', () => {
 
     expect(result.toFixed()).toBe('6');
   });
+
+  it('[FR-1][FR-3] divides to 20 significant digits, rounded half-up: 2 ÷ 3 = 0.66666666666666666667', () => {
+    const result = evaluate({ terms: [{ operand: '2', op: '÷' }], last: '3' });
+
+    expect(result.toFixed()).toBe('0.66666666666666666667');
+  });
 });
