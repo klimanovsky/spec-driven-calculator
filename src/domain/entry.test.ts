@@ -41,4 +41,8 @@ describe('entry', () => {
   it('[FR-8] completing an entry removes a trailing point: 5. becomes 5', () => {
     expect(completeEntry('5.')).toBe('5');
   });
+
+  it('[FR-8] completing an entry keeps other digits as typed, including trailing zeros: 1.50 stays 1.50', () => {
+    expect(completeEntry('1.50')).toBe('1.50');
+  });
 });
