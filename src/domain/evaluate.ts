@@ -19,29 +19,51 @@ export interface Expression {
   readonly last: string;
 }
 
+type MultiplicativeOperator = Exclude<Operator, AdditiveOperator>;
+
 /**
- * One entry per operator. A missing key is a compile error, so this is exhaustive without a
- * `switch` default that coverage could never reach (like an EnumMap that must be complete).
+ * One entry per operator. A missing key is a compile error, so these are exhaustive without a
+ * `switch` default (like an EnumMap that must be complete).
  */
-const APPLY: Readonly<Record<Operator, (a: Dec, b: Dec) => Dec>> = {
+const ADD: Readonly<Record<AdditiveOperator, (a: Dec, b: Dec) => Dec>> = {
   '+': (a, b) => a.plus(b),
   '−': (a, b) => a.minus(b),
+};
+const MULTIPLY: Readonly<Record<MultiplicativeOperator, (a: Dec, b: Dec) => Dec>> = {
   '×': (a, b) => a.times(b),
   '÷': (a, b) => a.div(b),
 };
 
-interface Pending {
-  readonly total: Dec;
-  readonly op: Operator;
+/** A run of `×` `÷` folded into one product, with the `+` or `−` before it. */
+interface Group {
+  readonly sign: AdditiveOperator;
+  readonly product: Dec;
 }
 
-/** Left to right (FR-2), exact decimals (FR-3). */
+interface Pass {
+  readonly closed: readonly Group[];
+  readonly open: Group;
+}
+
+/**
+ * Two passes (FR-2): fold each run of `×` `÷` into a product, then add and subtract the products,
+ * both left to right. `+ − ×` are exact and `÷` keeps 20 significant digits (FR-3).
+ */
 export function evaluate({ terms, last }: Expression): Dec {
-  const [first, ...others] = terms;
-  if (first === undefined) return Dec.parse(last);
-  const pending = others.reduce<Pending>(
-    (acc, term) => ({ total: APPLY[acc.op](acc.total, Dec.parse(term.operand)), op: term.op }),
-    { total: Dec.parse(first.operand), op: first.op },
+  const operandAfter = (i: number): Dec => Dec.parse(terms[i + 1]?.operand ?? last);
+  const first: Group = { sign: '+', product: Dec.parse(terms[0]?.operand ?? last) };
+  const pass = terms.reduce<Pass>(
+    (acc, { op }, i) =>
+      op === '+' || op === '−'
+        ? { closed: [...acc.closed, acc.open], open: { sign: op, product: operandAfter(i) } }
+        : {
+            closed: acc.closed,
+            open: { sign: acc.open.sign, product: MULTIPLY[op](acc.open.product, operandAfter(i)) },
+          },
+    { closed: [], open: first },
   );
-  return APPLY[pending.op](pending.total, Dec.parse(last));
+  return [...pass.closed, pass.open].reduce(
+    (total, { sign, product }) => ADD[sign](total, product),
+    Dec.parse('0'),
+  );
 }
