@@ -6,7 +6,10 @@ import type { Digit } from './keys.ts';
  */
 const MAX_DIGITS = 12;
 
-/** Digits that count toward FR-7: not the point, and not the leading 0 of `0.`. */
+/**
+ * Digits that count toward FR-7: not the point, and not the leading 0 of `0.`. Counts characters,
+ * so Increment 5 (±, FR-9) must exclude the sign and exempt `−0.` too (review R2, deferred).
+ */
 function digitCount(entry: string): number {
   const counted = entry.startsWith('0.') ? entry.slice(2) : entry.replace('.', '');
   return counted.length;
