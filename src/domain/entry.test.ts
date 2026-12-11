@@ -29,4 +29,8 @@ describe('entry', () => {
   it('[FR-7] a 13th digit is ignored: 123456789012 then 3 stays 123456789012', () => {
     expect(appendDigit('123456789012', '3')).toBe('123456789012');
   });
+
+  it('[FR-7] the leading 0 of an entry starting with 0. does not count: 0.00000000001 then 2 gives 0.000000000012', () => {
+    expect(appendDigit('0.00000000001', '2')).toBe('0.000000000012');
+  });
 });
