@@ -19,6 +19,39 @@ describe('App', () => {
     expect(screen.getByTestId('display-main')).toHaveTextContent('1,234');
   });
 
+  it.each([
+    'all clear',
+    'backspace',
+    'toggle sign',
+    'divided by',
+    '7',
+    '8',
+    '9',
+    'times',
+    '4',
+    '5',
+    '6',
+    'minus',
+    '1',
+    '2',
+    '3',
+    'plus',
+    '0',
+    'decimal point',
+    'equals',
+  ])('[NFR-2] has a button with the accessible name "%s"', (name) => {
+    render(<App />);
+    expect(screen.getByRole('button', { name })).toBeInTheDocument();
+  });
+
+  it('[FR-26] while editing, the secondary line is empty', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'decimal point' }));
+    expect(screen.getByTestId('display-main')).toHaveTextContent('0.');
+    expect(screen.getByTestId('display-secondary')).toBeEmptyDOMElement();
+  });
+
   it('[NFR-8] has no axe violations', async () => {
     const { container } = render(<App />);
     expect(await axeViolations(container)).toEqual([]);
