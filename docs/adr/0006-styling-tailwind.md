@@ -1,0 +1,26 @@
+# ADR-0006: Styling: Tailwind CSS v4, spec tokens as CSS variables
+
+- **Status:** Accepted
+- **Date:** 2026-12-11
+- **Spec links:** D-28 (new in SPEC v0.2), D-15 … D-18, NFR-4 … NFR-13, NFR-21
+
+## Context
+
+SPEC §4.2 defines exact color tokens for light and dark themes, spacing, radius, font sizes and a 4-column key grid. The author chose Tailwind CSS for the styling layer.
+
+Checked 2026-12-11: Tailwind CSS **4.3.5** and `@tailwindcss/vite` **4.3.5**. The plugin's peer range is `vite ^5.2 || ^6 || ^7 || ^8`, so it **works with Vite 8** (npm registry; [install guide](https://tailwindcss.com/docs/installation/using-vite)).
+
+## Decision
+
+- Install `tailwindcss` and `@tailwindcss/vite` as **dev dependencies**. They run at build time only and add no runtime dependency (NFR-21 holds).
+- Use the v4 CSS-first setup: `@import "tailwindcss";` in `src/index.css` and `tailwindcss()` in `vite.config.ts`. **Not** the v3 pattern (`tailwind.config.js`, PostCSS and autoprefixer, `@tailwind base`), which older tutorials still show.
+- Tokens: plain CSS variables named after the SPEC tokens (`--page-bg`, `--key-bg`, `--accent`, …), with the light values in `:root` and the dark values in `@media (prefers-color-scheme: dark)` (NFR-11, no toggle). They are mapped to utilities with `@theme inline { --color-key: var(--key-bg); … }` ([theme docs](https://tailwindcss.com/docs/theme)). Different names on the two sides avoid a variable that refers to itself. Component markup uses only semantic utilities (`bg-key`, `text-accent`), never raw palette classes. That keeps NFR-9 (one accent color) easy to check.
+- System font stack with `font-variant-numeric: tabular-nums`. No web fonts (NFR-13).
+- Press feedback is `transition-colors duration-100` plus a scale step that only applies under `motion-safe:`, so NFR-7 (reduced motion) holds by construction.
+- Focus ring: `focus-visible:outline-2 outline-offset-2 outline-focus-ring` (NFR-4).
+
+## Consequences
+
+- The contrast ratios in SPEC §4.2 apply as written. Playwright axe checks run in both color schemes (NFR-5, NFR-8).
+- No `dark:` class toggling is needed. The CSS variables switch with the media query.
+- One CSS file holds every token, so inspection items NFR-9 and NFR-10 can be checked in one place.

@@ -1,0 +1,580 @@
+# Calculator — Specification
+
+## 0. Document control
+
+| Field | Value |
+|---|---|
+| Status | Approved at G1; amended at G2 |
+| Version | 0.2 |
+| Date | 2026-12-11 |
+| Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
+| Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
+
+**ID rules**
+
+- ID families: `SRC-n` source requirement, `DL-n` deliverable, `FR-n` functional requirement, `NFR-n` non-functional requirement, `D-n` decision, `G-n` quality gate, `Q-n` open question.
+- IDs are never reused or renumbered. A dropped item stays in place, marked **Withdrawn**, so references from tests, commits and the transcript stay valid.
+- Every FR and NFR states what it derives from (`D-n` and/or `SRC-n`) and how it is verified.
+
+**Change log**
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-11 | First version, from the requirements interview. |
+| 0.2 | 2026-12-11 | G2 decisions: pnpm 12 replaces npm and Node 26 is the LTS (D-20, NFR-22, G-1…G-3, G-5, §7); decimal.js chosen (D-2); test tools fixed (D-13, D-23, ADR-0007); new D-28 (Tailwind CSS v4) and D-29 (guardrails, PR-only `main`, public repository); G-4 withdrawn from the MVP and Firefox/WebKit end-to-end moved to the backlog (NFR-17, G-5); Q-1…Q-5 answered. See `docs/PLAN.md` and `docs/adr/`. |
+
+---
+
+## 1. Source requirements and scope
+
+### 1.1 Source requirements (English restatement of the assignment)
+
+| ID | Requirement | Realized by |
+|---|---|---|
+| SRC-1 | Build a calculator application. | FR-1 … FR-32 |
+| SRC-2 | It performs addition, subtraction, multiplication and division. | FR-1 … FR-4 |
+| SRC-3 | It ships with a suitable set of tests (mandatory). | D-23, G-1 … G-5 |
+| SRC-4 | All work is done with AI tools. | DL-3, §7.3 |
+| SRC-5 | Language, AI tool, scope and approach are the candidate's choice; these choices are part of the evaluation. | §5 (decision log) |
+| SRC-6 | The whole AI workflow (prompts and model feedback, start to finish) is documented and submitted. | DL-3, §7.3 |
+
+### 1.2 Deliverables
+
+| ID | Deliverable | Where specified |
+|---|---|---|
+| DL-1 | Application code, tests and run instructions. | NFR-22 … NFR-24, §7.2 |
+| DL-2 | `README.md`: what was built, how to run it, how AI was used. | §7.2 |
+| DL-3 | `TRANSCRIPT.txt`: one text file with all prompts and model responses, start to finish. | §7.3 |
+| DL-4 | Candidate questionnaire saved as PDF (filled in by the author, not by AI). | §7.1 |
+
+Submission: one ZIP file, at most 5 MB, emailed to the address on the assignment page (NFR-25).
+
+**Grading criteria (from the assignment):** working code and tests that meet the requirements; clear prompts, iteration on feedback and checking of model output; a complete and reliable transcript; complete, organized, runnable documentation; a single ZIP ≤ 5 MB.
+
+### 1.3 In scope
+
+Four binary operators with standard precedence, decimal numbers, sign toggle, backspace, all-clear, error handling, keyboard support, WCAG 2.2 AA accessibility, light/dark theme from system settings, three ways to run (pnpm, Docker, GitHub Pages).
+
+### 1.4 Out of scope
+
+Parentheses; percent; memory keys (M+, MR, MC); clear-entry (CE); repeating the last operation with `=`; a manual theme toggle; right-to-left layout and Hebrew UI; history list; typing an expression as free text; scientific functions; copy/paste.
+
+---
+
+## 2. Glossary
+
+| Term | Meaning |
+|---|---|
+| **Entry** | The number currently being typed. It may be empty. Example: in `2 + 3`, the entry is `3`. |
+| **Operand** | A completed number in the expression. An entry becomes an operand when an operator or `=` is pressed. |
+| **Expression** | A sequence `operand (operator operand)*`, optionally ending with an operator while the user is editing. |
+| **Result-derived operand** | An operand that came from a previous result (FR-16). It is atomic: it cannot be edited digit by digit. |
+| **Main line** | The large display line: the expression while editing, the result after `=`, or the error message. |
+| **Secondary line** | The small display line above the main line: the evaluated expression followed by ` =`. Empty while editing. |
+| **State** | One of **Editing**, **Result**, **Error** (§3.9). |
+| **Significant digits** | Digits from the first non-zero digit on. `0.00120` has 3 significant digits (`1`, `2`, `0`). |
+| **Guard digits** | Extra internal precision kept during division and dropped only when the final result is rounded (D-3). |
+| **Half-up rounding** | Ties round away from zero: `0.5 → 1`, `−0.5 → −1`. Same as Java `RoundingMode.HALF_UP`. |
+
+**Notation in acceptance tables.** Keys are separated by spaces: `0`–`9`, `.`, `+`, `−`, `×`, `÷`, `=`, `±`, `⌫`, `AC`. Multi-digit numbers are written together for readability (`12` means `1 2`). `∅` means the line is empty.
+
+---
+
+## 3. Functional requirements
+
+Each FR lists what it derives from and the tests that cover it. Tests are tagged with the FR ID (G-3).
+
+### 3.1 Arithmetic and precedence
+
+**FR-1 — Operators.** The calculator shall provide the binary operators addition, subtraction, multiplication and division on decimal operands.
+*Derives from:* SRC-2. *Verified by:* domain unit tests.
+
+**FR-2 — Precedence.** When `=` is pressed, the calculator shall evaluate `×` and `÷` before `+` and `−`, and operators of equal precedence from left to right. There are no parentheses.
+*Derives from:* D-1. *Verified by:* domain unit tests, property tests.
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `2 + 3 × 4 =` | `14` | `2 + 3 × 4 =` |
+| `10 − 4 − 3 =` | `3` | `10 − 4 − 3 =` |
+| `8 ÷ 4 ÷ 2 =` | `1` | `8 ÷ 4 ÷ 2 =` |
+| `2 × 3 + 4 × 5 =` | `26` | `2 × 3 + 4 × 5 =` |
+| `7 ÷ 2 =` | `3.5` | `7 ÷ 2 =` |
+
+**FR-3 — Exact decimal arithmetic.** The calculator shall compute `+`, `−` and `×` exactly in base 10. It shall compute `÷` to 20 significant digits, rounded half-up. It shall not use binary floating point for any arithmetic.
+*Derives from:* D-2, D-3. *Verified by:* domain unit tests, property tests (e.g. `a + b − b = a` for any typed `a`, `b`).
+
+| Keys | Main line |
+|---|---|
+| `0.1 + 0.2 =` | `0.3` |
+| `1 ÷ 3 × 3 =` | `1` |
+| `0.3 − 0.1 =` | `0.2` |
+
+**FR-4 — Final rounding.** The calculator shall round the final result of an evaluation half-up to 12 significant digits. Rounding happens before the range check (FR-24) and before choosing the notation (FR-28).
+*Derives from:* D-3. *Verified by:* domain unit tests.
+
+| Keys | Main line | Why |
+|---|---|---|
+| `1 ÷ 3 =` | `0.333333333333` | 12 significant digits |
+| `2 ÷ 3 =` | `0.666666666667` | half-up |
+| `2 ± ÷ 3 =` | `−0.666666666667` | half-up = away from zero |
+| `999999999999 + 0.5 =` | `1e+12` | rounds to 1.00000000000 × 10¹², then scientific notation |
+
+### 3.2 Number entry
+
+**FR-5 — Digits and leading zeros.** When a digit is pressed in the Editing state, the calculator shall append it to the entry. If the entry is exactly `0` (or `−0`), the digit replaces the `0` instead.
+*Derives from:* D-7 (row 1). *Verified by:* domain unit tests.
+
+| Keys | Main line |
+|---|---|
+| `0 5` | `5` |
+| `0 0` | `0` |
+| `1 0 0` | `100` |
+
+**FR-6 — Decimal point.** When `.` is pressed on an empty entry, the entry shall become `0.`. When the entry already contains a point, `.` shall be ignored.
+*Derives from:* D-7 (rows 2, 3). *Verified by:* domain unit tests.
+
+| Keys | Main line |
+|---|---|
+| `.` | `0.` |
+| `5 . . 2` | `5.2` |
+| `2 + .` | `2 + 0.` |
+
+**FR-7 — Entry length.** An entry shall hold at most 12 digits. The leading `0` of an entry that starts with `0.` does not count. Further digits shall be ignored without any error.
+*Derives from:* D-7 (row 5), D-27. *Verified by:* domain unit tests.
+
+| Keys | Main line |
+|---|---|
+| `1234567890123` | `123,456,789,012` |
+| `0.0000000000012` | `0.000000000001` |
+
+**FR-8 — Completing an entry.** When an entry becomes an operand (an operator or `=` is pressed), a trailing point shall be removed, and an entry whose value is zero shall lose any minus sign. Other digits stay exactly as typed, including trailing zeros after the point.
+*Derives from:* D-7 (row 4), D-7 (row 6). *Verified by:* domain unit tests.
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `5 . +` | `5 +` | ∅ |
+| `0.5 ± ⌫ +` | `0 +` | ∅ |
+| `1.50 + 1 =` | `2.5` | `1.50 + 1 =` |
+
+**FR-9 — Sign toggle (±).** In the Editing state, `±` shall flip the sign of the entry. It shall do nothing when the entry is empty or its value is zero.
+*Derives from:* D-4, D-7 (row 6). *Verified by:* domain unit tests.
+
+| Keys | Main line |
+|---|---|
+| `5 ±` | `−5` |
+| `5 ± ±` | `5` |
+| `±` | `0` |
+| `0 ±` | `0` |
+| `2 × ±` | `2 ×` |
+| `2 × 3 ±` | `2 × −3` |
+
+### 3.3 Operators
+
+**FR-10 — Pressing an operator.** In the Editing state, when an operator is pressed after a non-empty entry, the calculator shall complete the entry (FR-8) and append the operator.
+*Derives from:* D-1. *Verified by:* domain unit tests.
+
+**FR-11 — Replacing an operator.** When an operator is pressed while the expression ends with an operator, the new operator shall replace the old one.
+*Derives from:* D-5. *Verified by:* domain unit tests.
+
+| Keys | Main line |
+|---|---|
+| `2 + ×` | `2 ×` |
+| `2 + × 3 =` | `6` |
+| `2 × −` | `2 −` |
+
+**FR-12 — Operator on an empty expression.** When an operator is pressed and the expression is empty, the first operand shall be `0`.
+*Derives from:* D-7 (row 7). *Verified by:* domain unit tests.
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `+` | `0 +` | ∅ |
+| `+ 5 =` | `5` | `0 + 5 =` |
+
+### 3.4 Evaluation
+
+**FR-13 — Evaluating.** When `=` is pressed and the expression ends with a non-empty entry, the calculator shall evaluate the expression (FR-2 … FR-4). Unless an error occurs (§3.7), the main line shall show the formatted result, the secondary line shall show the expression followed by ` =`, and the state becomes Result.
+*Derives from:* D-1, D-25. *Verified by:* domain unit tests, component tests.
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `5 =` | `5` | `5 =` |
+| `5 − 5 =` | `0` | `5 − 5 =` |
+
+**FR-14 — `=` with nothing to evaluate.** When `=` is pressed and the expression is empty or ends with an operator, nothing shall change.
+*Derives from:* D-7 (row 8). *Verified by:* domain unit tests.
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `=` | `0` | ∅ |
+| `2 + =` | `2 +` | ∅ |
+
+### 3.5 After a result
+
+**FR-15 — Digit or point after a result.** In the Result state, a digit or `.` shall start a new expression, as if `AC` had been pressed first.
+*Derives from:* D-6. *Verified by:* domain unit tests.
+
+**FR-16 — Operator after a result.** In the Result state, an operator shall start a new expression whose first operand is the **displayed** result (rounded to 12 significant digits), followed by the operator. That operand is result-derived (§2).
+*Derives from:* D-6, D-26. *Verified by:* domain unit tests.
+
+**FR-17 — `=` after a result.** In the Result state, `=` shall do nothing.
+*Derives from:* D-6. *Verified by:* domain unit tests.
+
+**FR-18 — `±` after a result.** In the Result state, `±` shall negate the displayed result and clear the secondary line. The state stays Result. `±` on a result of `0` does nothing.
+*Derives from:* D-6. *Verified by:* domain unit tests.
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `2 + 3 = 7` | `7` | ∅ |
+| `2 + 3 = .` | `0.` | ∅ |
+| `2 + 3 = × 2 =` | `10` | `5 × 2 =` |
+| `2 + 3 = =` | `5` | `2 + 3 =` |
+| `2 + 3 = ±` | `−5` | ∅ |
+| `2 + 3 = ± × 2 =` | `−10` | `−5 × 2 =` |
+| `1 ÷ 3 = × 3 =` | `0.999999999999` | `0.333333333333 × 3 =` |
+
+The last row is the intended effect of D-26: what you see is what you calculate with.
+
+### 3.6 Clearing and backspace
+
+**FR-19 — All clear.** In any state, `AC` shall reset the calculator to its initial state: empty expression, main line `0`, secondary line empty, state Editing.
+*Derives from:* D-10. *Verified by:* domain unit tests.
+
+**FR-20 — Backspace while editing.** In the Editing state, `⌫` shall remove the last element of the expression:
+- if the entry is non-empty, its last character (a digit or the point);
+- if the expression ends with an operator, that operator. The operand before it becomes the entry again and can be edited;
+- if the entry is a result-derived operand, the whole operand;
+- if the expression is empty, nothing.
+
+*Derives from:* D-10, D-11. *Verified by:* domain unit tests.
+
+**FR-21 — Sign with no digits.** When `⌫` leaves a negative entry with no digits, the sign shall be removed too, leaving the entry empty.
+*Derives from:* D-11. *Verified by:* domain unit tests.
+
+**FR-22 — Backspace after a result.** In the Result state, `⌫` shall do nothing.
+*Derives from:* D-11. *Verified by:* domain unit tests.
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `123 ⌫` | `12` | ∅ |
+| `2 + 3 ⌫` | `2 +` | ∅ |
+| `2 + 3 ⌫ ⌫` | `2` | ∅ |
+| `2 + 3 ⌫ ⌫ 5` | `25` | ∅ |
+| `5 ± ⌫` | `0` | ∅ |
+| `5.2 ± ⌫` | `−5.` | ∅ |
+| `0.5 ± ⌫ 3` | `−0.3` | ∅ |
+| `⌫` | `0` | ∅ |
+| `2 + 3 = ⌫` | `5` | `2 + 3 =` |
+| `2 + 3 = + ⌫ ⌫` | `0` | ∅ |
+
+### 3.7 Errors
+
+**FR-23 — Division by zero.** When `=` is pressed and any divisor in the expression equals zero, the calculator shall enter the Error state. The main line shall show `Can't divide by zero` and the secondary line the expression followed by ` =`.
+*Derives from:* D-12. *Verified by:* domain unit tests, component tests.
+
+**FR-24 — Out of range.** When the final rounded result `x` satisfies `|x| ≥ 10¹⁰⁰` or `0 < |x| < 10⁻¹⁰⁰`, the calculator shall enter the Error state. The main line shall show `Out of range` and the secondary line the expression followed by ` =`. Only the final result is checked, not intermediate values.
+*Derives from:* D-12. *Verified by:* domain unit tests.
+
+**FR-25 — Keys in the Error state.** In the Error state:
+- a digit or `.` shall start a new expression (as FR-15);
+- `⌫` shall return to the Editing state with the expression exactly as it was before `=`;
+- `AC` shall reset (FR-19);
+- operators, `±` and `=` shall do nothing.
+
+*Derives from:* D-12. *Verified by:* domain unit tests, component tests.
+
+In the table, `T` stands for the 12-digit entry `100000000000` (10¹¹) and `S` for `0.000000000001` (10⁻¹²).
+
+| Keys | Main line | Secondary line |
+|---|---|---|
+| `5 ÷ 0 =` | `Can't divide by zero` | `5 ÷ 0 =` |
+| `0 ÷ 0 =` | `Can't divide by zero` | `0 ÷ 0 =` |
+| `5 ÷ 0.00 =` | `Can't divide by zero` | `5 ÷ 0.00 =` |
+| `1 + 2 ÷ 0 × 3 =` | `Can't divide by zero` | `1 + 2 ÷ 0 × 3 =` |
+| `5 ÷ 0 = 7` | `7` | ∅ |
+| `5 ÷ 0 = ⌫` | `5 ÷ 0` | ∅ |
+| `5 ÷ 0 = ⌫ ⌫ 2 =` | `2.5` | `5 ÷ 2 =` |
+| `5 ÷ 0 = + ± =` | `Can't divide by zero` | `5 ÷ 0 =` |
+| `5 ÷ 0 = AC` | `0` | ∅ |
+| `T × T × T × T × T × T × T × T × T =` | `1e+99` | (9 factors) |
+| …then `× 10 =` | `Out of range` | `1e+99 × 10 =` |
+| `S × S × S × S × S × S × S × S =` | `1e-96` | (8 factors) |
+| …then `÷ 10000 =` | `1e-100` | `1e-96 ÷ 10000 =` |
+| …then `÷ 10 =` | `Out of range` | `1e-100 ÷ 10 =` |
+
+### 3.8 Display
+
+**FR-26 — Display layout.** The display shall have two lines:
+- **Editing:** the main line shows the expression (`0` when it is empty); the secondary line is empty.
+- **Result:** the main line shows the result; the secondary line shows the evaluated expression followed by ` =` (cleared by FR-18).
+- **Error:** the main line shows the error message; the secondary line shows the expression followed by ` =`.
+
+*Derives from:* D-25. *Verified by:* component tests.
+
+**FR-27 — Formatting typed entries.** A typed entry or operand shall be shown with en-US thousands grouping (`,`) in its integer part. Its fractional part shall be shown exactly as typed, including trailing zeros and a trailing point.
+*Derives from:* D-9. *Verified by:* domain unit tests.
+
+| Keys | Main line |
+|---|---|
+| `1234` | `1,234` |
+| `12345.50` | `12,345.50` |
+| `1000.` | `1,000.` |
+
+**FR-28 — Formatting results.** A result (after FR-4 rounding) shall be formatted as follows:
+- **Fixed notation** when `x = 0` or `10⁻⁶ ≤ |x| < 10¹²`, with en-US grouping in the integer part.
+- **Scientific notation** otherwise: `m e±k`, written without spaces, e.g. `9.99999999998e+23` or `1e-7`. `m` has exactly one non-zero digit before the point; `k` has no leading zeros.
+- At most 12 significant digits. Trailing zeros after the point, and then a trailing point, are removed.
+- Result-derived operands (FR-16) use this same format in the expression.
+
+*Derives from:* D-8, D-9. *Verified by:* domain unit tests (table-driven), property tests (output never has more than 12 significant digits; fixed/scientific choice matches the range).
+
+| Keys | Main line |
+|---|---|
+| `1234567 × 10 =` | `12,345,670` |
+| `999999999999 + 1 =` | `1e+12` |
+| `1000000 × 1000000 =` | `1e+12` |
+| `999999999999 × 999999999999 =` | `9.99999999998e+23` |
+| `0.000001 × 1 =` | `0.000001` |
+| `0.000001 ÷ 10 =` | `1e-7` |
+| `2.50 × 1 =` | `2.5` |
+| `999999999999 ± =` | `−999,999,999,999` |
+
+**FR-29 — Symbols and spacing.** The display shall use `+` (U+002B), `−` (U+2212), `×` (U+00D7) and `÷` (U+00F7) as operators, with one space on each side. A negative number shall be written with `−` (U+2212) directly before its digits, without a space. The main line shall wrap or shrink rather than be clipped (NFR-12).
+*Derives from:* D-25. *Verified by:* domain unit tests.
+
+### 3.9 State model (summary of §3.2–§3.7)
+
+| State \ Key | Digit / `.` | Operator | `=` | `±` | `⌫` | `AC` |
+|---|---|---|---|---|---|---|
+| **Editing** | Edit entry (FR-5…7) | Append or replace (FR-10…12) | Evaluate → Result or Error (FR-13, 14, 23, 24) | Toggle entry sign (FR-9) | Remove last element (FR-20, 21) | Reset (FR-19) |
+| **Result** | New expression (FR-15) | Continue from result (FR-16) | Nothing (FR-17) | Negate result (FR-18) | Nothing (FR-22) | Reset |
+| **Error** | New expression (FR-25) | Nothing | Nothing | Nothing | Back to expression (FR-25) | Reset |
+
+### 3.10 Keyboard
+
+**FR-30 — Key mapping.** The calculator shall map physical keys (by `KeyboardEvent.key`, which also covers the numeric keypad) to calculator keys:
+
+| Physical key | Calculator key |
+|---|---|
+| `0`–`9` | digit |
+| `.` and `,` | `.` |
+| `+` | `+` |
+| `-` | `−` |
+| `*`, `x`, `X` | `×` |
+| `/` | `÷` |
+| `Enter`, `=` | `=` |
+| `Backspace` | `⌫` |
+| `Escape`, `Delete` | `AC` |
+| `F9` | `±` |
+
+*Derives from:* D-14. *Verified by:* component tests (each row), end-to-end smoke test.
+
+**FR-31 — Enter always means equals.** `Enter` shall mean `=` even when an on-screen button has focus. It must not activate the focused button. `Space` keeps its native role of activating the focused button.
+*Derives from:* D-14. *Verified by:* component tests.
+
+**FR-32 — Browser shortcuts and defaults.** Keys pressed together with `Ctrl`, `Meta` or `Alt` shall not be handled, so browser shortcuts keep working. For a key that is handled, the browser's default action shall be prevented (e.g. `/` opening quick-find in Firefox).
+*Derives from:* D-14. *Verified by:* component tests.
+
+---
+
+## 4. Non-functional requirements
+
+Verification methods: **T** automated test, **G** quality gate (§6), **I** inspection with an entry in the submission checklist (§7.4).
+
+### 4.1 Accessibility
+
+| ID | Requirement | Derives from | Verified |
+|---|---|---|---|
+| NFR-1 | The app shall conform to WCAG 2.2 level AA. | D-13 | T (NFR-2…8), I |
+| NFR-2 | Every button shall have an accessible name: digits by their digit; `.` "decimal point"; `+` "plus"; `−` "minus"; `×` "times"; `÷` "divided by"; `=` "equals"; `±` "toggle sign"; `⌫` "backspace"; `AC` "all clear". | D-13 | T |
+| NFR-3 | The main line shall be a polite, atomic live region, so changes are announced. Error messages shall be announced immediately (`role="alert"`). | D-13 | T |
+| NFR-4 | Every focusable element shall have a visible focus indicator: a 2 px outline with a 2 px offset, at least 3:1 against the surrounding background. Tab order shall follow the visual order of the keys. | D-13 | T, I |
+| NFR-5 | Text contrast shall be at least 4.5:1 in both themes (values in §4.2). | D-13 | T, I |
+| NFR-6 | Keys shall be at least 48 × 48 CSS px, above the 24 px minimum of WCAG 2.2 SC 2.5.8. | D-13, D-18 | T |
+| NFR-7 | With `prefers-reduced-motion: reduce`, there shall be no motion (no press scaling); color feedback remains. | D-13, D-15 | T |
+| NFR-8 | Automated axe-core checks shall report zero violations, in component tests and in the end-to-end suite for both themes. | D-13, D-23 | T, G |
+
+### 4.2 Visual design
+
+| ID | Requirement | Derives from | Verified |
+|---|---|---|---|
+| NFR-9 | Flat style using the design tokens below: one accent color, used only for `=` and the operator the expression currently ends with; 12 px corner radius; system font stack with tabular numerals; press feedback of at most 100 ms. | D-15, D-28 | I |
+| NFR-10 | Not allowed: gradients, glassmorphism, heavy shadows, neon colors, imitation physical buttons, decorative animation, web fonts. | D-16 | I |
+| NFR-11 | The theme shall follow `prefers-color-scheme`. There is no toggle. | D-17 | T (end-to-end, both schemes) |
+| NFR-12 | Mobile-first layout. A 4-column key grid; the calculator is centered with a maximum width of 400 px; it works at 320 CSS px wide with no horizontal scrolling (WCAG 1.4.10). The main line font shrinks from 2.5 rem to a minimum of 1.5 rem, then wraps; it is never clipped. | D-18 | T, I |
+| NFR-13 | No web fonts; system font stack only. | D-16, D-28 | I |
+
+**Key layout (rows, top to bottom)**
+
+| Col 1 | Col 2 | Col 3 | Col 4 |
+|---|---|---|---|
+| `AC` | `⌫` | `±` | `÷` |
+| `7` | `8` | `9` | `×` |
+| `4` | `5` | `6` | `−` |
+| `1` | `2` | `3` | `+` |
+| `0` (2 columns wide) | | `.` | `=` |
+
+**Color tokens** (contrast ratios computed with the WCAG 2.x formula on 2026-12-11)
+
+| Token | Light | Dark | Contrast check |
+|---|---|---|---|
+| `page-bg` | `#F4F4F5` | `#09090B` | — |
+| `body-bg` | `#FFFFFF` | `#18181B` | — |
+| `text` | `#18181B` | `#FAFAFA` | on body: 17.72 / 16.97 |
+| `text-secondary` | `#52525B` | `#A1A1AA` | on body: 7.73 / 6.91 |
+| `key-bg` (digits, operators) | `#E4E4E7` | `#27272A` | text on it: 13.96 / 14.27 |
+| `key-fn-bg` (`AC`, `⌫`, `±`) | `#D4D4D8` | `#3F3F46` | text on it: 11.99 / 10.01 |
+| `accent` (`=`, active operator) | `#1D4ED8` | `#60A5FA` | — |
+| `on-accent` | `#FFFFFF` | `#09090B` | on accent: 6.70 / 7.83 |
+| `focus-ring` | `#1D4ED8` | `#60A5FA` | against body: 6.70 / 6.97 |
+| `error` | `#B91C1C` | `#F87171` | on body: 6.47 / 6.40 |
+
+The active-operator highlight is not the only cue: the operator is also shown in the main line (WCAG 1.4.1).
+
+**Other tokens:** spacing scale 4 / 8 / 12 / 16 / 24 px; key gap 8 px; radius 12 px; main line 2.5 rem (minimum 1.5 rem); secondary line 1 rem; key label 1.5 rem; press feedback 100 ms.
+
+### 4.3 Language
+
+| ID | Requirement | Derives from | Verified |
+|---|---|---|---|
+| NFR-14 | UI text, accessible names, README and spec are in English. No right-to-left layout. | D-19 | I |
+
+### 4.4 Engineering
+
+| ID | Requirement | Derives from | Verified |
+|---|---|---|---|
+| NFR-15 | No `eval`, `new Function` or other dynamic code execution. Expressions are evaluated by the project's own parser. Enforced by lint rules. | Approved default | G (G-1) |
+| NFR-16 | No network requests and no telemetry at runtime; the app works offline once loaded. | Approved default | T (end-to-end: no requests beyond the app's own files) |
+| NFR-17 | Supported browsers: the last 2 versions of Chrome, Edge, Firefox and Safari, desktop and mobile. | Approved default | T (end-to-end on Chromium; Firefox and WebKit are in the backlog, see `docs/PLAN.md`), I |
+| NFR-18 | A key press updates the display within one animation frame (16 ms). Proxy check: evaluating and formatting an expression of 1,000 keys takes under 16 ms in a unit benchmark. | Approved default | T |
+| NFR-19 | TypeScript in `strict` mode; zero lint warnings; formatting checked. | D-23 | G (G-1) |
+| NFR-20 | The domain layer (input state machine, evaluator, formatter) is pure TypeScript and imports nothing from React or the DOM. On-screen buttons and the keyboard send the same actions through one code path. Enforced by lint import rules. | D-24 | G (G-1), T |
+| NFR-21 | Runtime dependencies are limited to React, React DOM and one decimal-arithmetic library. | D-2, D-24 | I |
+
+### 4.5 Running and packaging
+
+| ID | Requirement | Derives from | Verified |
+|---|---|---|---|
+| NFR-22 | **pnpm path.** Node pinned to the current Active LTS, Node 26 (`.nvmrc` and `engines`); pnpm 12 pinned with `packageManager`; `pnpm-lock.yaml` committed. Commands: `pnpm install --frozen-lockfile`, `pnpm dev`, `pnpm test`, `pnpm verify` (all gates in §6 marked "verify"), optional `pnpm test:e2e`. | D-20 | I, G (G-5 runs the same commands) |
+| NFR-23 | **Docker path.** `docker compose up` serves the production build on localhost; a compose service runs `pnpm verify` in the container. | D-21 | I |
+| NFR-24 | **GitHub Pages.** A GitHub Actions workflow deploys the production build after G-5 passes; the README links to the live URL. | D-22 | I |
+| NFR-25 | **Packaging.** The submission ZIP is at most 5 MB and has the layout in §7.1. A packaging script builds it from the committed sources, adds the transcript and the questionnaire, and fails if the size limit is exceeded. | DL-1…4 | T (packaging script) |
+
+---
+
+## 5. Decision log
+
+Status: **Accepted** (approved by the author), **Proposed** (introduced while writing this spec; needs approval), **Pending verification** (accepted in principle; the tool or value is confirmed against official documentation before use).
+
+| ID | Decision | Alternatives considered | Rationale | Status | Realized by |
+|---|---|---|---|---|---|
+| D-1 | Standard precedence (`×` `÷` before `+` `−`), left to right, evaluated on `=`. No parentheses. | Immediate execution (`2+3×4 = 20`); free-text expression with parentheses. | Matches modern phone and web calculators; the evaluator is a pure, easily tested module. | Accepted | FR-2, FR-10, FR-13 |
+| D-2 | Exact decimal arithmetic with a decimal library. | Native double with display rounding; exact fractions. | `0.1 + 0.2 = 0.3` by construction; precise rules that can be tested (like Java `BigDecimal`). Library: decimal.js (Q-2 closed; ADR-0005). | Accepted | FR-3, NFR-21 |
+| D-3 | Division computed internally to 20 significant digits; final result rounded half-up to 12 significant digits. | Round every step to 12 digits. | Guard digits avoid `1 ÷ 3 × 3 = 0.999999999999`. | Accepted | FR-3, FR-4 |
+| D-4 | A `±` key flips the sign of the entry. | Context-sensitive minus; no negative input. | Every key has one meaning; simple input grammar. | Accepted | FR-9 |
+| D-5 | An operator pressed after an operator replaces it. | Ignore it; treat it as an error. | Common behavior; fixes typos without backspace. | Accepted | FR-11 |
+| D-6 | After `=`: a digit starts a new expression; an operator continues from the result; `=` does nothing; `±` negates the result. | Repeat last operation on `=`; result is final. | Chaining without hidden behavior. | Accepted | FR-15 … FR-18 |
+| D-7 | Entry rules: (1) leading zero replaced; (2) `.` on empty → `0.`; (3) second `.` ignored; (4) trailing point dropped on completion; (5) at most 12 digits; (6) `±` on empty or zero does nothing; (7) operator first → `0 op`; (8) `=` after an operator ignored. | `2 + =` as `2 + 2`, or dropping the operator. | Predictable, no hidden behavior. | Accepted | FR-5 … FR-9, FR-12, FR-14 |
+| D-8 | Fixed notation for `10⁻⁶ ≤ |x| < 10¹²` (and 0), scientific notation outside; at most 12 significant digits; trailing zeros removed. | Overflow error; always show every digit. | Readable output; pure formatting function. | Accepted | FR-28 |
+| D-9 | en-US grouping (`1,234,567.89`) in every locale. | Browser locale; no grouping. | Same output on every machine; tests don't depend on the reviewer's locale. | Accepted | FR-27, FR-28 |
+| D-10 | Extra keys: `AC` and `⌫` only. | CE, %, memory keys. | Recovery and typo fixing without scope creep. | Accepted | FR-19, FR-20 |
+| D-11 | `⌫` deletes the last character; removes the sign when no digits remain; does nothing after `=`. | `⌫` clears the result. | A result is not something the user typed. | Accepted | FR-20 … FR-22 |
+| D-12 | Errors (division by zero; results ≥ 10¹⁰⁰ or non-zero < 10⁻¹⁰⁰) enter an Error state you can recover from: digit → new expression, `⌫` → back to the expression, `AC` → reset, other keys ignored. | Locked error until `AC`; preventing the error. | Lets the user fix the divisor; a range limit like common scientific calculators. | Accepted | FR-23 … FR-25 |
+| D-13 | WCAG 2.2 AA with automated axe checks as a gate. | Basic keyboard and labels; semantic HTML only. | Expected of a senior submission; machine-checkable. Integration: axe-core in component tests, `@axe-core/playwright` end-to-end (Q-3 closed; ADR-0007). | Accepted | NFR-1 … NFR-8 |
+| D-14 | Keyboard mapping per FR-30 (`F9` for `±`, as in the Windows calculator). | — | Covers main and numeric keypads; `F9` is documented in the README. | Accepted | FR-30 … FR-32 |
+| D-15 | Flat, neutral style; one accent for `=` and the active operator; 12 px radius; tabular numerals; press feedback only. | — | Author's choice. | Accepted | NFR-7, NFR-9 |
+| D-16 | Avoid gradients, glassmorphism, heavy shadows, neon, imitation physical buttons, decorative animation, web fonts. | — | Author's choice; no web fonts also keeps the app offline and small. | Accepted | NFR-10, NFR-13 |
+| D-17 | Theme follows the system light/dark setting; no toggle. | Manual toggle. | Less scope; respects user settings. | Accepted | NFR-11 |
+| D-18 | Mobile-first; 4-column grid; maximum width; long values shrink, then wrap. | Desktop-first. | Calculators are used on phones; no clipping. | Accepted | NFR-6, NFR-12 |
+| D-19 | English UI, README and spec. | Hebrew UI with right-to-left layout; English plus a Hebrew summary. | Consistent with the code and transcript; no right-to-left work. | Accepted | NFR-14 |
+| D-20 | pnpm 12 path with pinned Node 26 LTS, lockfile and a single `verify` command (amended in v0.2: pnpm instead of npm). | npm. | A single `verify` command, like `mvn verify`; pnpm for strict dependency isolation (author's choice at G2). Node version: Q-4 closed (ADR-0002). | Accepted | NFR-22 |
+| D-21 | Docker path in addition to pnpm. | pnpm only. | Reviewers without Node can run the app and the gates. Base image: Q-6. | Pending verification | NFR-23 |
+| D-22 | Deploy to GitHub Pages. | No live URL; another host. | Reviewers can try the app without installing anything. Requirements: Q-5 answered (public repository, Actions deployment). The author confirms before the first public push. | Pending verification | NFR-24 |
+| D-23 | Test strategy: domain unit tests, property-based tests, component tests, end-to-end tests; gates G-1 … G-5. | Without mutation and property tests; minimal. | Shows the methodology; the gates check the tests, not only the code. Tools: Q-3 closed (ADR-0007). Mutation testing (G-4) is in the backlog since v0.2. | Accepted | NFR-8, NFR-19, §6 |
+| D-24 | Architecture: the domain is a pure state machine `(state, key) → state` plus an evaluator and a formatter, with no React or DOM imports. The UI is a thin layer; buttons and keyboard send the same key actions. | Logic inside React components. | Follows from D-1: the domain can be tested in isolation, like a plain Java domain package with no framework dependency. | Proposed | NFR-20, NFR-21 |
+| D-25 | Two-line display: the main line shows the expression while editing; after `=` the secondary line shows `expression =` and the main line the result. | Separate entry and expression lines while editing. | Matches modern phone calculators; one place to look while typing. | Proposed | FR-13, FR-26, FR-29 |
+| D-26 | Continuing after `=` uses the displayed (12-digit) result, not the 20-digit internal value. | Keep the internal value. | What you see is what you calculate with; deterministic and easy to test. Consequence: `1 ÷ 3 = × 3 =` gives `0.999999999999`. | Proposed | FR-16, FR-28 |
+| D-27 | Entry length counts all typed digits except the leading `0` of `0.`. | Count only significant digits. | Keeps every entry within 12 significant digits while preventing unbounded leading zeros after the point. | Proposed | FR-7 |
+| D-28 | Styling with Tailwind CSS v4 (CSS-first setup with `@tailwindcss/vite`); the §4.2 tokens become CSS variables. Build-time only, so NFR-21 is unchanged. | Plain CSS; CSS modules. | Author's choice at G2; utilities mapped to the spec tokens keep NFR-9 checkable (ADR-0006). | Accepted | NFR-9, NFR-13 |
+| D-29 | Guardrails and delivery: agent rules, permissions and a Stop hook (typecheck and lint, no tests); pre-commit; CI on pull requests; `main` protected by a ruleset (pull request and green CI only, no bypass); public GitHub repository. | Direct commits to `main`; private repository. | Quality is enforced by checks outside the agent's control; on GitHub Free, protected branches and Pages need a public repository (ADR-0008). | Accepted | G-1, G-5 |
+
+---
+
+## 6. Quality gates
+
+Script names are the planned names; they are fixed when the project is set up.
+
+| ID | Gate | Threshold | Command | Runs in |
+|---|---|---|---|---|
+| G-1 | Static checks: type-check (strict), lint (including NFR-15 and NFR-20 rules), formatting. | Zero errors, zero warnings. | `pnpm typecheck`, `pnpm lint`, `pnpm format:check` | verify, CI |
+| G-2 | Unit, property and component tests with coverage. | All pass; domain 100% lines and branches; whole project ≥ 90% lines, branches, functions, statements. | `pnpm test` | verify, CI |
+| G-3 | Spec traceability. | Fails if: an FR has no test tagged with its ID; an NFR verified by **T** has no tagged test; a D with status Accepted, Proposed or Pending is not referenced by any FR, NFR or gate; a test cites an ID that does not exist. | `pnpm trace` | verify, CI |
+| G-4 | **Withdrawn from the MVP in v0.2; backlog.** Mutation testing of the domain layer. | Mutation score ≥ 90%. | — | — |
+| G-5 | Continuous integration on every pull request and every push to `main` (D-29): `pnpm verify`, the end-to-end suite (Chromium; both color schemes; axe), and the production build. `main` accepts changes only through pull requests with green CI. GitHub Pages deploys only when all of them pass. | All green. | GitHub Actions workflow | CI |
+
+`pnpm verify` = G-1 + G-2 + G-3 + production build. Gate details: `docs/QUALITY-GATES.md`.
+
+**Test tagging convention.** Every test title starts with the IDs it verifies in square brackets, e.g. `[FR-11] replaces a trailing operator`, or `[FR-23][FR-25] backspace after division by zero returns to the expression`. Acceptance tables in §3 are converted to table-driven tests (Vitest `it.each`, like JUnit `@ParameterizedTest`). Each row keeps the FR ID.
+
+---
+
+## 7. Deliverables and submission
+
+### 7.1 ZIP layout
+
+```
+submission.zip   (≤ 5 MB)
+├── README.md
+├── TRANSCRIPT.txt
+├── questionnaire.pdf      ← added at packaging time only; never committed (personal data)
+├── docs/SPEC.md
+├── src/ …, tests/ …, e2e/ …
+├── package.json, pnpm-lock.yaml, .nvmrc, tsconfig*.json, config files
+├── Dockerfile, compose.yaml
+└── .github/workflows/ …
+```
+
+Excluded: `node_modules/`, `dist/`, `coverage/`, mutation and end-to-end reports, caches. Whether `.git/` is included: Q-7.
+
+### 7.2 README outline
+
+1. What it is (one paragraph, screenshot, live URL).
+2. Quick start: live URL · pnpm (`pnpm install --frozen-lockfile`, `pnpm dev`, `pnpm test`, `pnpm verify`) · Docker (`docker compose up`).
+3. Using the calculator: behavior summary and the keyboard mapping (FR-30).
+4. Architecture: domain and UI layers (D-24), with a short diagram.
+5. Testing and quality gates: the test layers and G-1 … G-5, how to run each one.
+6. **How AI was used:** tools and models; the workflow (requirements interview → spec → test-driven development with gates); how model output was checked (tests first, gates, documentation checks, cases where the author corrected the model); pointers into `TRANSCRIPT.txt`.
+7. Project structure.
+8. Limitations and out-of-scope items (§1.4).
+
+### 7.3 Transcript procedure
+
+- `TRANSCRIPT.txt` contains every AI session of the project in time order, starting with the first prompt of the first session.
+- Each session starts with a header: date, tool, model, session identifier.
+- Subagent work appears as the report it returned to the main session. If the tool can export subagent conversations, they are appended in an annex.
+- How sessions are exported and combined: Q-1 (answered in v0.2: Claude Code's `/export [filename]` writes a session as plain text; the procedure is set in Increment 11).
+
+### 7.4 Submission checklist
+
+- [ ] `pnpm verify` passes on a clean clone; CI is green; the live URL works.
+- [ ] `docker compose up` works on a machine without Node.
+- [ ] Inspection items checked: NFR-1 (manual keyboard and screen-reader pass), NFR-4, NFR-5, NFR-9, NFR-10, NFR-12, NFR-13, NFR-14, NFR-17, NFR-21 … NFR-24.
+- [ ] README complete (§7.2); `TRANSCRIPT.txt` complete (§7.3).
+- [ ] Questionnaire PDF filled in by the author.
+- [ ] ZIP built by the packaging script; ≤ 5 MB (NFR-25).
+
+---
+
+## 8. Open questions
+
+Each question is closed by updating the decision it belongs to (status Accepted) and noting it in the change log.
+
+| ID | Question | Blocks | How it will be resolved |
+|---|---|---|---|
+| Q-1 | How are Claude Code sessions exported to text, and how are several sessions and subagent work combined into one file? | §7.3, DL-3 | **Answered (v0.2):** `/export [filename]` exports the current session as plain text (code.claude.com/docs/en/commands). Combining sessions: Increment 11. |
+| Q-2 | Which decimal library? It needs arbitrary precision, division to a given number of significant digits, half-up rounding, and must be small and maintained. Candidates: big.js, decimal.js. | D-2 | **Closed (v0.2):** decimal.js; precision is in significant digits (ADR-0005). |
+| Q-3 | Current versions and recommended setup for Vitest, React Testing Library and user-event, fast-check, Playwright, Stryker, and the axe integrations (component and end-to-end). Which build tool (expected: Vite)? | D-13, D-23 | **Closed (v0.2):** Vite 8, Vitest 5, RTL 16, user-event 14, fast-check 4, Playwright 1.66, axe-core 4.14; Stryker in the backlog (ADR-0007, `docs/PLAN.md` §2). |
+| Q-4 | Which Node.js version is the current Active LTS? | D-20 | **Closed (v0.2):** Node 26 "Lithium", Active LTS since 2026-10-28 (ADR-0002). |
+| Q-5 | GitHub Pages: is a public repository needed on the author's plan; deployment with GitHub Actions; the Vite `base` path. | D-22 | **Answered (v0.2):** on GitHub Free, Pages needs a public repository; deploy with GitHub Actions; `base` = `/<repo>/` (set in CI only). |
+| Q-6 | Docker base image and how to serve the production build (static web server vs. `vite preview`). | D-21 | Check official docs. |
+| Q-7 | Include `.git/` in the ZIP (shows the history) or leave it out (size)? | §7.1 | Author's decision; measure the size first. |
+| Q-8 | Should `TRANSCRIPT.txt` be committed to the public repository, or only added to the ZIP? It may contain local paths and personal details. | §7.1, §7.3 | Author's decision. |

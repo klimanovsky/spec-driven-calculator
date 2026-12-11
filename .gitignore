@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+.vitest/
+playwright-report/
+test-results/
+reports/
+.stryker-tmp/
+*.tsbuildinfo
+
+# Local and personal files (never committed; see SPEC §7.1, Q-8)
+.claude/settings.local.json
+CLAUDE.local.md
+.env
+.env.*
+questionnaire*.pdf
+TRANSCRIPT.txt
+submission*.zip
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
