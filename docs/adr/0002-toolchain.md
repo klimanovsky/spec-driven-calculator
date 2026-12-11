@@ -31,3 +31,10 @@ Rules for config:
 - The author's local pnpm (10.29.3) must be upgraded before Increment 0.
 - When typescript-eslint supports TS 7, moving to it is a backlog item.
 - Any version or config change is checked against official docs first, and the URL goes in the commit or ADR (CLAUDE.md rule).
+
+## Findings in Increment 0 (2026-12-11)
+
+- **Dependency build scripts.** pnpm 12 blocks dependency lifecycle scripts unless `allowBuilds` in `pnpm-workspace.yaml` approves them, and `strictDepBuilds` (default `true`) fails the install on any unreviewed one ([pnpm build settings](https://pnpm.io/settings/build)). The install of the approved dependencies reported no ignored builds, so `allowBuilds` is empty. A future entry is a reviewed change to `pnpm-workspace.yaml`.
+- **Release age.** pnpm 12 defaults `minimumReleaseAge` to 1440 minutes ([dependency resolution](https://pnpm.io/settings/dependency-resolution)). Four pinned packages were published less than a day before installation (`@playwright/test`, `playwright`, `playwright-core` 1.66.0, `jsdom` 31.2.0), so pnpm wrote them to `minimumReleaseAgeExclude`. The entries can go once those versions are older than a day.
+- **Running `scripts/trace.ts`.** Node 26 strips TypeScript types natively and stably, so the script runs with plain `node` and needs no `tsx` ([Node TypeScript docs](https://nodejs.org/api/typescript.html)). `tsconfig.node.json` sets `erasableSyntaxOnly`, `verbatimModuleSyntax` and `allowImportingTsExtensions` so that `tsc` rejects what Node can't strip.
+- **Extra lint plugin.** `eslint-plugin-react-hooks` 7 (`configs.flat.recommended`) was approved by the author in Increment 0. It enforces the Rules of Hooks.

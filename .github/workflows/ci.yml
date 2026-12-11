@@ -1,0 +1,59 @@
+# L4 gate (QUALITY-GATES §6, G-5): runs on every pull request to main and every push to main.
+# Sources: pnpm CI https://pnpm.io/continuous-integration (pnpm/setup, no Corepack, frozen lockfile in CI),
+# Playwright CI https://playwright.dev/docs/ci-intro, actions/checkout https://github.com/actions/checkout.
+name: ci
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2 (runs pnpm install, frozen in CI)
+        with:
+          runtime: node@26
+          cache: true
+      - run: pnpm verify
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@26
+          cache: true
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # NFR-23 (Docker path): builds both images, runs `pnpm verify` in the container and serves the app.
+  # Not a required check in the ruleset; it exists because the dev container has no Docker.
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose --profile verify build
+      - run: docker compose --profile verify run --rm verify
+      - run: docker compose up --detach --wait app
+        env:
+          PORT: '8081'
+      - run: curl --fail --silent --show-error --retry 5 --retry-connrefused http://localhost:8081/ | grep -q '<div id="root">'
+      - if: ${{ always() }}
+        run: docker compose down

@@ -352,3 +352,16 @@ Stored as `.github/rulesets/main.json` and applied once in Increment 0 (an "ask"
 | Everything CI's `verify` job runs | `pnpm verify` |
 | End-to-end | `pnpm test:e2e` |
 | One gate | `pnpm typecheck` · `pnpm lint` · `pnpm format:check` · `pnpm test` · `pnpm trace` |
+
+## 10. Implementation notes (Increment 0)
+
+The committed files are authoritative. Where they differ from the design above:
+
+- **L1 paths.** `Edit(...)` rules use `/`-anchored patterns (`Edit(/docs/SPEC.md)`), which anchor at the project root whatever the current directory ([permissions docs](https://code.claude.com/docs/en/permissions)). Added to **allow:** `pnpm install --frozen-lockfile`, `pnpm exec prettier *`, WebFetch for `docs.docker.com` and `hub.docker.com`. Added to **ask:** `.prettierignore`, `Dockerfile`, `compose.yaml`. Added to **deny:** `git push * -f*`, `git commit * -n *`.
+- **G-3 scope.** `pnpm trace` requires tagged tests only for IDs of increments marked `In progress` or `Done` in PLAN §5 (author's decision; SPEC v0.3).
+- **Gate tests.** `tests/lint/architecture.test.ts` lints snippets in memory to prove that the NFR-15, NFR-16 and NFR-20 rules, `noInlineConfig` and the `.only`/`.skip` ban actually fire. `scripts/trace.test.ts` covers the trace parser with fixture docs.
+- **Prettier scope.** Markdown is in `.prettierignore`: Prettier would re-pad every table in SPEC, PLAN and the ADRs and hide real changes in review diffs. Code, JSON, CSS and YAML are checked.
+- **L4.** A third job, `docker`, builds the images, runs `pnpm verify` in the container and serves the app (NFR-23, ADR-0009). It is not in the ruleset's required checks.
+- **Lint extras.** `@typescript-eslint/switch-exhaustiveness-check` (exhaustive switches over unions), `no-restricted-syntax` for default exports in `src/`, `no-restricted-globals` for network APIs in `src/` (NFR-16) and for `Number`, `parseFloat`, `parseInt` and `Math` in `src/domain/` (ADR-0005).
+- **L3 pre-push.** `.husky/pre-push` refuses any push that updates or deletes the remote `main`, and the L1 deny list blocks `git push` to `main`, `+refspec` force pushes and `git push --no-verify`. Both are client-side conveniences. The L5 ruleset (`.github/rulesets/main.json`, applied as ruleset 29314492) is what enforces it on GitHub.
+- **Code review of PR #1 (R1–R3).** `scripts/test-globs.ts` is the single list of test locations used by `vitest.config.ts`, `playwright.config.ts` (`testMatch`) and `pnpm trace`; a test-like file no project runs fails G-3. The `.only`/`.skip` ban is a `no-restricted-syntax` rule on test files that also rejects `.skipIf`, `.runIf`, `.fixme` and chained forms (`test.describe.skip`, `it.concurrent.skip`). Domain import restrictions are shared constants, so the `decimal.ts` override keeps them, and the domain glob covers `.tsx`.

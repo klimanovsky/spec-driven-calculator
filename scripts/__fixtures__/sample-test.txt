@@ -1,0 +1,8 @@
+describe('sample', () => {
+  it('[FR-1] does one thing', () => {});
+  it.each([['a'], ['b']])('[FR-2][NFR-3] row %s', () => {});
+  test(`[FR-1] template title`, () => {});
+  it('untagged', () => {});
+  expect(x).toBe('[FR-7] not a title');
+});
+test.prop([fc.integer(), fc.string({ minLength: fn(1) })])('[NFR-1] property title', () => {});

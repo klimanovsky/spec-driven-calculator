@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2 |
-| Version | 0.2 |
+| Status | Approved at G1; amended at G2 and in Increment 0 |
+| Version | 0.3 |
 | Date | 2026-12-11 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -22,6 +22,7 @@
 |---|---|---|
 | 0.1 | 2026-12-11 | First version, from the requirements interview. |
 | 0.2 | 2026-12-11 | G2 decisions: pnpm 12 replaces npm and Node 26 is the LTS (D-20, NFR-22, G-1…G-3, G-5, §7); decimal.js chosen (D-2); test tools fixed (D-13, D-23, ADR-0007); new D-28 (Tailwind CSS v4) and D-29 (guardrails, PR-only `main`, public repository); G-4 withdrawn from the MVP and Firefox/WebKit end-to-end moved to the backlog (NFR-17, G-5); Q-1…Q-5 answered. See `docs/PLAN.md` and `docs/adr/`. |
+| 0.3 | 2026-12-11 | Increment 0 decisions: G-3 requires tagged tests only for requirements of increments that are In progress or Done in `docs/PLAN.md` §5 (the others are listed as planned); Q-6 answered and the Docker path moved into Increment 0 (NFR-23, ADR-0009); D-21 Accepted after the `docker` CI job passed on PR #1. |
 
 ---
 
@@ -487,7 +488,7 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-18 | Mobile-first; 4-column grid; maximum width; long values shrink, then wrap. | Desktop-first. | Calculators are used on phones; no clipping. | Accepted | NFR-6, NFR-12 |
 | D-19 | English UI, README and spec. | Hebrew UI with right-to-left layout; English plus a Hebrew summary. | Consistent with the code and transcript; no right-to-left work. | Accepted | NFR-14 |
 | D-20 | pnpm 12 path with pinned Node 26 LTS, lockfile and a single `verify` command (amended in v0.2: pnpm instead of npm). | npm. | A single `verify` command, like `mvn verify`; pnpm for strict dependency isolation (author's choice at G2). Node version: Q-4 closed (ADR-0002). | Accepted | NFR-22 |
-| D-21 | Docker path in addition to pnpm. | pnpm only. | Reviewers without Node can run the app and the gates. Base image: Q-6. | Pending verification | NFR-23 |
+| D-21 | Docker path in addition to pnpm. | pnpm only. | Reviewers without Node can run the app and the gates. Base image: Q-6 answered (ADR-0009); verified by the `docker` CI job (builds the images, runs `pnpm verify` in the container, serves the app). | Accepted | NFR-23 |
 | D-22 | Deploy to GitHub Pages. | No live URL; another host. | Reviewers can try the app without installing anything. Requirements: Q-5 answered (public repository, Actions deployment). The author confirms before the first public push. | Pending verification | NFR-24 |
 | D-23 | Test strategy: domain unit tests, property-based tests, component tests, end-to-end tests; gates G-1 … G-5. | Without mutation and property tests; minimal. | Shows the methodology; the gates check the tests, not only the code. Tools: Q-3 closed (ADR-0007). Mutation testing (G-4) is in the backlog since v0.2. | Accepted | NFR-8, NFR-19, §6 |
 | D-24 | Architecture: the domain is a pure state machine `(state, key) → state` plus an evaluator and a formatter, with no React or DOM imports. The UI is a thin layer; buttons and keyboard send the same key actions. | Logic inside React components. | Follows from D-1: the domain can be tested in isolation, like a plain Java domain package with no framework dependency. | Proposed | NFR-20, NFR-21 |
@@ -507,7 +508,7 @@ Script names are the planned names; they are fixed when the project is set up.
 |---|---|---|---|---|
 | G-1 | Static checks: type-check (strict), lint (including NFR-15 and NFR-20 rules), formatting. | Zero errors, zero warnings. | `pnpm typecheck`, `pnpm lint`, `pnpm format:check` | verify, CI |
 | G-2 | Unit, property and component tests with coverage. | All pass; domain 100% lines and branches; whole project ≥ 90% lines, branches, functions, statements. | `pnpm test` | verify, CI |
-| G-3 | Spec traceability. | Fails if: an FR has no test tagged with its ID; an NFR verified by **T** has no tagged test; a D with status Accepted, Proposed or Pending is not referenced by any FR, NFR or gate; a test cites an ID that does not exist. | `pnpm trace` | verify, CI |
+| G-3 | Spec traceability. | Fails if: an FR has no test tagged with its ID; an NFR verified by **T** has no tagged test; a D with status Accepted, Proposed or Pending is not referenced by any FR, NFR or gate; a test cites an ID that does not exist. FRs and NFRs are required once their increment is In progress or Done in `docs/PLAN.md` §5; until then they are listed as planned (v0.3). | `pnpm trace` | verify, CI |
 | G-4 | **Withdrawn from the MVP in v0.2; backlog.** Mutation testing of the domain layer. | Mutation score ≥ 90%. | — | — |
 | G-5 | Continuous integration on every pull request and every push to `main` (D-29): `pnpm verify`, the end-to-end suite (Chromium; both color schemes; axe), and the production build. `main` accepts changes only through pull requests with green CI. GitHub Pages deploys only when all of them pass. | All green. | GitHub Actions workflow | CI |
 
@@ -575,6 +576,6 @@ Each question is closed by updating the decision it belongs to (status Accepted)
 | Q-3 | Current versions and recommended setup for Vitest, React Testing Library and user-event, fast-check, Playwright, Stryker, and the axe integrations (component and end-to-end). Which build tool (expected: Vite)? | D-13, D-23 | **Closed (v0.2):** Vite 8, Vitest 5, RTL 16, user-event 14, fast-check 4, Playwright 1.66, axe-core 4.14; Stryker in the backlog (ADR-0007, `docs/PLAN.md` §2). |
 | Q-4 | Which Node.js version is the current Active LTS? | D-20 | **Closed (v0.2):** Node 26 "Lithium", Active LTS since 2026-10-28 (ADR-0002). |
 | Q-5 | GitHub Pages: is a public repository needed on the author's plan; deployment with GitHub Actions; the Vite `base` path. | D-22 | **Answered (v0.2):** on GitHub Free, Pages needs a public repository; deploy with GitHub Actions; `base` = `/<repo>/` (set in CI only). |
-| Q-6 | Docker base image and how to serve the production build (static web server vs. `vite preview`). | D-21 | Check official docs. |
+| Q-6 | Docker base image and how to serve the production build (static web server vs. `vite preview`). | D-21 | **Answered (v0.3):** build on `ghcr.io/pnpm/pnpm:12.29.0` with Node 26; serve with `nginx/nginx-unprivileged:1.30-alpine`, a static server (ADR-0009). |
 | Q-7 | Include `.git/` in the ZIP (shows the history) or leave it out (size)? | §7.1 | Author's decision; measure the size first. |
 | Q-8 | Should `TRANSCRIPT.txt` be committed to the public repository, or only added to the ZIP? It may contain local paths and personal details. | §7.1, §7.3 | Author's decision. |

@@ -1,0 +1,11 @@
+# Client-side guard (QUALITY-GATES §5): main changes only through a pull request with green CI.
+# Git passes one line per ref on stdin: <local ref> <local sha> <remote ref> <remote sha>
+# (https://git-scm.com/docs/githooks#_pre_push). Refuses updates and deletions of the remote main.
+# The server-side ruleset (.github/rulesets/main.json) enforces the same rule on GitHub.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: pushing to main is not allowed. Push a feature branch and open a pull request (docs/PLAN.md §4)." >&2
+    exit 1
+  fi
+done
+exit 0
