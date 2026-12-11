@@ -59,6 +59,7 @@ export function reduce(state: State, key: Key): State {
     case 'editing':
       return reduceEditing(state, key);
     case 'result':
-      return state;
+      // FR-15 … FR-18 and FR-22 come with Increments 4 and 5; only AC (FR-19) acts here now.
+      return key.type === 'clear' ? initialState : state;
   }
 }
