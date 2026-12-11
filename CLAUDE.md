@@ -26,6 +26,7 @@ Read before working:
   2. Inner TDD: one failing unit test → minimal code → refactor. Repeat until the golden rows pass.
   3. UI wiring with a component test, then the e2e rows.
   4. `pnpm verify` green → push (ask first) → PR.
+  5. Before every merge: run the `code-reviewer` subagent (`.claude/agents/code-reviewer.md`) on the PR. Present each finding (R1, R2, …) to the author, who accepts or rejects it. Fix the accepted ones test-first, then post the findings and the decisions to the PR with `gh pr comment`.
 - Test titles start with the IDs they verify: `[FR-11] replaces a trailing operator`. Acceptance tables become `it.each`.
 - Commits: Conventional Commits citing IDs, e.g. `feat(domain): [FR-5] replace leading zero`.
 - A failing test at the end of a turn is fine during TDD. Type errors and lint errors are not (the Stop hook enforces this).
@@ -73,7 +74,7 @@ Read before working:
 - Weaken a gate: lower coverage thresholds, relax lint or tsconfig rules, add `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `.skip` or `.only`, or exclude files from checks.
 - Edit gate files: `.claude/`, `.github/`, `.husky/`, `eslint.config.*`, `vitest.config.*`, `playwright.config.*`, `tsconfig*.json`, `scripts/trace.ts`, `tests/golden/`.
 - Add or remove dependencies.
-- Push, open a PR or call the GitHub API. **Never merge a PR**: the author merges.
+- Push, open a PR or call the GitHub API. Exception: the review record from workflow step 5 (`gh pr comment`), once the author has decided on every finding. **Never merge a PR**: the author merges.
 - Commit personal data: the questionnaire, a raw transcript, local paths, emails.
 
 ## Collaboration
@@ -88,4 +89,5 @@ Read before working:
 2. `pnpm verify` is green, and the e2e rows pass in light and dark with zero axe violations.
 3. No gate was weakened. Gate-file changes are called out in the PR description.
 4. Any SPEC change has a change-log row. Open questions are raised, not guessed.
-5. CI is green on the PR. The author merges.
+5. The code-reviewer ran on the PR, the author decided on every finding, accepted findings are fixed test-first, and the review record is posted as a PR comment.
+6. CI is green on the PR. The author merges.
