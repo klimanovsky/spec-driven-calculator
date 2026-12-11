@@ -68,8 +68,8 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 
 ```
  ┌─ OUTER (golden evals, acceptance) ───────────────────────────────────────────┐
- │ 1. Copy this increment's SPEC acceptance rows into tests/golden/acceptance.json│
- │    → pnpm test: the new rows are RED                                         │
+ │ 1. Set the increment In progress (PLAN §5): its rows in acceptance.json now  │
+ │    run in pnpm test and are RED (all rows exist since ADR-0010)              │
  │  ┌─ INNER (unit TDD) ─────────────────────────────────────────────┐          │
  │  │ 2. red: one small failing unit test, titled [FR-n] …           │ repeat   │
  │  │ 3. green: the minimal domain code                              │ until    │
@@ -78,6 +78,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
  │  └────────────────────────────────────────────────────────────────┘          │
  │ 5. UI wiring + component test (RTL, user-event, axe helper)                  │
  │ 6. e2e: golden rows marked "e2e": true replay in Playwright (light and dark) │
+ │    `pnpm evals` (any time): pass rate per FR over every case and invariant   │
  │ 7. pnpm verify green → push → PR → CI green → author merges                  │
  └──────────────────────────────────────────────────────────────────────────────┘
 ```

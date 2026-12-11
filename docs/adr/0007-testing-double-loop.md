@@ -1,6 +1,6 @@
 # ADR-0007: Testing: double loop with golden evals outside and unit TDD inside
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0010](0010-golden-evals-runner.md) (row schema, all rows up front, scope by increment, `pnpm evals`)
 - **Date:** 2026-12-11
 - **Spec links:** D-23, D-13, G-2, G-3, G-5, SPEC §6 (test tagging); closes Q-3 (test tools)
 
