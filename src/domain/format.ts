@@ -5,5 +5,8 @@
 
 /** A typed entry or operand: en-US grouping in the integer part, fraction exactly as typed. */
 export function formatEntry(entry: string): string {
-  return entry.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const point = entry.indexOf('.');
+  const integer = point === -1 ? entry : entry.slice(0, point);
+  const rest = point === -1 ? '' : entry.slice(point);
+  return integer.replace(/\B(?=(\d{3})+$)/g, ',') + rest;
 }
