@@ -1,4 +1,5 @@
 import { appendDigit, appendPoint, completeEntry } from './entry.ts';
+import { evaluate } from './evaluate.ts';
 import type { Key, Operator } from './keys.ts';
 import { type Editing, initialState, type State } from './state.ts';
 
@@ -20,6 +21,12 @@ function pressOperator(state: Editing, op: Operator): State {
   return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
+/** FR-13: complete the entry (FR-8), evaluate, and show the result. */
+function pressEquals(state: Editing): State {
+  const expression = { terms: state.terms, last: completeEntry(state.entry) };
+  return { kind: 'result', expression, value: evaluate(expression) };
+}
+
 /** SPEC §3.9, Editing row. */
 function reduceEditing(state: Editing, key: Key): State {
   switch (key.type) {
@@ -30,6 +37,7 @@ function reduceEditing(state: Editing, key: Key): State {
     case 'operator':
       return pressOperator(state, key.op);
     case 'equals':
+      return pressEquals(state);
     case 'sign':
     case 'backspace':
       return state;
