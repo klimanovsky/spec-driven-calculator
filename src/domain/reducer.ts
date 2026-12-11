@@ -4,7 +4,7 @@ import { initialState, type State } from './state.ts';
 
 /**
  * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
- * `×` `÷` wait for Increment 3.
+ * FR-12: on an empty expression, the first operand is 0. `×` `÷` wait for Increment 3.
  */
 function pressOperator(state: State, op: Operator): State {
   if (op !== '+' && op !== '−') return state;
@@ -16,7 +16,7 @@ function pressOperator(state: State, op: Operator): State {
     };
   }
   const last = state.terms.at(-1);
-  if (last === undefined) return state;
+  if (last === undefined) return { ...state, terms: [{ operand: '0', op }] };
   return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
