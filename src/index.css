@@ -1,50 +1,115 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens from SPEC §4.2 (ADR-0006). Light values in :root, dark values under
- * prefers-color-scheme (NFR-11, no toggle). Mapped to utilities with @theme inline, so markup
- * uses semantic classes only (bg-key, text-accent), never raw palette classes.
+ * JetBrains Mono (SIL OFL 1.1), weights 500 and 700, self-hosted: served from public/fonts with
+ * the app, no CDN and no font dependency (SPEC §4.2, NFR-16, NFR-21). Missing files fall back to
+ * the system monospace stack in --font-mono.
  */
-:root {
-  --page-bg: #f4f4f5;
-  --body-bg: #ffffff;
-  --text: #18181b;
-  --text-secondary: #52525b;
-  --key-bg: #e4e4e7;
-  --key-fn-bg: #d4d4d8;
-  --accent: #1d4ed8;
-  --on-accent: #ffffff;
-  --focus-ring: #1d4ed8;
-  --error: #b91c1c;
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Medium.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/JetBrainsMono-Bold.woff2') format('woff2');
+}
+
+/*
+ * Design tokens from SPEC §4.2 v0.7, i.e. the Lovable deliverables (D-30, ADR-0006). Light values
+ * in :root, dark values under prefers-color-scheme (NFR-11, no toggle). Mapped to utilities with
+ * @theme inline under the deliverables' names (bg-key-bg, text-accent), so markup uses semantic
+ * classes only, never raw palette classes.
+ */
+:root {
+  --page-bg: #f6f3f1;
+  --body-bg: #ffffff;
+  --display-bg: #b9ddf4;
+  --text: #232326;
+  --text-secondary: #3d4856;
+  --key-bg: #ecebf4;
+  --key-fn-bg: #62f5bd;
+  --key-sign-bg: #f9cdd6;
+  --key-op-bg: #fbc6b3;
+  --accent: #f69a7b;
+  --on-accent: #232326;
+  --focus-ring: #232326;
+  --error: #9e2416;
+  --body-outline: #232326;
+  --hard-shadow: #a19dae;
+  --display-shade: #86b6d8;
+}
+
+/* Only these tokens change in dark; the display and key fills keep their light values (§4.2). */
 @media (prefers-color-scheme: dark) {
   :root {
-    --page-bg: #09090b;
-    --body-bg: #18181b;
-    --text: #fafafa;
-    --text-secondary: #a1a1aa;
-    --key-bg: #27272a;
-    --key-fn-bg: #3f3f46;
-    --accent: #60a5fa;
-    --on-accent: #09090b;
-    --focus-ring: #60a5fa;
-    --error: #f87171;
+    --page-bg: #18181b;
+    --body-bg: #38383c;
+    --key-op-bg: #f69a7b;
+    --accent: #f8f392;
+    --focus-ring: #ecebf4;
+    --body-outline: #ecebf4;
+    --hard-shadow: #1f1f22;
   }
 }
 
 @theme inline {
-  --color-page: var(--page-bg);
-  --color-body: var(--body-bg);
+  --color-page-bg: var(--page-bg);
+  --color-body-bg: var(--body-bg);
+  --color-display-bg: var(--display-bg);
   --color-text: var(--text);
   --color-text-secondary: var(--text-secondary);
-  --color-key: var(--key-bg);
-  --color-key-fn: var(--key-fn-bg);
+  --color-key-bg: var(--key-bg);
+  --color-key-fn-bg: var(--key-fn-bg);
+  --color-key-sign-bg: var(--key-sign-bg);
+  --color-key-op-bg: var(--key-op-bg);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-focus-ring: var(--focus-ring);
   --color-error: var(--error);
-  --radius-calc: 12px;
+  --color-body-outline: var(--body-outline);
+  --color-hard-shadow: var(--hard-shadow);
+  --color-display-shade: var(--display-shade);
+}
+
+/* Shape and type (§4.2 "Other tokens"). */
+@theme {
+  --radius-key: 14px;
+  --radius-display: 16px;
+  --radius-body: 28px;
+  --spacing-shadow: 4px;
+  --spacing-focus-gap: 4px;
+  --border-width-outline: 3px;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Press feedback (§4.2): the key travels by the shadow offset while held. */
+@custom-variant pressed (&:active);
+
+/* Keyboard focus: the ring wraps the raised key and its hard shadow, so it follows the 3D shape. */
+@utility key-focus {
+  position: relative;
+  &:focus-visible::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: calc(-1 * (var(--border-width-outline) + var(--spacing-focus-gap)));
+    left: calc(-1 * (var(--border-width-outline) + var(--spacing-focus-gap)));
+    right: calc(
+      -1 * (var(--border-width-outline) + var(--spacing-focus-gap) + var(--spacing-shadow))
+    );
+    bottom: calc(
+      -1 * (var(--border-width-outline) + var(--spacing-focus-gap) + var(--spacing-shadow))
+    );
+    border: var(--border-width-outline) solid var(--color-focus-ring);
+    border-radius: calc(var(--radius-key) + var(--spacing-focus-gap));
+  }
 }
 
 body {

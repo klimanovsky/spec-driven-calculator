@@ -14,17 +14,18 @@ import { useKeyboard } from './useKeyboard.ts';
 export function App() {
   const [state, dispatch] = useReducer(reduce, initialState);
   useKeyboard(dispatch);
+  const model = view(state);
   return (
-    <main className="bg-page text-text flex min-h-dvh items-center justify-center p-4 font-sans">
+    <main className="bg-page-bg text-text min-h-dvh px-4 py-8 font-mono">
       <section
         aria-labelledby="calc-title"
-        className="bg-body rounded-calc w-full max-w-[400px] p-4"
+        className="rounded-body border-(length:--border-width-outline) border-body-outline bg-body-bg mx-auto w-full max-w-[400px] p-4 shadow-[6px_6px_0_0_var(--color-hard-shadow)]"
       >
         <h1 id="calc-title" className="sr-only">
           Calculator
         </h1>
-        <Display model={view(state)} />
-        <Keypad onKey={dispatch} />
+        <Display model={model} />
+        <Keypad activeOperator={model.activeOperator} onKey={dispatch} />
       </section>
     </main>
   );
