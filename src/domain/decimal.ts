@@ -55,6 +55,11 @@ export class Dec {
     return new Dec(this.value.abs());
   }
 
+  /** FR-9, FR-18: the same value with the opposite sign. */
+  negated(): Dec {
+    return new Dec(this.value.negated());
+  }
+
   isNegative(): boolean {
     return this.value.isNegative();
   }

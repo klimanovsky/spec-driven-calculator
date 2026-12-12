@@ -35,6 +35,12 @@ export function toggleSign(entry: string): string {
   return entry.startsWith('-') ? entry.slice(1) : `-${entry}`;
 }
 
+/** FR-20: remove the last character. FR-21: a sign left with no digits goes too. */
+export function removeLast(entry: string): string {
+  const left = entry.slice(0, -1);
+  return left === '-' ? '' : left;
+}
+
 /** FR-8: the operand an entry becomes when an operator or `=` is pressed. */
 export function completeEntry(entry: string): string {
   return entry.endsWith('.') ? entry.slice(0, -1) : entry;

@@ -1,4 +1,4 @@
-import { appendDigit, appendPoint, completeEntry, toggleSign } from './entry.ts';
+import { appendDigit, appendPoint, completeEntry, removeLast, toggleSign } from './entry.ts';
 import { derived, evaluate, isEmpty, type Operand, typed } from './evaluate.ts';
 import type { Key, Operator } from './keys.ts';
 import { type Editing, initialState, type Result, type State } from './state.ts';
@@ -47,14 +47,48 @@ function pressEquals(state: Editing): State {
   };
 }
 
-/** FR-5, FR-6: typed text is edited character by character; a result-derived entry is atomic. */
+/**
+ * FR-5, FR-6: typed text is edited character by character. A result-derived entry is atomic, so a
+ * digit or point replaces it with a new entry (SPEC v0.5).
+ */
 function editEntry(entry: Operand, edit: (text: string) => string): Operand {
   switch (entry.kind) {
     case 'typed':
       return typed(edit(entry.text));
     case 'derived':
-      return entry;
+      return typed(edit(''));
   }
+}
+
+/** FR-9: flip the sign of the entry. A result-derived entry is negated as a value (SPEC v0.5). */
+function pressSign(state: Editing): State {
+  const { entry } = state;
+  switch (entry.kind) {
+    case 'typed':
+      return { ...state, entry: typed(toggleSign(entry.text)) };
+    case 'derived':
+      return entry.value.isZero() ? state : { ...state, entry: derived(entry.value.negated()) };
+  }
+}
+
+/**
+ * FR-20: remove the last element. A typed entry loses its last character (FR-21: and a lone sign);
+ * a result-derived entry goes whole; with no entry, the last operator goes and the operand before
+ * it becomes the entry again; an empty expression stays.
+ */
+function pressBackspace(state: Editing): State {
+  const { entry } = state;
+  if (!isEmpty(entry)) {
+    switch (entry.kind) {
+      case 'typed':
+        return { ...state, entry: typed(removeLast(entry.text)) };
+      case 'derived':
+        return { ...state, entry: typed('') };
+    }
+  }
+  const last = state.terms.at(-1);
+  if (last === undefined) return state;
+  return { ...state, terms: state.terms.slice(0, -1), entry: last.operand };
 }
 
 /** SPEC §3.9, Editing row. */
@@ -69,9 +103,9 @@ function reduceEditing(state: Editing, key: Key): State {
     case 'equals':
       return pressEquals(state);
     case 'sign':
-      return { ...state, entry: editEntry(state.entry, toggleSign) };
+      return pressSign(state);
     case 'backspace':
-      return state;
+      return pressBackspace(state);
     case 'clear':
       return initialState;
   }
@@ -95,8 +129,10 @@ function reduceResult(state: Result, key: Key): State {
     case 'equals':
       return state;
     case 'sign':
-      // FR-18 comes with Increment 5.
-      return state;
+      // FR-18: negate the result and clear the secondary line; a result of 0 stays.
+      return state.value.isZero()
+        ? state
+        : { kind: 'result', expression: null, value: state.value.negated() };
     case 'backspace':
       // FR-22: a result is not something the user typed (D-11).
       return state;

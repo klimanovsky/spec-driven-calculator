@@ -11,10 +11,13 @@ export interface Editing {
   readonly entry: Operand;
 }
 
-/** After `=` (FR-13): the evaluated expression and its value. */
+/**
+ * After `=` (FR-13): the evaluated expression and its value. `±` (FR-18) negates the value and
+ * clears the expression, so the secondary line is empty.
+ */
 export interface Result {
   readonly kind: 'result';
-  readonly expression: Expression;
+  readonly expression: Expression | null;
   readonly value: Dec;
 }
 

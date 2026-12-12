@@ -46,7 +46,10 @@ export function view(state: State): DisplayModel {
     case 'result':
       return {
         main: formatResult(state.value),
-        secondary: `${expressionText(state.expression.terms, state.expression.last)} =`,
+        secondary:
+          state.expression === null
+            ? ''
+            : `${expressionText(state.expression.terms, state.expression.last)} =`,
       };
   }
 }
