@@ -1,5 +1,8 @@
 // ESLint 10 flat config (https://eslint.org/docs/latest/use/configure/configuration-files)
 // with typescript-eslint typed linting (https://typescript-eslint.io/getting-started/typed-linting).
+// TypeScript config file, loaded by Node's built-in type stripping: every ESLint call passes
+// the unstable_native_nodejs_ts_config flag, so no `jiti` dependency is needed
+// (https://eslint.org/docs/latest/use/configure/configuration-files#native-typescript-support).
 // Rule sources: NFR-15 (no dynamic code), NFR-16 (no network), NFR-20 (pure domain),
 // ADR-0005 (decimal.js only behind src/domain/decimal.ts), QUALITY-GATES §8 (gate protection).
 import js from '@eslint/js';
@@ -169,7 +172,7 @@ export default defineConfig([
     },
   },
   {
-    // Plain JS config files are not part of a tsconfig project.
+    // Plain JS files (none today) are not part of a tsconfig project.
     files: ['**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
   },

@@ -12,7 +12,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
-    "lint": "eslint . --max-warnings=0",
+    "lint": "eslint . --flag unstable_native_nodejs_ts_config --max-warnings=0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run --coverage",
@@ -58,7 +58,7 @@
   },
   "lint-staged": {
     "*.{ts,tsx,mjs}": [
-      "eslint --max-warnings=0 --fix",
+      "eslint --flag unstable_native_nodejs_ts_config --max-warnings=0 --fix",
       "prettier --write"
     ],
     "*.{json,md,css,yml,yaml}": "prettier --write"
