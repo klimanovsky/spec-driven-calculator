@@ -6,18 +6,19 @@ import type { Digit } from './keys.ts';
  */
 const MAX_DIGITS = 12;
 
-/**
- * Digits that count toward FR-7: not the point, and not the leading 0 of `0.`. Counts characters,
- * so Increment 5 (±, FR-9) must exclude the sign and exempt `−0.` too (review R2, deferred).
- */
+/** Digits that count toward FR-7: not the sign, not the point, and not the leading 0 of `0.`. */
 function digitCount(entry: string): number {
-  const counted = entry.startsWith('0.') ? entry.slice(2) : entry.replace('.', '');
+  const unsigned = entry.startsWith('-') ? entry.slice(1) : entry;
+  const counted = unsigned.startsWith('0.') ? unsigned.slice(2) : unsigned.replace('.', '');
   return counted.length;
 }
 
+/** FR-5: append a digit; a digit replaces an entry of exactly `0` or `−0`. FR-7: at most 12. */
 export function appendDigit(entry: string, digit: Digit): string {
   if (digitCount(entry) >= MAX_DIGITS) return entry;
-  return entry === '0' ? digit : entry + digit;
+  if (entry === '0') return digit;
+  if (entry === '-0') return `-${digit}`;
+  return entry + digit;
 }
 
 export function appendPoint(entry: string): string {
