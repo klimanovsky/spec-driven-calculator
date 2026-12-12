@@ -301,18 +301,15 @@ describe('reduce', () => {
     const run = (...keys: Key[]): State => keys.reduce(reduce, initialState);
     const divideByZero = run(digit('5'), op('÷'), digit('0'), { type: 'equals' });
 
-    it('[FR-23] = with a zero divisor enters the Error state and keeps the completed expression', () => {
+    it('[FR-23][FR-25] = with a zero divisor shows the error and the completed expression; ⌫ goes back', () => {
       const before: State = {
         kind: 'editing',
         terms: [{ operand: typed('5'), op: '÷' }],
         entry: typed('0.'),
       };
-      expect(reduce(before, { type: 'equals' })).toEqual({
-        kind: 'error',
-        reason: 'divide-by-zero',
-        expression: { terms: [{ operand: typed('5'), op: '÷' }], last: typed('0') },
-        before,
-      });
+      const error = reduce(before, { type: 'equals' });
+      expect(view(error)).toEqual({ main: "Can't divide by zero", secondary: '5 ÷ 0 =' });
+      expect(reduce(error, { type: 'backspace' })).toBe(before);
     });
 
     it('[FR-23] a zero divisor that is not the last operand is an error too: 2 ÷ 0 × 5 =', () => {
