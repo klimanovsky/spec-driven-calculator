@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8, after Increment 10 and in Increment 12 |
-| Version | 0.9 |
+| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8, after Increment 10, in Increment 12 and in Increment 13 |
+| Version | 0.10 |
 | Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -29,6 +29,7 @@
 | 0.7 | 2026-12-12 | Author's decisions on the Lovable deliverables (`docs/design/lovable/`). The Lovable design becomes the source of truth for the **key layout** as well as the styling (D-30 amended): `±` moves to the bottom-left, `0` is one column wide, and row 1 has an empty cell (§4.2). The **token table** is replaced by Lovable's values, with new tokens `display-bg`, `key-op-bg`, `key-sign-bg`, `body-outline`, `hard-shadow` and `display-shade`; contrast ratios recomputed. **Font:** JetBrains Mono, self-hosted (no new dependency, NFR-16, NFR-21). New **NFR-26**: the active operator key carries `aria-pressed`. |
 | 0.8 | 2026-12-12 | D-22 Accepted after the first `deploy` run on `main` passed (PR #16, Increment 10): the live site serves this build under `/spec-driven-calculator/`, checked by the job's smoke step and confirmed by the author. |
 | 0.9 | 2026-12-12 | Author's design decision (Increment 12): the clear key shows `C` instead of `AC`, and its accessible name becomes "C, clear" (NFR-2; it still starts with the visible label, WCAG 2.5.3). The notation token, FR-19 (title "Clear"), FR-15, FR-25, §3.7, §3.9, the FR-30 key map, §4.2, D-10 and D-12 use `C`; behaviour is unchanged. `tests/golden/acceptance.json` changes with it. |
+| 0.10 | 2026-12-12 | Author's decision (Increment 13): a manual **theme switch**, Light · System · Dark, remembered on the device (new D-31, which supersedes D-17; new NFR-27). System is the default and follows `prefers-color-scheme` as before; NFR-11 is amended, §1.3 and §1.4 and the §4.2 token note change with it. No change to behaviour, golden rows or dependencies. |
 
 ---
 
@@ -60,11 +61,11 @@ Submission: one ZIP file, at most 5 MB, emailed to the address on the assignment
 
 ### 1.3 In scope
 
-Four binary operators with standard precedence, decimal numbers, sign toggle, backspace, all-clear, error handling, keyboard support, accessible button names with automated axe checks (full WCAG 2.2 AA conformance is in the backlog since v0.5), light/dark theme from system settings, three ways to run (pnpm, Docker, GitHub Pages).
+Four binary operators with standard precedence, decimal numbers, sign toggle, backspace, all-clear, error handling, keyboard support, accessible button names with automated axe checks (full WCAG 2.2 AA conformance is in the backlog since v0.5), light/dark theme from system settings with a manual Light · System · Dark switch remembered on the device (v0.10), three ways to run (pnpm, Docker, GitHub Pages).
 
 ### 1.4 Out of scope
 
-Parentheses; percent; memory keys (M+, MR, MC); clear-entry (CE); repeating the last operation with `=`; a manual theme toggle; right-to-left layout and Hebrew UI; history list; typing an expression as free text; scientific functions; copy/paste.
+Parentheses; percent; memory keys (M+, MR, MC); clear-entry (CE); repeating the last operation with `=`; right-to-left layout and Hebrew UI; history list; typing an expression as free text; scientific functions; copy/paste.
 
 ---
 
@@ -406,10 +407,11 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 |---|---|---|---|
 | NFR-9 | **Withdrawn in v0.5; superseded by D-30 (Lovable styling).** Flat style using the design tokens below: one accent color, used only for `=` and the operator the expression currently ends with; 12 px corner radius; system font stack with tabular numerals; press feedback of at most 100 ms. | D-15, D-28 | I |
 | NFR-10 | **Withdrawn in v0.5; superseded by D-30 (Lovable styling).** Not allowed: gradients, glassmorphism, heavy shadows, neon colors, imitation physical buttons, decorative animation, web fonts. | D-16 | I |
-| NFR-11 | The theme shall follow `prefers-color-scheme`. There is no toggle. | D-17 | T (end-to-end, both schemes) |
+| NFR-11 | *Amended in v0.10:* with the System preference (the default) the theme shall follow `prefers-color-scheme`; the Light or Dark preference overrides it (NFR-27). | D-31 | T (end-to-end, both schemes) |
 | NFR-12 | Mobile-first layout. A 4-column key grid; the calculator is centered with a maximum width of 400 px; it works at 320 CSS px wide with no horizontal scrolling (WCAG 1.4.10). The main line font shrinks from 2.5 rem to a minimum of 1.5 rem, then wraps; it is never clipped. | D-18, D-30 | T, I |
 | NFR-13 | **Withdrawn in v0.5; superseded by D-30 (Lovable styling).** No web fonts; system font stack only. | D-16, D-28 | I |
 | NFR-26 | The operator the expression currently ends with (Editing state) is the **active operator**. Its key shall use the `accent` token, an underline and the pressed-in look (no hard shadow, shifted by the shadow offset), and shall carry `aria-pressed="true"`; the other operator keys carry `aria-pressed="false"`. In the Result and Error states no operator is active. | D-30 | T (component test) |
+| NFR-27 | A theme switch above the calculator shall offer Light, System and Dark, in that order, as a radio group named "Theme", with System as the default. The choice applies at once, persists across reloads in `localStorage` (an unreadable or invalid stored value means System), and does not change the calculator state. | D-31 | T (unit, component, end-to-end) |
 
 **Key layout (rows, top to bottom)**
 
@@ -423,7 +425,7 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 
 Since v0.7 the layout follows the Lovable design (D-30); the empty cell in row 1 is part of it.
 
-**Color tokens** (from the Lovable design, `docs/design/lovable/calculator-deliverables.md`, v0.7; contrast ratios recomputed with the WCAG 2.x formula on 2026-12-12). Light values are the default; dark values apply under `prefers-color-scheme: dark` (NFR-11).
+**Color tokens** (from the Lovable design, `docs/design/lovable/calculator-deliverables.md`, v0.7; contrast ratios recomputed with the WCAG 2.x formula on 2026-12-12). Light values are the default; dark values apply under `prefers-color-scheme: dark` with the System preference, or with the Dark preference (NFR-11, NFR-27).
 
 | Token | Role | Light | Dark | Contrast check (light / dark) |
 |---|---|---|---|---|
@@ -499,7 +501,7 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-14 | Keyboard mapping per FR-30 (`F9` for `±`, as in the Windows calculator). | — | Covers main and numeric keypads; `F9` is documented in the README. | Accepted | FR-30 … FR-32 |
 | D-15 | Flat, neutral style; one accent for `=` and the active operator; 12 px radius; tabular numerals; press feedback only. | — | Author's choice. | Superseded by D-30 (v0.5) | NFR-7, NFR-9 |
 | D-16 | Avoid gradients, glassmorphism, heavy shadows, neon, imitation physical buttons, decorative animation, web fonts. | — | Author's choice; no web fonts also keeps the app offline and small. | Superseded by D-30 (v0.5) | NFR-10, NFR-13 |
-| D-17 | Theme follows the system light/dark setting; no toggle. | Manual toggle. | Less scope; respects user settings. | Accepted | NFR-11 |
+| D-17 | Theme follows the system light/dark setting; no toggle. | Manual toggle. | Less scope; respects user settings. | Superseded by D-31 (v0.10) | NFR-11 |
 | D-18 | Mobile-first; 4-column grid; maximum width; long values shrink, then wrap. | Desktop-first. | Calculators are used on phones; no clipping. | Accepted | NFR-6, NFR-12 |
 | D-19 | English UI, README and spec. | Hebrew UI with right-to-left layout; English plus a Hebrew summary. | Consistent with the code and transcript; no right-to-left work. | Accepted | NFR-14 |
 | D-20 | pnpm 12 path with pinned Node 26 LTS, lockfile and a single `verify` command (amended in v0.2: pnpm instead of npm). | npm. | A single `verify` command, like `mvn verify`; pnpm for strict dependency isolation (author's choice at G2). Node version: Q-4 closed (ADR-0002). | Accepted | NFR-22 |
@@ -513,6 +515,7 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-28 | Styling with Tailwind CSS v4 (CSS-first setup with `@tailwindcss/vite`); the §4.2 tokens become CSS variables. Build-time only, so NFR-21 is unchanged. | Plain CSS; CSS modules. | Author's choice at G2; utilities mapped to the spec tokens keep NFR-9 checkable (ADR-0006). | Accepted | NFR-9, NFR-13 |
 | D-29 | Guardrails and delivery: agent rules, permissions and a Stop hook (typecheck and lint, no tests); pre-commit; CI on pull requests; `main` protected by a ruleset (pull request and green CI only, no bypass); public GitHub repository. | Direct commits to `main`; private repository. | Quality is enforced by checks outside the agent's control; on GitHub Free, protected branches and Pages need a public repository (ADR-0008). | Accepted | G-1, G-5 |
 | D-30 | Visual styling comes from a design made in Lovable and is applied as Tailwind utilities on the named tokens (§4.2, D-28). **Amended in v0.7:** the Lovable design (`docs/design/lovable/`) is the source of truth for the key layout and the styling, and §4.2 records it. Behavior, accessible names (NFR-2) and the display model are unchanged, and no Lovable code or dependency is added (NFR-21); its font is self-hosted. | Hand-written style rules (D-15, D-16). | Author's choice after Increment 4: a finished look with less effort. | Accepted | NFR-9, NFR-10, NFR-13 (superseded), NFR-12, NFR-26 |
+| D-31 | The theme defaults to the system setting; a three-way switch (Light · System · Dark) overrides it, and the choice is stored in `localStorage`. | A single cycling button; no persistence; keep D-17. | Author's decision after Increment 12: every choice is visible and one click away; a native radio group needs no custom ARIA; storage is local, so NFR-16 still holds. | Accepted | NFR-11, NFR-27 |
 
 ---
 
