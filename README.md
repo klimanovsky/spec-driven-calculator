@@ -19,19 +19,58 @@ and every test names the IDs it verifies. `0.1 + 0.2` is `0.3`.
 
 **pnpm** (Node 26 and pnpm 12.29.0; details and troubleshooting in [docs/SETUP.md](docs/SETUP.md)):
 
+Install dependencies:
+
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev          # http://localhost:5173
-pnpm test         # unit, property, component and golden tests with coverage
-pnpm verify       # all local gates: typecheck, lint, format, tests, traceability, build
-pnpm exec playwright install --with-deps chromium && pnpm test:e2e   # optional: end-to-end
+```
+
+Start the dev server at http://localhost:5173:
+
+```sh
+pnpm dev
+```
+
+Run the unit, property, component and golden tests with coverage:
+
+```sh
+pnpm test
+```
+
+Run all local gates (typecheck, lint, format, tests, traceability, build):
+
+```sh
+pnpm verify
+```
+
+Optional, end-to-end: install the Playwright browser once, then run the tests:
+
+```sh
+pnpm exec playwright install --with-deps chromium
+```
+
+```sh
+pnpm test:e2e
 ```
 
 **Docker** (no Node needed):
 
+Serve the app at http://localhost:8080:
+
 ```sh
-docker compose up                      # http://localhost:8080 (PORT=3000 docker compose up to change it)
-docker compose run --rm verify         # runs pnpm verify in a container
+docker compose up
+```
+
+Or on another port:
+
+```sh
+PORT=3000 docker compose up
+```
+
+Run `pnpm verify` in a container:
+
+```sh
+docker compose run --rm verify
 ```
 
 ## Using the calculator
