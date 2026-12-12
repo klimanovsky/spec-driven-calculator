@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4 and in Increment 6 |
-| Version | 0.6 |
+| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6 and before Increment 8 |
+| Version | 0.7 |
 | Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -26,6 +26,7 @@
 | 0.4 | 2026-12-11 | NFR-2: the `AC` button's accessible name becomes "AC, all clear" (was "all clear"), so the name contains the visible label (WCAG 2.5.3; axe `label-content-name-mismatch` failed NFR-8 in Increment 1). Author's decision. |
 | 0.5 | 2026-12-12 | Author's decisions after Increment 4. **Accessibility** beyond accessible names and automated axe checks moves to the backlog: NFR-1, NFR-3 … NFR-7 Withdrawn from the MVP; NFR-2 and NFR-8 stay (D-13 amended, §1.3, §7.4). **Visual design** comes from a Lovable design, styling only (new D-30): NFR-9, NFR-10, NFR-13 Withdrawn, D-15 and D-16 Superseded, the §4.2 token values become initial values; NFR-11, NFR-12 and the key layout stay. **Result-derived entry** (gap found in the Increment 4 review): a digit or `.` replaces it, `±` negates it (glossary, FR-5, FR-6, FR-9, FR-20). D-26 Accepted. |
 | 0.6 | 2026-12-12 | §3.7 table: the secondary line of `…then ÷ 10000 =` becomes `1e-96 ÷ 10,000 =`. The row contradicted FR-27 (typed operands are grouped in thousands); found by golden row FR-24/04 in Increment 6. `tests/golden/acceptance.json` changes with it. Author's decision. |
+| 0.7 | 2026-12-12 | Author's decisions on the Lovable deliverables (`docs/design/lovable/`). The Lovable design becomes the source of truth for the **key layout** as well as the styling (D-30 amended): `±` moves to the bottom-left, `0` is one column wide, and row 1 has an empty cell (§4.2). The **token table** is replaced by Lovable's values, with new tokens `display-bg`, `key-op-bg`, `key-sign-bg`, `body-outline`, `hard-shadow` and `display-shade`; contrast ratios recomputed. **Font:** JetBrains Mono, self-hosted (no new dependency, NFR-16, NFR-21). New **NFR-26**: the active operator key carries `aria-pressed`. |
 
 ---
 
@@ -406,35 +407,44 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 | NFR-11 | The theme shall follow `prefers-color-scheme`. There is no toggle. | D-17 | T (end-to-end, both schemes) |
 | NFR-12 | Mobile-first layout. A 4-column key grid; the calculator is centered with a maximum width of 400 px; it works at 320 CSS px wide with no horizontal scrolling (WCAG 1.4.10). The main line font shrinks from 2.5 rem to a minimum of 1.5 rem, then wraps; it is never clipped. | D-18, D-30 | T, I |
 | NFR-13 | **Withdrawn in v0.5; superseded by D-30 (Lovable styling).** No web fonts; system font stack only. | D-16, D-28 | I |
+| NFR-26 | The operator the expression currently ends with (Editing state) is the **active operator**. Its key shall use the `accent` token, an underline and the pressed-in look (no hard shadow, shifted by the shadow offset), and shall carry `aria-pressed="true"`; the other operator keys carry `aria-pressed="false"`. In the Result and Error states no operator is active. | D-30 | T (component test) |
 
 **Key layout (rows, top to bottom)**
 
 | Col 1 | Col 2 | Col 3 | Col 4 |
 |---|---|---|---|
-| `AC` | `⌫` | `±` | `÷` |
+| `AC` | (empty) | `⌫` | `÷` |
 | `7` | `8` | `9` | `×` |
 | `4` | `5` | `6` | `−` |
 | `1` | `2` | `3` | `+` |
-| `0` (2 columns wide) | | `.` | `=` |
+| `±` | `0` | `.` | `=` |
 
-**Color tokens** (contrast ratios computed with the WCAG 2.x formula on 2026-12-11). Since v0.5 these are initial values: the token names stay, and the Lovable design (D-30) may replace the values.
+Since v0.7 the layout follows the Lovable design (D-30); the empty cell in row 1 is part of it.
 
-| Token | Light | Dark | Contrast check |
-|---|---|---|---|
-| `page-bg` | `#F4F4F5` | `#09090B` | — |
-| `body-bg` | `#FFFFFF` | `#18181B` | — |
-| `text` | `#18181B` | `#FAFAFA` | on body: 17.72 / 16.97 |
-| `text-secondary` | `#52525B` | `#A1A1AA` | on body: 7.73 / 6.91 |
-| `key-bg` (digits, operators) | `#E4E4E7` | `#27272A` | text on it: 13.96 / 14.27 |
-| `key-fn-bg` (`AC`, `⌫`, `±`) | `#D4D4D8` | `#3F3F46` | text on it: 11.99 / 10.01 |
-| `accent` (`=`, active operator) | `#1D4ED8` | `#60A5FA` | — |
-| `on-accent` | `#FFFFFF` | `#09090B` | on accent: 6.70 / 7.83 |
-| `focus-ring` | `#1D4ED8` | `#60A5FA` | against body: 6.70 / 6.97 |
-| `error` | `#B91C1C` | `#F87171` | on body: 6.47 / 6.40 |
+**Color tokens** (from the Lovable design, `docs/design/lovable/calculator-deliverables.md`, v0.7; contrast ratios recomputed with the WCAG 2.x formula on 2026-12-12). Light values are the default; dark values apply under `prefers-color-scheme: dark` (NFR-11).
 
-The active-operator highlight is not the only cue: the operator is also shown in the main line (WCAG 1.4.1).
+| Token | Role | Light | Dark | Contrast check (light / dark) |
+|---|---|---|---|---|
+| `page-bg` | Behind the calculator | `#F6F3F1` | `#18181B` | — |
+| `body-bg` | Calculator surface | `#FFFFFF` | `#38383C` | — |
+| `display-bg` | Display surface | `#B9DDF4` | `#B9DDF4` | — |
+| `text` | Ink: labels, key outlines | `#232326` | `#232326` | on display: 10.98 / 10.98 |
+| `text-secondary` | Secondary display line | `#3D4856` | `#3D4856` | on display: 6.51 / 6.51 |
+| `key-bg` | Digits, `.` | `#ECEBF4` | `#ECEBF4` | text on it: 13.25 / 13.25 |
+| `key-fn-bg` | `AC`, `⌫` | `#62F5BD` | `#62F5BD` | text on it: 11.43 / 11.43 |
+| `key-sign-bg` | `±` | `#F9CDD6` | `#F9CDD6` | text on it: 10.99 / 10.99 |
+| `key-op-bg` | Resting operators | `#FBC6B3` | `#F69A7B` | text on it: 10.32 / 7.33 |
+| `accent` | `=`, active operator (NFR-26) | `#F69A7B` | `#F8F392` | — |
+| `on-accent` | Text on the accent | `#232326` | `#232326` | on accent: 7.33 / 13.60 |
+| `focus-ring` | Keyboard focus | `#232326` | `#ECEBF4` | against body: 15.67 / 9.87 |
+| `error` | Error message | `#9E2416` | `#9E2416` | on display: 5.41 / 5.41 |
+| `body-outline` | Calculator outline | `#232326` | `#ECEBF4` | against page: 14.19 / 14.98 |
+| `hard-shadow` | Hard offset shadow (decorative) | `#A19DAE` | `#1F1F22` | — |
+| `display-shade` | Inset shadow of the display (decorative) | `#86B6D8` | `#86B6D8` | — |
 
-**Other tokens:** spacing scale 4 / 8 / 12 / 16 / 24 px; key gap 8 px; radius 12 px; main line 2.5 rem (minimum 1.5 rem); secondary line 1 rem; key label 1.5 rem; press feedback 100 ms.
+The active-operator highlight is not the only cue: the operator is also shown in the main line (WCAG 1.4.1), and the key is underlined and carries `aria-pressed` (NFR-26).
+
+**Other tokens:** radius: key 14 px, display 16 px, body 28 px; outline width 3 px; hard shadow offset 4 px with no blur (key travel on press; 6 px for the body); focus ring gap 4 px; key gap 8 px; spacing scale 4 / 8 / 12 / 16 / 24 px; main line 2.5 rem (minimum 1.5 rem), bold; secondary line 1 rem; key label 1.5 rem (`AC`, `⌫`, `±`: 1.25 rem), bold; press feedback 75 ms (moves by the shadow offset, shadow removed, 90 % brightness), no transition under `prefers-reduced-motion`. **Font:** JetBrains Mono (SIL OFL 1.1), weights 500 and 700, self-hosted as files served with the app (no CDN, no font dependency: NFR-16, NFR-21), with `tabular-nums`; fallback `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 
 ### 4.3 Language
 
@@ -500,7 +510,7 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-27 | Entry length counts all typed digits except the leading `0` of `0.`. | Count only significant digits. | Keeps every entry within 12 significant digits while preventing unbounded leading zeros after the point. | Proposed | FR-7 |
 | D-28 | Styling with Tailwind CSS v4 (CSS-first setup with `@tailwindcss/vite`); the §4.2 tokens become CSS variables. Build-time only, so NFR-21 is unchanged. | Plain CSS; CSS modules. | Author's choice at G2; utilities mapped to the spec tokens keep NFR-9 checkable (ADR-0006). | Accepted | NFR-9, NFR-13 |
 | D-29 | Guardrails and delivery: agent rules, permissions and a Stop hook (typecheck and lint, no tests); pre-commit; CI on pull requests; `main` protected by a ruleset (pull request and green CI only, no bypass); public GitHub repository. | Direct commits to `main`; private repository. | Quality is enforced by checks outside the agent's control; on GitHub Free, protected branches and Pages need a public repository (ADR-0008). | Accepted | G-1, G-5 |
-| D-30 | Visual styling comes from a design made in Lovable and is applied as Tailwind utilities on the named tokens (§4.2, D-28). Styling only: behavior, the key layout, accessible names (NFR-2) and the display model are unchanged, and no Lovable code or dependency is added (NFR-21). | Hand-written style rules (D-15, D-16). | Author's choice after Increment 4: a finished look with less effort. | Accepted | NFR-9, NFR-10, NFR-13 (superseded), NFR-12 |
+| D-30 | Visual styling comes from a design made in Lovable and is applied as Tailwind utilities on the named tokens (§4.2, D-28). **Amended in v0.7:** the Lovable design (`docs/design/lovable/`) is the source of truth for the key layout and the styling, and §4.2 records it. Behavior, accessible names (NFR-2) and the display model are unchanged, and no Lovable code or dependency is added (NFR-21); its font is self-hosted. | Hand-written style rules (D-15, D-16). | Author's choice after Increment 4: a finished look with less effort. | Accepted | NFR-9, NFR-10, NFR-13 (superseded), NFR-12, NFR-26 |
 
 ---
 

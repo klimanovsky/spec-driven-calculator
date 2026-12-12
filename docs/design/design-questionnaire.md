@@ -13,9 +13,9 @@ The author fills this in before Increment 8. Lovable takes it together with the 
 
 | Topic | Constraint | SPEC |
 |---|---|---|
-| Key layout | 4 columns × 5 rows: `AC ⌫ ± ÷` / `7 8 9 ×` / `4 5 6 −` / `1 2 3 +` / `0` (2 wide) `. =` | §4.2 |
+| Key layout | 4 columns × 5 rows: `AC ⌫ ± ÷` / `7 8 9 ×` / `4 5 6 −` / `1 2 3 +` / `0` (2 wide) `. =` (as of SPEC v0.5; since v0.7 the layout follows the Lovable design) | §4.2 |
 | Key groups | Digits and `.`; function keys `AC ⌫ ±`; operators `÷ × − +`; accent for `=` and the active operator | §4.2 tokens |
-| Display | Secondary line (expression, muted) above the main line (current number, or the error message) | FR-26 |
+| Display | Secondary line (muted; empty while typing, the evaluated expression and ` =` after a result or error) above the main line (the expression being typed, the result or the error message) | FR-26 |
 | Theme | Light and dark, following `prefers-color-scheme`; no toggle | NFR-11 |
 | Layout | Centred, max 400 px wide, works at 320 px with no horizontal scroll; main line 2.5 rem shrinking to 1.5 rem, then wrapping, never clipped | NFR-12 |
 | Contrast | Must pass axe-core with zero violations in both themes (text ≥ 4.5 : 1) | NFR-8 |
