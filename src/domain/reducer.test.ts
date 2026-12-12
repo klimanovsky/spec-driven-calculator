@@ -338,6 +338,33 @@ describe('reduce', () => {
       },
     );
 
+    it('[FR-24][FR-4] the range check uses the rounded result: 9.99999999999e99 + 9.9e87 rounds to 1e100', () => {
+      const state: State = {
+        kind: 'editing',
+        terms: [{ operand: derived(Dec.parse('9.99999999999e99')), op: '+' }],
+        entry: derived(Dec.parse('9.9e87')),
+      };
+      expect(reduce(state, { type: 'equals' })).toMatchObject({
+        kind: 'error',
+        reason: 'out-of-range',
+      });
+    });
+
+    it('[FR-24] only the final result is checked: 1e99 × 10 ÷ 10 = 1e+99 passes through 1e100', () => {
+      const state: State = {
+        kind: 'editing',
+        terms: [
+          { operand: derived(Dec.parse('1e99')), op: '×' },
+          { operand: typed('10'), op: '÷' },
+        ],
+        entry: typed('10'),
+      };
+      expect(view(reduce(state, { type: 'equals' }))).toEqual({
+        main: '1e+99',
+        secondary: '1e+99 × 10 ÷ 10 =',
+      });
+    });
+
     it('[FR-24] 1e-100 is still in range', () => {
       const state: State = {
         kind: 'editing',
