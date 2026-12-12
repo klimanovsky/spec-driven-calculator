@@ -60,6 +60,16 @@ export class Dec {
     return new Dec(this.value.negated());
   }
 
+  /** Like BigDecimal.compareTo(other) < 0. */
+  lt(other: Dec): boolean {
+    return this.value.lt(other.value);
+  }
+
+  /** Like BigDecimal.compareTo(other) >= 0. */
+  gte(other: Dec): boolean {
+    return this.value.gte(other.value);
+  }
+
   isNegative(): boolean {
     return this.value.isNegative();
   }
@@ -71,5 +81,10 @@ export class Dec {
   /** Plain notation, never an exponent; the shortest exact form, so no trailing zeros. */
   toFixed(): string {
     return this.value.toFixed();
+  }
+
+  /** Scientific notation with the shortest exact mantissa: `1e+12`, `9.99999999998e+23`, `1e-7`. */
+  toExponential(): string {
+    return this.value.toExponential();
   }
 }
