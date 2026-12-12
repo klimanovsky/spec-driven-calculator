@@ -110,7 +110,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 8 | `feat/08-lovable-styling` | Apply the Lovable styling and layout (SPEC v0.5, v0.7) | D-30, NFR-12, NFR-17 (Chromium), NFR-18, NFR-26 | Done |
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
 | 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Done |
-| 11 | `docs/11-submission` | README; submission decisions (SPEC v0.12) | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | In progress |
+| 11 | `docs/11-submission` | README; submission decisions (SPEC v0.12) | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Done |
 | 12 | `feat/12-c-key` | Show the clear key as `C` (SPEC v0.9) | FR-15, FR-19, FR-25, FR-30, NFR-2, D-10, D-12, D-30 | Done |
 | 13 | `feat/13-theme-switch` | Light · System · Dark theme switch, remembered (SPEC v0.10) | NFR-11, NFR-27, D-31 | Done |
 
