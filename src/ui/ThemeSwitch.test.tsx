@@ -17,13 +17,31 @@ describe('ThemeSwitch', () => {
     render(<App />);
     const group = screen.getByRole('group', { name: 'Theme' });
     const radios = within(group).getAllByRole('radio');
-    expect(radios.map((radio) => radio.closest('label')?.textContent)).toEqual([
-      'Light',
-      'System',
-      'Dark',
-    ]);
+    expect(radios.map((radio) => radio.getAttribute('value'))).toEqual(['light', 'system', 'dark']);
+    for (const name of ['Light', 'System', 'Dark']) {
+      expect(within(group).getByRole('radio', { name })).toBeInTheDocument();
+    }
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
     expect(root.hasAttribute('data-theme')).toBe(false);
+  });
+
+  it('[NFR-27][D-30] the slider sits inside the calculator body, before the display', () => {
+    render(<App />);
+    const calculator = screen.getByRole('region', { name: 'Calculator' });
+    const group = within(calculator).getByRole('group', { name: 'Theme' });
+    const display = screen.getByRole('status', { name: 'Display' });
+    expect(group.compareDocumentPosition(display) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('[NFR-27] the knob follows the chosen position', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const knob = screen.getByTestId('theme-knob');
+    expect(knob).toHaveAttribute('data-position', 'system');
+    await user.click(screen.getByRole('radio', { name: 'Light' }));
+    expect(knob).toHaveAttribute('data-position', 'light');
+    await user.click(screen.getByRole('radio', { name: 'Dark' }));
+    expect(knob).toHaveAttribute('data-position', 'dark');
   });
 
   it('[NFR-27][NFR-11] choosing Dark applies and stores it; System removes both', async () => {

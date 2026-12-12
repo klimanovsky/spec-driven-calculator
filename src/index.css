@@ -47,6 +47,10 @@
   --body-outline: light-dark(#232326, #ecebf4);
   --hard-shadow: light-dark(#a19dae, #1f1f22);
   --display-shade: #86b6d8;
+  /* Theme slider (§4.2 v0.11, docs/design/lovable-with-theme-slider) */
+  --toggle-text: light-dark(#232326, #ecebf4);
+  --toggle-track-bg: light-dark(#e4e1ec, #242427);
+  --toggle-thumb-bg: var(--key-bg);
 }
 
 /* The switch's Light and Dark override the OS; System removes the attribute (NFR-27, ADR-0011). */
@@ -75,6 +79,9 @@
   --color-body-outline: var(--body-outline);
   --color-hard-shadow: var(--hard-shadow);
   --color-display-shade: var(--display-shade);
+  --color-toggle-text: var(--toggle-text);
+  --color-toggle-track-bg: var(--toggle-track-bg);
+  --color-toggle-thumb-bg: var(--toggle-thumb-bg);
 }
 
 /* Shape and type (§4.2 "Other tokens"). */
@@ -85,20 +92,26 @@
   --spacing-shadow: 4px;
   --spacing-focus-gap: 4px;
   --border-width-outline: 3px;
+  /* Theme slider sizes (§4.2 v0.11), the same in both themes. */
+  --radius-toggle: 12px;
+  --radius-toggle-thumb: 10px;
+  --border-width-cap: 2px;
+  --spacing-toggle-thumb: 26px;
+  --spacing-toggle-inset: 2px;
+  --spacing-toggle-shadow: 2px;
+  --spacing-toggle-track-h: 34px;
+  --spacing-toggle-h: 60px;
+  --spacing-toggle-mark-size: 15px;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* Press feedback (§4.2): the key travels by the shadow offset while held. */
 @custom-variant pressed (&:active);
 
-/*
- * Keyboard focus: the ring wraps the raised key and its hard shadow, so it follows the 3D shape.
- * `:has(:focus-visible)` gives a theme-switch label the ring when its hidden radio is focused (NFR-27).
- */
+/* Keyboard focus: the ring wraps the raised key and its hard shadow, so it follows the 3D shape. */
 @utility key-focus {
   position: relative;
-  &:focus-visible::after,
-  &:has(:focus-visible)::after {
+  &:focus-visible::after {
     content: '';
     position: absolute;
     pointer-events: none;
@@ -113,6 +126,69 @@
     border: var(--border-width-outline) solid var(--color-focus-ring);
     border-radius: calc(var(--radius-key) + var(--spacing-focus-gap));
   }
+}
+
+/*
+ * Theme slider (NFR-27, §4.2 v0.11), from docs/design/lovable-with-theme-slider. One knob position
+ * is one knob width. The knob lives inside the track, so its offsets start inside the track border.
+ */
+@utility theme-slider {
+  position: relative;
+  width: calc(
+    3 * var(--spacing-toggle-thumb) + 2 * var(--border-width-cap) + 2 * var(--spacing-toggle-inset)
+  );
+  height: var(--spacing-toggle-h);
+}
+
+@utility theme-slider-track {
+  position: relative;
+  height: var(--spacing-toggle-track-h);
+  border: var(--border-width-cap) solid var(--color-body-outline);
+  border-radius: var(--radius-toggle);
+  background: var(--color-toggle-track-bg);
+  box-shadow: inset var(--spacing-toggle-inset) var(--spacing-toggle-inset) 0
+    var(--color-hard-shadow);
+}
+
+/* Keyboard focus on any position rings the whole track. */
+@utility track-focus {
+  .theme-slider:has(:focus-visible) &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: calc(
+      -1 * (var(--border-width-cap) + var(--border-width-outline) + var(--spacing-focus-gap))
+    );
+    border: var(--border-width-outline) solid var(--color-focus-ring);
+    border-radius: calc(var(--radius-toggle) + var(--spacing-focus-gap));
+  }
+}
+
+@utility theme-slider-thumb {
+  position: absolute;
+  top: var(--spacing-toggle-inset);
+  left: var(--spacing-toggle-inset);
+  width: var(--spacing-toggle-thumb);
+  height: var(--spacing-toggle-thumb);
+  border: var(--border-width-cap) solid var(--color-text);
+  border-radius: var(--radius-toggle-thumb);
+  background: var(--color-toggle-thumb-bg);
+  box-shadow: var(--spacing-toggle-shadow) var(--spacing-toggle-shadow) 0 var(--color-hard-shadow);
+  transition: transform 150ms ease;
+  &[data-position='system'] {
+    transform: translateX(var(--spacing-toggle-thumb));
+  }
+  &[data-position='dark'] {
+    transform: translateX(calc(2 * var(--spacing-toggle-thumb)));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility theme-slider-mark {
+  width: var(--spacing-toggle-mark-size);
+  height: var(--spacing-toggle-mark-size);
 }
 
 body {
