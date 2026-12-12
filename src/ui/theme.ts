@@ -19,6 +19,25 @@ export const THEME_STORAGE_KEY = 'calculator.theme';
 /** The part of the Web Storage API the theme uses; `localStorage` satisfies it structurally. */
 export type ThemeStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
+/** Stands in when the browser refuses storage: nothing is remembered, nothing throws. */
+const NO_STORAGE: ThemeStorage = {
+  getItem: () => null,
+  setItem: () => undefined,
+  removeItem: () => undefined,
+};
+
+/**
+ * The one way the app reaches `localStorage` (review R1). With storage blocked, even reading the
+ * `window.localStorage` property throws a SecurityError; the theme then works without memory.
+ */
+export function browserStorage(read: () => ThemeStorage = () => window.localStorage): ThemeStorage {
+  try {
+    return read();
+  } catch {
+    return NO_STORAGE;
+  }
+}
+
 /** Anything that is not a known preference (missing, empty, stale) means System. */
 export function parseThemePreference(raw: string | null): ThemePreference {
   return THEME_OPTIONS.find((option) => option.value === raw)?.value ?? 'system';

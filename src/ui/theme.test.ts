@@ -3,6 +3,7 @@ import {
   THEME_OPTIONS,
   THEME_STORAGE_KEY,
   applyTheme,
+  browserStorage,
   parseThemePreference,
   readStoredTheme,
   type ThemeStorage,
@@ -58,6 +59,19 @@ describe('theme preference', () => {
   it('[NFR-27] reads the stored preference', () => {
     expect(readStoredTheme(memoryStorage({ [THEME_STORAGE_KEY]: 'dark' }))).toBe('dark');
     expect(readStoredTheme(memoryStorage())).toBe('system');
+  });
+
+  it('[NFR-27] browserStorage falls back to a no-op storage when the getter throws (review R1)', () => {
+    const storage = browserStorage(() => {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    });
+    expect(readStoredTheme(storage)).toBe('system');
+    expect(() => {
+      applyTheme('dark', document.createElement('html'), storage);
+      applyTheme('system', document.createElement('html'), storage);
+    }).not.toThrow();
+    const real = memoryStorage();
+    expect(browserStorage(() => real)).toBe(real);
   });
 
   it('[NFR-27] unreadable storage means System', () => {
