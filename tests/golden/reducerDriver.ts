@@ -21,6 +21,11 @@ export function reducerDriver(): Driver {
           `The reducer level has no keyboard (key "${name}"); keyboard cases run in Playwright`,
         ),
       ),
-    read: () => Promise.resolve(view(state)),
+    // The Driver contract is the two display lines only (ADR-0010); view() also returns
+    // status and activeOperator (ADR-0004), which the UI level cannot read as text.
+    read: () => {
+      const { main, secondary } = view(state);
+      return Promise.resolve({ main, secondary });
+    },
   };
 }
