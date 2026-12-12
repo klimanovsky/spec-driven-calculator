@@ -24,7 +24,7 @@ const digit = (d: Digit): KeySpec => ({
 
 /** The key layout of SPEC §4.2 (v0.7, D-30), row by row, top to bottom. The one table the keypad renders. */
 export const KEYPAD_CELLS: readonly KeypadCell[] = [
-  { key: { type: 'clear' }, label: 'AC', name: 'AC, all clear', variant: 'function' },
+  { key: { type: 'clear' }, label: 'C', name: 'C, clear', variant: 'function' },
   'empty',
   { key: { type: 'backspace' }, label: '⌫', name: 'backspace', variant: 'function' },
   { key: { type: 'operator', op: '÷' }, label: '÷', name: 'divided by', variant: 'operator' },

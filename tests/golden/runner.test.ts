@@ -65,7 +65,7 @@ describe('golden runner', () => {
   });
 
   it('[D-23] names every button as NFR-2 does', () => {
-    const names = parseKeys('0 1 2 3 4 5 6 7 8 9 . + − × ÷ = ± ⌫ AC').map(buttonName);
+    const names = parseKeys('0 1 2 3 4 5 6 7 8 9 . + − × ÷ = ± ⌫ C').map(buttonName);
     expect(names).toEqual([
       ...['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
       'decimal point',
@@ -76,7 +76,7 @@ describe('golden runner', () => {
       'equals',
       'toggle sign',
       'backspace',
-      'AC, all clear',
+      'C, clear',
     ]);
   });
 });
