@@ -16,7 +16,7 @@ The SPEC asked for a pinned Node LTS, one `verify` command (like `mvn verify`), 
 | Package manager | **pnpm 12.29.0**, pinned with `packageManager` | Author's choice: strict dependency isolation (no phantom dependencies) and frozen lockfile in CI by default. No Corepack, as pnpm's own docs advise |
 | Build | **Vite 8** + `@vitejs/plugin-react` 6 | Vite is React's recommended build tool now that Create React App is deprecated |
 | Language | **TypeScript 6.0.x, not 7.x** | TS 7 (the native Go port) ships no compiler API, and typescript-eslint supports `>=4.8.4 <6.1.0`. Typed lint rules need 6.0 |
-| Lint | **ESLint 10**, flat config (`eslint.config.ts`, loaded by Node's type stripping with the `unstable_native_nodejs_ts_config` flag, so no `jiti`; was `.mjs` until 2026-12-12), typescript-eslint `strictTypeChecked` with `projectService` | `.eslintrc` was removed in ESLint 10 |
+| Lint | **ESLint 10**, flat config (`eslint.config.ts`, loaded by Node's type stripping with the `unstable_native_nodejs_ts_config` flag, so no `jiti`; every ESLint caller passes it, including the dev container's editor via `eslint.options`; was `.mjs` until 2026-12-12), typescript-eslint `strictTypeChecked` with `projectService` | `.eslintrc` was removed in ESLint 10 |
 | Format | Prettier 3 | |
 
 Rules for config:
