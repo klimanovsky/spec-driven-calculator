@@ -17,6 +17,7 @@
 | Testing | Double loop: golden evals outside, unit TDD inside | D-23, [ADR-0007](adr/0007-testing-double-loop.md) |
 | Guardrails and delivery | Six layers; PR-only `main`; public repo | D-29 (new), [ADR-0008](adr/0008-guardrails-and-delivery.md), [QUALITY-GATES.md](QUALITY-GATES.md) |
 | Scope | Mutation testing (G-4) and Firefox/WebKit e2e move to the [backlog](#7-backlog-nice-to-have) | SPEC v0.2 |
+| Scope (after Increment 4, 2026-12-12) | Accessibility beyond accessible names and the axe gate moves to the backlog; visual design comes from Lovable, styling only | SPEC v0.5, D-13 (amended), D-30 |
 
 ## 2. Toolchain (verified 2026-12-11)
 
@@ -104,9 +105,9 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 3 | `feat/03-multiply-divide` | `×`, `÷`, precedence, rounding | FR-1, FR-2, FR-3 (÷), FR-4 | Done |
 | 4 | `feat/04-after-result` | Continue or restart after `=` | FR-15, FR-16, FR-17 (D-26) | Done |
 | 5 | `feat/05-sign-clear-backspace` | `±`, `AC`, `⌫` | FR-9, FR-18, FR-19, FR-20, FR-21, FR-22; NFR-2 (function keys) | Planned |
-| 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific); NFR-3 | Planned |
+| 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific) | Planned |
 | 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Planned |
-| 8 | `feat/08-a11y-visual` | Accessibility and visual design | NFR-1, NFR-4 … NFR-13, NFR-16, NFR-17 (Chromium), NFR-18 | Planned |
+| 8 | `feat/08-lovable-styling` | Apply the Lovable styling (SPEC v0.5) | D-30, NFR-12, NFR-17 (Chromium), NFR-18 | Planned |
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
 | 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Planned |
 | 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
@@ -140,9 +141,9 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 - **3. Multiply and divide.** Precedence (two-pass over tokens), `÷` to 20 significant digits, final rounding to 12. Property tests: precedence matches a reference evaluation, `a + b − b = a`, result never exceeds 12 significant digits. Golden rows: FR-2, FR-3, FR-4, FR-11 (rest).
 - **4. After a result.** Result-derived operands (D-26). Golden rows: FR-15 … FR-17 rows of the §3.5 table (FR-18 rows come in 5).
 - **5. Sign, clear, backspace.** Golden rows: FR-9, FR-18, the §3.6 table (FR-19 … FR-22).
-- **6. Errors and ranges.** Error state, scientific notation, range check after rounding. `role="alert"` for errors, a polite atomic live region for the main line (NFR-3). Golden rows: the §3.7 table (with the `T`/`S` macros) and the FR-28 table.
+- **6. Errors and ranges.** Error state, scientific notation, range check after rounding. The live region and `role="alert"` of NFR-3 are in the backlog since SPEC v0.5. Golden rows: the §3.7 table (with the `T`/`S` macros) and the FR-28 table.
 - **7. Keyboard.** `keymap.toKey` (pure, table-driven test per FR-30 row), the `useKeyboard` hook (FR-31 Enter, FR-32 modifiers and `preventDefault`). A component test proves that buttons and keys dispatch the same `Key` (NFR-20). e2e: a keyboard-only run of selected golden rows.
-- **8. Accessibility and visual design.** Tokens and layout per SPEC §4.2, focus ring (NFR-4), 48 px keys (NFR-6), reduced motion (NFR-7), 320 px with no horizontal scroll and main line shrinking then wrapping (NFR-12), active-operator accent (NFR-9). e2e: axe in both schemes (NFR-5, NFR-8, NFR-11), no requests beyond the app's own files (NFR-16), Chromium (NFR-17 MVP part). Unit benchmark for NFR-18 (1,000 keys under 16 ms) as an ordinary timed test. Inspection notes for NFR-1, 9, 10, 13 go into the §7.4 checklist.
+- **8. Lovable styling (SPEC v0.5).** The author supplies a Lovable design. Only its styling is applied: token values in `src/index.css` and Tailwind utilities on the named tokens (D-28, D-30). No Lovable code, components or dependencies (NFR-21). Behavior, `KEY_LAYOUT`, accessible names and `view(state)` stay as they are. e2e: 320 px with no horizontal scroll and the main line shrinking then wrapping (NFR-12), axe still at zero violations in both schemes (NFR-8, so the colors must pass its contrast check), Chromium (NFR-17 MVP part). Unit benchmark for NFR-18 (1,000 keys under 16 ms) as an ordinary timed test.
 
 ### Increments 9–11 (running and packaging)
 
@@ -162,7 +163,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 | FR-23 … FR-25 | 6 |
 | FR-26 … FR-29 | 1, 2, 6 |
 | FR-30 … FR-32 | 7 |
-| NFR-1 … NFR-13 | 1, 2, 5 (NFR-2), 6 (NFR-3), 8 |
+| NFR-1 … NFR-13 | 1 (NFR-2), 0 and every UI PR (NFR-8, NFR-11), 8 (NFR-12, D-30); NFR-1, NFR-3 … NFR-7 in the backlog, NFR-9, NFR-10, NFR-13 superseded (SPEC v0.5) |
 | NFR-14 | 11 (inspection) |
 | NFR-15, NFR-19, NFR-20 | 0 (lint rules), 7 (NFR-20 test) |
 | NFR-16 … NFR-18 | 8 |
@@ -177,6 +178,7 @@ Not scheduled and not detailed. Picked up only after Increment 11, with the auth
 - **Mutation testing (G-4):** Stryker on `src/domain/`, score ≥ 90%.
 - **Firefox and WebKit e2e:** the rest of NFR-17.
 - **TypeScript 7:** move once typescript-eslint supports it.
+- **Full WCAG 2.2 AA (SPEC v0.5):** NFR-1, NFR-3 (live region, `role="alert"`), NFR-4 (focus ring), NFR-5 (contrast), NFR-6 (48 px keys), NFR-7 (reduced motion), and a manual keyboard and screen-reader pass. NFR-2 and the axe gate (NFR-8) stay in the MVP.
 
 ## 8. Open questions after G2
 

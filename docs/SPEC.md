@@ -4,9 +4,9 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2 and in Increment 0 |
-| Version | 0.4 |
-| Date | 2026-12-11 |
+| Status | Approved at G1; amended at G2, in Increment 0 and after Increment 4 |
+| Version | 0.5 |
+| Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
 
@@ -24,6 +24,7 @@
 | 0.2 | 2026-12-11 | G2 decisions: pnpm 12 replaces npm and Node 26 is the LTS (D-20, NFR-22, G-1…G-3, G-5, §7); decimal.js chosen (D-2); test tools fixed (D-13, D-23, ADR-0007); new D-28 (Tailwind CSS v4) and D-29 (guardrails, PR-only `main`, public repository); G-4 withdrawn from the MVP and Firefox/WebKit end-to-end moved to the backlog (NFR-17, G-5); Q-1…Q-5 answered. See `docs/PLAN.md` and `docs/adr/`. |
 | 0.3 | 2026-12-11 | Increment 0 decisions: G-3 requires tagged tests only for requirements of increments that are In progress or Done in `docs/PLAN.md` §5 (the others are listed as planned); Q-6 answered and the Docker path moved into Increment 0 (NFR-23, ADR-0009); D-21 Accepted after the `docker` CI job passed on PR #1. |
 | 0.4 | 2026-12-11 | NFR-2: the `AC` button's accessible name becomes "AC, all clear" (was "all clear"), so the name contains the visible label (WCAG 2.5.3; axe `label-content-name-mismatch` failed NFR-8 in Increment 1). Author's decision. |
+| 0.5 | 2026-12-12 | Author's decisions after Increment 4. **Accessibility** beyond accessible names and automated axe checks moves to the backlog: NFR-1, NFR-3 … NFR-7 Withdrawn from the MVP; NFR-2 and NFR-8 stay (D-13 amended, §1.3, §7.4). **Visual design** comes from a Lovable design, styling only (new D-30): NFR-9, NFR-10, NFR-13 Withdrawn, D-15 and D-16 Superseded, the §4.2 token values become initial values; NFR-11, NFR-12 and the key layout stay. **Result-derived entry** (gap found in the Increment 4 review): a digit or `.` replaces it, `±` negates it (glossary, FR-5, FR-6, FR-9, FR-20). D-26 Accepted. |
 
 ---
 
@@ -55,7 +56,7 @@ Submission: one ZIP file, at most 5 MB, emailed to the address on the assignment
 
 ### 1.3 In scope
 
-Four binary operators with standard precedence, decimal numbers, sign toggle, backspace, all-clear, error handling, keyboard support, WCAG 2.2 AA accessibility, light/dark theme from system settings, three ways to run (pnpm, Docker, GitHub Pages).
+Four binary operators with standard precedence, decimal numbers, sign toggle, backspace, all-clear, error handling, keyboard support, accessible button names with automated axe checks (full WCAG 2.2 AA conformance is in the backlog since v0.5), light/dark theme from system settings, three ways to run (pnpm, Docker, GitHub Pages).
 
 ### 1.4 Out of scope
 
@@ -70,7 +71,7 @@ Parentheses; percent; memory keys (M+, MR, MC); clear-entry (CE); repeating the 
 | **Entry** | The number currently being typed. It may be empty. Example: in `2 + 3`, the entry is `3`. |
 | **Operand** | A completed number in the expression. An entry becomes an operand when an operator or `=` is pressed. |
 | **Expression** | A sequence `operand (operator operand)*`, optionally ending with an operator while the user is editing. |
-| **Result-derived operand** | An operand that came from a previous result (FR-16). It is atomic: it cannot be edited digit by digit. |
+| **Result-derived operand** | An operand that came from a previous result (FR-16). It is atomic: it cannot be edited digit by digit. When it is the entry (FR-20), a digit or `.` replaces it with a new entry, `±` negates its value, and `⌫` removes it whole (v0.5). |
 | **Main line** | The large display line: the expression while editing, the result after `=`, or the error message. |
 | **Secondary line** | The small display line above the main line: the evaluated expression followed by ` =`. Empty while editing. |
 | **State** | One of **Editing**, **Result**, **Error** (§3.9). |
@@ -123,7 +124,7 @@ Each FR lists what it derives from and the tests that cover it. Tests are tagged
 
 ### 3.2 Number entry
 
-**FR-5 — Digits and leading zeros.** When a digit is pressed in the Editing state, the calculator shall append it to the entry. If the entry is exactly `0` (or `−0`), the digit replaces the `0` instead.
+**FR-5 — Digits and leading zeros.** When a digit is pressed in the Editing state, the calculator shall append it to the entry. If the entry is exactly `0` (or `−0`), the digit replaces the `0` instead. If the entry is a result-derived operand, the digit replaces it: `2 + 3 = + ⌫ 7` shows `7` (v0.5).
 *Derives from:* D-7 (row 1). *Verified by:* domain unit tests.
 
 | Keys | Main line |
@@ -132,7 +133,7 @@ Each FR lists what it derives from and the tests that cover it. Tests are tagged
 | `0 0` | `0` |
 | `1 0 0` | `100` |
 
-**FR-6 — Decimal point.** When `.` is pressed on an empty entry, the entry shall become `0.`. When the entry already contains a point, `.` shall be ignored.
+**FR-6 — Decimal point.** When `.` is pressed on an empty entry, the entry shall become `0.`. When the entry already contains a point, `.` shall be ignored. When the entry is a result-derived operand, `.` replaces it with `0.` (v0.5).
 *Derives from:* D-7 (rows 2, 3). *Verified by:* domain unit tests.
 
 | Keys | Main line |
@@ -158,7 +159,7 @@ Each FR lists what it derives from and the tests that cover it. Tests are tagged
 | `0.5 ± ⌫ +` | `0 +` | ∅ |
 | `1.50 + 1 =` | `2.5` | `1.50 + 1 =` |
 
-**FR-9 — Sign toggle (±).** In the Editing state, `±` shall flip the sign of the entry. It shall do nothing when the entry is empty or its value is zero.
+**FR-9 — Sign toggle (±).** In the Editing state, `±` shall flip the sign of the entry. It shall do nothing when the entry is empty or its value is zero. A result-derived entry is negated as a value: `2 + 3 = + ⌫ ±` shows `−5` (v0.5).
 *Derives from:* D-4, D-7 (row 6). *Verified by:* domain unit tests.
 
 | Keys | Main line |
@@ -386,24 +387,24 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 
 | ID | Requirement | Derives from | Verified |
 |---|---|---|---|
-| NFR-1 | The app shall conform to WCAG 2.2 level AA. | D-13 | T (NFR-2…8), I |
+| NFR-1 | **Withdrawn from the MVP in v0.5; backlog.** The app shall conform to WCAG 2.2 level AA. | D-13 | T (NFR-2…8), I |
 | NFR-2 | Every button shall have an accessible name: digits by their digit; `.` "decimal point"; `+` "plus"; `−` "minus"; `×` "times"; `÷` "divided by"; `=` "equals"; `±` "toggle sign"; `⌫` "backspace"; `AC` "AC, all clear" (the name contains the visible label, WCAG 2.5.3). | D-13 | T |
-| NFR-3 | The main line shall be a polite, atomic live region, so changes are announced. Error messages shall be announced immediately (`role="alert"`). | D-13 | T |
-| NFR-4 | Every focusable element shall have a visible focus indicator: a 2 px outline with a 2 px offset, at least 3:1 against the surrounding background. Tab order shall follow the visual order of the keys. | D-13 | T, I |
-| NFR-5 | Text contrast shall be at least 4.5:1 in both themes (values in §4.2). | D-13 | T, I |
-| NFR-6 | Keys shall be at least 48 × 48 CSS px, above the 24 px minimum of WCAG 2.2 SC 2.5.8. | D-13, D-18 | T |
-| NFR-7 | With `prefers-reduced-motion: reduce`, there shall be no motion (no press scaling); color feedback remains. | D-13, D-15 | T |
+| NFR-3 | **Withdrawn from the MVP in v0.5; backlog.** The main line shall be a polite, atomic live region, so changes are announced. Error messages shall be announced immediately (`role="alert"`). | D-13 | T |
+| NFR-4 | **Withdrawn from the MVP in v0.5; backlog.** Every focusable element shall have a visible focus indicator: a 2 px outline with a 2 px offset, at least 3:1 against the surrounding background. Tab order shall follow the visual order of the keys. | D-13 | T, I |
+| NFR-5 | **Withdrawn from the MVP in v0.5; backlog.** Text contrast shall be at least 4.5:1 in both themes (values in §4.2). | D-13 | T, I |
+| NFR-6 | **Withdrawn from the MVP in v0.5; backlog.** Keys shall be at least 48 × 48 CSS px, above the 24 px minimum of WCAG 2.2 SC 2.5.8. | D-13, D-18 | T |
+| NFR-7 | **Withdrawn from the MVP in v0.5; backlog.** With `prefers-reduced-motion: reduce`, there shall be no motion (no press scaling); color feedback remains. | D-13, D-15 | T |
 | NFR-8 | Automated axe-core checks shall report zero violations, in component tests and in the end-to-end suite for both themes. | D-13, D-23 | T, G |
 
 ### 4.2 Visual design
 
 | ID | Requirement | Derives from | Verified |
 |---|---|---|---|
-| NFR-9 | Flat style using the design tokens below: one accent color, used only for `=` and the operator the expression currently ends with; 12 px corner radius; system font stack with tabular numerals; press feedback of at most 100 ms. | D-15, D-28 | I |
-| NFR-10 | Not allowed: gradients, glassmorphism, heavy shadows, neon colors, imitation physical buttons, decorative animation, web fonts. | D-16 | I |
+| NFR-9 | **Withdrawn in v0.5; superseded by D-30 (Lovable styling).** Flat style using the design tokens below: one accent color, used only for `=` and the operator the expression currently ends with; 12 px corner radius; system font stack with tabular numerals; press feedback of at most 100 ms. | D-15, D-28 | I |
+| NFR-10 | **Withdrawn in v0.5; superseded by D-30 (Lovable styling).** Not allowed: gradients, glassmorphism, heavy shadows, neon colors, imitation physical buttons, decorative animation, web fonts. | D-16 | I |
 | NFR-11 | The theme shall follow `prefers-color-scheme`. There is no toggle. | D-17 | T (end-to-end, both schemes) |
-| NFR-12 | Mobile-first layout. A 4-column key grid; the calculator is centered with a maximum width of 400 px; it works at 320 CSS px wide with no horizontal scrolling (WCAG 1.4.10). The main line font shrinks from 2.5 rem to a minimum of 1.5 rem, then wraps; it is never clipped. | D-18 | T, I |
-| NFR-13 | No web fonts; system font stack only. | D-16, D-28 | I |
+| NFR-12 | Mobile-first layout. A 4-column key grid; the calculator is centered with a maximum width of 400 px; it works at 320 CSS px wide with no horizontal scrolling (WCAG 1.4.10). The main line font shrinks from 2.5 rem to a minimum of 1.5 rem, then wraps; it is never clipped. | D-18, D-30 | T, I |
+| NFR-13 | **Withdrawn in v0.5; superseded by D-30 (Lovable styling).** No web fonts; system font stack only. | D-16, D-28 | I |
 
 **Key layout (rows, top to bottom)**
 
@@ -415,7 +416,7 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 | `1` | `2` | `3` | `+` |
 | `0` (2 columns wide) | | `.` | `=` |
 
-**Color tokens** (contrast ratios computed with the WCAG 2.x formula on 2026-12-11)
+**Color tokens** (contrast ratios computed with the WCAG 2.x formula on 2026-12-11). Since v0.5 these are initial values: the token names stay, and the Lovable design (D-30) may replace the values.
 
 | Token | Light | Dark | Contrast check |
 |---|---|---|---|
@@ -465,7 +466,7 @@ The active-operator highlight is not the only cue: the operator is also shown in
 
 ## 5. Decision log
 
-Status: **Accepted** (approved by the author), **Proposed** (introduced while writing this spec; needs approval), **Pending verification** (accepted in principle; the tool or value is confirmed against official documentation before use).
+Status: **Accepted** (approved by the author), **Proposed** (introduced while writing this spec; needs approval), **Pending verification** (accepted in principle; the tool or value is confirmed against official documentation before use), **Superseded** (replaced by the decision named; kept so references stay valid).
 
 | ID | Decision | Alternatives considered | Rationale | Status | Realized by |
 |---|---|---|---|---|---|
@@ -481,10 +482,10 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-10 | Extra keys: `AC` and `⌫` only. | CE, %, memory keys. | Recovery and typo fixing without scope creep. | Accepted | FR-19, FR-20 |
 | D-11 | `⌫` deletes the last character; removes the sign when no digits remain; does nothing after `=`. | `⌫` clears the result. | A result is not something the user typed. | Accepted | FR-20 … FR-22 |
 | D-12 | Errors (division by zero; results ≥ 10¹⁰⁰ or non-zero < 10⁻¹⁰⁰) enter an Error state you can recover from: digit → new expression, `⌫` → back to the expression, `AC` → reset, other keys ignored. | Locked error until `AC`; preventing the error. | Lets the user fix the divisor; a range limit like common scientific calculators. | Accepted | FR-23 … FR-25 |
-| D-13 | WCAG 2.2 AA with automated axe checks as a gate. | Basic keyboard and labels; semantic HTML only. | Expected of a senior submission; machine-checkable. Integration: axe-core in component tests, `@axe-core/playwright` end-to-end (Q-3 closed; ADR-0007). | Accepted | NFR-1 … NFR-8 |
+| D-13 | WCAG 2.2 AA with automated axe checks as a gate. *Amended in v0.5 (author):* the MVP keeps accessible names (NFR-2) and the axe gate (NFR-8); the rest of WCAG 2.2 AA is in the backlog. | Basic keyboard and labels; semantic HTML only. | Expected of a senior submission; machine-checkable. Integration: axe-core in component tests, `@axe-core/playwright` end-to-end (Q-3 closed; ADR-0007). | Accepted | NFR-1 … NFR-8 |
 | D-14 | Keyboard mapping per FR-30 (`F9` for `±`, as in the Windows calculator). | — | Covers main and numeric keypads; `F9` is documented in the README. | Accepted | FR-30 … FR-32 |
-| D-15 | Flat, neutral style; one accent for `=` and the active operator; 12 px radius; tabular numerals; press feedback only. | — | Author's choice. | Accepted | NFR-7, NFR-9 |
-| D-16 | Avoid gradients, glassmorphism, heavy shadows, neon, imitation physical buttons, decorative animation, web fonts. | — | Author's choice; no web fonts also keeps the app offline and small. | Accepted | NFR-10, NFR-13 |
+| D-15 | Flat, neutral style; one accent for `=` and the active operator; 12 px radius; tabular numerals; press feedback only. | — | Author's choice. | Superseded by D-30 (v0.5) | NFR-7, NFR-9 |
+| D-16 | Avoid gradients, glassmorphism, heavy shadows, neon, imitation physical buttons, decorative animation, web fonts. | — | Author's choice; no web fonts also keeps the app offline and small. | Superseded by D-30 (v0.5) | NFR-10, NFR-13 |
 | D-17 | Theme follows the system light/dark setting; no toggle. | Manual toggle. | Less scope; respects user settings. | Accepted | NFR-11 |
 | D-18 | Mobile-first; 4-column grid; maximum width; long values shrink, then wrap. | Desktop-first. | Calculators are used on phones; no clipping. | Accepted | NFR-6, NFR-12 |
 | D-19 | English UI, README and spec. | Hebrew UI with right-to-left layout; English plus a Hebrew summary. | Consistent with the code and transcript; no right-to-left work. | Accepted | NFR-14 |
@@ -494,10 +495,11 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-23 | Test strategy: domain unit tests, property-based tests, component tests, end-to-end tests; gates G-1 … G-5. | Without mutation and property tests; minimal. | Shows the methodology; the gates check the tests, not only the code. Tools: Q-3 closed (ADR-0007). Mutation testing (G-4) is in the backlog since v0.2. | Accepted | NFR-8, NFR-19, §6 |
 | D-24 | Architecture: the domain is a pure state machine `(state, key) → state` plus an evaluator and a formatter, with no React or DOM imports. The UI is a thin layer; buttons and keyboard send the same key actions. | Logic inside React components. | Follows from D-1: the domain can be tested in isolation, like a plain Java domain package with no framework dependency. | Proposed | NFR-20, NFR-21 |
 | D-25 | Two-line display: the main line shows the expression while editing; after `=` the secondary line shows `expression =` and the main line the result. | Separate entry and expression lines while editing. | Matches modern phone calculators; one place to look while typing. | Proposed | FR-13, FR-26, FR-29 |
-| D-26 | Continuing after `=` uses the displayed (12-digit) result, not the 20-digit internal value. | Keep the internal value. | What you see is what you calculate with; deterministic and easy to test. Consequence: `1 ÷ 3 = × 3 =` gives `0.999999999999`. | Proposed | FR-16, FR-28 |
+| D-26 | Continuing after `=` uses the displayed (12-digit) result, not the 20-digit internal value. | Keep the internal value. | What you see is what you calculate with; deterministic and easy to test. Consequence: `1 ÷ 3 = × 3 =` gives `0.999999999999`. | Accepted | FR-16, FR-28 |
 | D-27 | Entry length counts all typed digits except the leading `0` of `0.`. | Count only significant digits. | Keeps every entry within 12 significant digits while preventing unbounded leading zeros after the point. | Proposed | FR-7 |
 | D-28 | Styling with Tailwind CSS v4 (CSS-first setup with `@tailwindcss/vite`); the §4.2 tokens become CSS variables. Build-time only, so NFR-21 is unchanged. | Plain CSS; CSS modules. | Author's choice at G2; utilities mapped to the spec tokens keep NFR-9 checkable (ADR-0006). | Accepted | NFR-9, NFR-13 |
 | D-29 | Guardrails and delivery: agent rules, permissions and a Stop hook (typecheck and lint, no tests); pre-commit; CI on pull requests; `main` protected by a ruleset (pull request and green CI only, no bypass); public GitHub repository. | Direct commits to `main`; private repository. | Quality is enforced by checks outside the agent's control; on GitHub Free, protected branches and Pages need a public repository (ADR-0008). | Accepted | G-1, G-5 |
+| D-30 | Visual styling comes from a design made in Lovable and is applied as Tailwind utilities on the named tokens (§4.2, D-28). Styling only: behavior, the key layout, accessible names (NFR-2) and the display model are unchanged, and no Lovable code or dependency is added (NFR-21). | Hand-written style rules (D-15, D-16). | Author's choice after Increment 4: a finished look with less effort. | Accepted | NFR-9, NFR-10, NFR-13 (superseded), NFR-12 |
 
 ---
 
@@ -559,7 +561,7 @@ Excluded: `node_modules/`, `dist/`, `coverage/`, mutation and end-to-end reports
 
 - [ ] `pnpm verify` passes on a clean clone; CI is green; the live URL works.
 - [ ] `docker compose up` works on a machine without Node.
-- [ ] Inspection items checked: NFR-1 (manual keyboard and screen-reader pass), NFR-4, NFR-5, NFR-9, NFR-10, NFR-12, NFR-13, NFR-14, NFR-17, NFR-21 … NFR-24.
+- [ ] Inspection items checked: NFR-12, NFR-14, the Lovable styling applied (D-30), NFR-17, NFR-21 … NFR-24.
 - [ ] README complete (§7.2); `TRANSCRIPT.txt` complete (§7.3).
 - [ ] Questionnaire PDF filled in by the author.
 - [ ] ZIP built by the packaging script; ≤ 5 MB (NFR-25).
