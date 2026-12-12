@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2, in Increment 0 and after Increment 4 |
-| Version | 0.5 |
+| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4 and in Increment 6 |
+| Version | 0.6 |
 | Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -25,6 +25,7 @@
 | 0.3 | 2026-12-11 | Increment 0 decisions: G-3 requires tagged tests only for requirements of increments that are In progress or Done in `docs/PLAN.md` §5 (the others are listed as planned); Q-6 answered and the Docker path moved into Increment 0 (NFR-23, ADR-0009); D-21 Accepted after the `docker` CI job passed on PR #1. |
 | 0.4 | 2026-12-11 | NFR-2: the `AC` button's accessible name becomes "AC, all clear" (was "all clear"), so the name contains the visible label (WCAG 2.5.3; axe `label-content-name-mismatch` failed NFR-8 in Increment 1). Author's decision. |
 | 0.5 | 2026-12-12 | Author's decisions after Increment 4. **Accessibility** beyond accessible names and automated axe checks moves to the backlog: NFR-1, NFR-3 … NFR-7 Withdrawn from the MVP; NFR-2 and NFR-8 stay (D-13 amended, §1.3, §7.4). **Visual design** comes from a Lovable design, styling only (new D-30): NFR-9, NFR-10, NFR-13 Withdrawn, D-15 and D-16 Superseded, the §4.2 token values become initial values; NFR-11, NFR-12 and the key layout stay. **Result-derived entry** (gap found in the Increment 4 review): a digit or `.` replaces it, `±` negates it (glossary, FR-5, FR-6, FR-9, FR-20). D-26 Accepted. |
+| 0.6 | 2026-12-12 | §3.7 table: the secondary line of `…then ÷ 10000 =` becomes `1e-96 ÷ 10,000 =`. The row contradicted FR-27 (typed operands are grouped in thousands); found by golden row FR-24/04 in Increment 6. `tests/golden/acceptance.json` changes with it. Author's decision. |
 
 ---
 
@@ -301,7 +302,7 @@ In the table, `T` stands for the 12-digit entry `100000000000` (10¹¹) and `S` 
 | `T × T × T × T × T × T × T × T × T =` | `1e+99` | (9 factors) |
 | …then `× 10 =` | `Out of range` | `1e+99 × 10 =` |
 | `S × S × S × S × S × S × S × S =` | `1e-96` | (8 factors) |
-| …then `÷ 10000 =` | `1e-100` | `1e-96 ÷ 10000 =` |
+| …then `÷ 10000 =` | `1e-100` | `1e-96 ÷ 10,000 =` |
 | …then `÷ 10 =` | `Out of range` | `1e-100 ÷ 10 =` |
 
 ### 3.8 Display

@@ -563,7 +563,7 @@
     "increment": 6,
     "keys": "S × S × S × S × S × S × S × S = ÷ 10000 =",
     "main": "1e-100",
-    "secondary": "1e-96 ÷ 10000 ="
+    "secondary": "1e-96 ÷ 10,000 ="
   },
   {
     "case": "FR-24/05",

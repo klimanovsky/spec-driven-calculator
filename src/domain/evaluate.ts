@@ -94,24 +94,39 @@ function step(pass: Pass, op: Operator, operand: Dec): Pass {
   };
 }
 
+/** The operand right after term `i`: the next term's operand, or `last` after the final term. */
+function operandAfter({ terms, last }: Expression, i: number): Operand {
+  return terms[i + 1]?.operand ?? last;
+}
+
+/**
+ * FR-23: true when any `÷` has a zero divisor, wherever it is in the expression. Checked before
+ * evaluating, so `Dec.div` never divides by zero.
+ */
+export function hasZeroDivisor(expression: Expression): boolean {
+  return expression.terms.some(
+    (term, i) => term.op === '÷' && operandValue(operandAfter(expression, i)).isZero(),
+  );
+}
+
 /**
  * Two passes (FR-2): fold each run of `×` `÷` into a product, then add and subtract the products,
  * both left to right. `+ − ×` are exact and `÷` keeps 20 significant digits (FR-3).
  */
-export function evaluate({ terms, last }: Expression): Dec {
-  const operandAfter = (i: number): Dec => {
-    const next = terms[i + 1];
-    return operandValue(next === undefined ? last : next.operand);
-  };
+export function evaluate(expression: Expression): Dec {
+  const { terms, last } = expression;
   const head = terms[0];
   const first: Group = {
     sign: '+',
     product: operandValue(head === undefined ? last : head.operand),
   };
-  const pass = terms.reduce<Pass>((acc, { op }, i) => step(acc, op, operandAfter(i)), {
-    closed: [],
-    open: first,
-  });
+  const pass = terms.reduce<Pass>(
+    (acc, { op }, i) => step(acc, op, operandValue(operandAfter(expression, i))),
+    {
+      closed: [],
+      open: first,
+    },
+  );
   return [...pass.closed, pass.open].reduce(
     (total, { sign, product }) => ADD[sign](total, product),
     Dec.parse('0'),

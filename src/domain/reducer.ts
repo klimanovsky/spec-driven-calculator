@@ -1,7 +1,8 @@
 import { appendDigit, appendPoint, completeEntry, removeLast, toggleSign } from './entry.ts';
-import { derived, evaluate, isEmpty, type Operand, typed } from './evaluate.ts';
+import { Dec } from './decimal.ts';
+import { derived, evaluate, hasZeroDivisor, isEmpty, type Operand, typed } from './evaluate.ts';
 import type { Key, Operator } from './keys.ts';
-import { type Editing, initialState, type Result, type State } from './state.ts';
+import { type Editing, type ErrorState, initialState, type Result, type State } from './state.ts';
 
 /** FR-8: the operand an entry becomes; a result-derived entry is already complete. */
 function complete(entry: Operand): Operand {
@@ -33,18 +34,31 @@ function pressOperator(state: Editing, op: Operator): State {
 /** FR-4: the final result is rounded half-up to 12 significant digits. */
 const RESULT_DIGITS = 12;
 
+/** FR-24: the range of a final result, 10⁻¹⁰⁰ ≤ |x| < 10¹⁰⁰ (or 0). */
+const RANGE_MIN = Dec.parse('1e-100');
+const RANGE_LIMIT = Dec.parse('1e100');
+
+function isOutOfRange(value: Dec): boolean {
+  const magnitude = value.abs();
+  return magnitude.gte(RANGE_LIMIT) || (!magnitude.isZero() && magnitude.lt(RANGE_MIN));
+}
+
 /**
  * FR-13: complete the entry (FR-8), evaluate, and show the result. FR-14: with no entry (an empty
- * expression, or one ending with an operator), nothing changes.
+ * expression, or one ending with an operator), nothing changes. FR-23: a zero divisor and FR-24: a
+ * rounded result out of range enter the Error state instead.
  */
 function pressEquals(state: Editing): State {
   if (isEmpty(state.entry)) return state;
   const expression = { terms: state.terms, last: complete(state.entry) };
-  return {
-    kind: 'result',
-    expression,
-    value: evaluate(expression).toSignificantDigits(RESULT_DIGITS),
-  };
+  if (hasZeroDivisor(expression)) {
+    return { kind: 'error', reason: 'divide-by-zero', expression, before: state };
+  }
+  const value = evaluate(expression).toSignificantDigits(RESULT_DIGITS);
+  if (isOutOfRange(value)) {
+    return { kind: 'error', reason: 'out-of-range', expression, before: state };
+  }
+  return { kind: 'result', expression, value };
 }
 
 /**
@@ -142,6 +156,26 @@ function reduceResult(state: Result, key: Key): State {
 }
 
 /**
+ * SPEC §3.9, Error row (FR-25): a digit or point starts a new expression, ⌫ returns to the
+ * expression as it was before =, AC resets; an operator, ± and = do nothing.
+ */
+function reduceError(state: ErrorState, key: Key): State {
+  switch (key.type) {
+    case 'digit':
+    case 'point':
+      return reduce(initialState, key);
+    case 'backspace':
+      return state.before;
+    case 'clear':
+      return initialState;
+    case 'operator':
+    case 'sign':
+    case 'equals':
+      return state;
+  }
+}
+
+/**
  * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9). Keys of later increments leave
  * the state unchanged (PLAN §5). Every case is listed, with no default (ADR-0004, amended).
  */
@@ -151,5 +185,7 @@ export function reduce(state: State, key: Key): State {
       return reduceEditing(state, key);
     case 'result':
       return reduceResult(state, key);
+    case 'error':
+      return reduceError(state, key);
   }
 }

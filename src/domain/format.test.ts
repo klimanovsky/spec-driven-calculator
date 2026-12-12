@@ -48,4 +48,30 @@ describe('formatResult', () => {
   it('[FR-28] negative zero shows as 0, without a sign', () => {
     expect(formatResult(Dec.parse('-0'))).toBe('0');
   });
+
+  it.each([
+    ['1e12', '1e+12'],
+    ['9.99999999998e23', '9.99999999998e+23'],
+    ['1e-7', '1e-7'],
+    ['1.5e-100', '1.5e-100'],
+    ['-1e12', '−1e+12'],
+    ['-2.5e-7', '−2.5e-7'],
+  ])(
+    '[FR-28][FR-29] a result outside 10⁻⁶ ≤ |x| < 10¹² is in scientific notation: %s shows %s',
+    (value, shown) => {
+      expect(formatResult(Dec.parse(value))).toBe(shown);
+    },
+  );
+
+  it.each([
+    ['999999999999', '999,999,999,999'],
+    ['0.000001', '0.000001'],
+    ['-0.000001', '−0.000001'],
+    ['0', '0'],
+  ])(
+    '[FR-28] a result at the edges of the fixed range stays in fixed notation: %s shows %s',
+    (value, shown) => {
+      expect(formatResult(Dec.parse(value))).toBe(shown);
+    },
+  );
 });
