@@ -38,4 +38,19 @@ describe('view', () => {
       expect(view(state)).toEqual({ main, secondary: '' });
     },
   );
+
+  it.each<[string, Dec, string]>([
+    ['a negative value has U+2212', Dec.parse('-3'), '−3 ×'],
+    ['the integer part is grouped', Dec.parse('12345.5'), '12,345.5 ×'],
+  ])(
+    '[FR-16][FR-28][FR-29] a result-derived operand is shown in the result format: %s',
+    (_label, value, main) => {
+      const state = {
+        kind: 'editing',
+        terms: [{ operand: value, op: '×' }],
+        entry: '',
+      } satisfies State;
+      expect(view(state)).toEqual({ main, secondary: '' });
+    },
+  );
 });

@@ -10,9 +10,21 @@ function isAdditive(op: Operator): op is AdditiveOperator {
   return op === '+' || op === '−';
 }
 
-/** A completed operand (text exactly as typed, ADR-0004) and the operator after it. */
+/**
+ * A completed operand: text exactly as typed (ADR-0004), or a result-derived value (FR-16, D-26)
+ * that is atomic and never edited digit by digit. Told apart with `typeof`, like a Java
+ * `instanceof` pattern over two record types.
+ */
+export type Operand = string | Dec;
+
+/** The value of an operand: typed text is parsed, a result-derived value is used as it is. */
+export function operandValue(operand: Operand): Dec {
+  return typeof operand === 'string' ? Dec.parse(operand) : operand;
+}
+
+/** A completed operand and the operator after it. */
 export interface Term {
-  readonly operand: string;
+  readonly operand: Operand;
   readonly op: Operator;
 }
 
@@ -65,8 +77,8 @@ function step(pass: Pass, op: Operator, operand: Dec): Pass {
  * both left to right. `+ − ×` are exact and `÷` keeps 20 significant digits (FR-3).
  */
 export function evaluate({ terms, last }: Expression): Dec {
-  const operandAfter = (i: number): Dec => Dec.parse(terms[i + 1]?.operand ?? last);
-  const first: Group = { sign: '+', product: Dec.parse(terms[0]?.operand ?? last) };
+  const operandAfter = (i: number): Dec => operandValue(terms[i + 1]?.operand ?? last);
+  const first: Group = { sign: '+', product: operandValue(terms[0]?.operand ?? last) };
   const pass = terms.reduce<Pass>((acc, { op }, i) => step(acc, op, operandAfter(i)), {
     closed: [],
     open: first,

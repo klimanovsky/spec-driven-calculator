@@ -145,14 +145,34 @@ describe('reduce', () => {
     expect(reduce(result, { type: 'clear' })).toBe(initialState);
   });
 
-  it.each<Key>([
-    { type: 'digit', digit: '7' },
-    { type: 'point' },
-    { type: 'operator', op: '+' },
-    { type: 'equals' },
-    { type: 'sign' },
-    { type: 'backspace' },
-  ])('[D-24] after a result, a key of Increments 4 and 5 leaves the state unchanged: %o', (key) => {
-    expect(reduce(result, key)).toBe(result);
+  it('[FR-15] a digit after a result starts a new expression: 2 + 3 = 7 gives 7', () => {
+    expect(reduce(result, { type: 'digit', digit: '7' })).toEqual({
+      kind: 'editing',
+      terms: [],
+      entry: '7',
+    });
   });
+
+  it('[FR-15] a point after a result starts a new expression: 2 + 3 = . gives 0.', () => {
+    expect(reduce(result, { type: 'point' })).toEqual({ kind: 'editing', terms: [], entry: '0.' });
+  });
+
+  it('[FR-16][D-26] an operator after a result continues from the result value: 2 + 3 = × gives 5 ×', () => {
+    expect(reduce(result, { type: 'operator', op: '×' })).toEqual({
+      kind: 'editing',
+      terms: [{ operand: Dec.parse('5'), op: '×' }],
+      entry: '',
+    });
+  });
+
+  it('[FR-17] = after a result does nothing', () => {
+    expect(reduce(result, { type: 'equals' })).toBe(result);
+  });
+
+  it.each<Key>([{ type: 'sign' }, { type: 'backspace' }])(
+    '[D-24] after a result, a key of Increment 5 leaves the state unchanged: %o',
+    (key) => {
+      expect(reduce(result, key)).toBe(result);
+    },
+  );
 });

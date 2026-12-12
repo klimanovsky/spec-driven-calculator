@@ -1,4 +1,4 @@
-import type { Term } from './evaluate.ts';
+import type { Operand, Term } from './evaluate.ts';
 import { formatEntry, formatResult } from './format.ts';
 import type { State } from './state.ts';
 
@@ -8,9 +8,14 @@ export interface DisplayModel {
   readonly secondary: string;
 }
 
-/** Operands as typed (FR-27), each followed by its operator. */
+/** A typed operand as typed (FR-27); a result-derived one in the result format (FR-28). */
+function operandText(operand: Operand): string {
+  return typeof operand === 'string' ? formatEntry(operand) : formatResult(operand);
+}
+
+/** Each operand followed by its operator. */
 function termParts(terms: readonly Term[]): string[] {
-  return terms.flatMap((term) => [formatEntry(term.operand), term.op]);
+  return terms.flatMap((term) => [operandText(term.operand), term.op]);
 }
 
 /** Joined with one space on each side of every operator (FR-29). */
