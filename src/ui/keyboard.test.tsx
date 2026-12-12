@@ -32,7 +32,7 @@ describe('keyboard', () => {
   ])('[FR-30] the physical key %s works like its button', (_name, keys, shown) => {
     render(<App />);
     type(...keys);
-    expect(main()).toHaveTextContent(new RegExp(`^${shown.replace(/[.+*]/g, '\\$&')}$`));
+    expect(main().textContent).toBe(shown);
   });
 
   it('[FR-31] Enter means = even when a button has focus, and does not press that button', async () => {
