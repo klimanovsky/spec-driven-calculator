@@ -4,6 +4,9 @@ A web calculator with four operators, standard precedence and exact decimal arit
 TypeScript, React and Vite. Every behaviour is specified in [docs/SPEC.md](docs/SPEC.md) with an ID,
 and every test names the IDs it verifies. `0.1 + 0.2` is `0.3`.
 
+This is an MVP: the in-scope features of SPEC §1.3, covered by tests at every level and deployed.
+Nice-to-haves are listed as [next steps](#limitations-out-of-scope-and-next-steps).
+
 - **Live:** https://klimanovsky.github.io/spec-driven-calculator/ (deployed from `main` by GitHub
   Actions once the `verify` and `e2e` checks pass; NFR-24)
 - **Repository and history:** https://github.com/klimanovsky/spec-driven-calculator (every
@@ -17,21 +20,64 @@ and every test names the IDs it verifies. `0.1 + 0.2` is `0.3`.
 
 **Without installing anything:** open the live URL.
 
-**pnpm** (Node 26 and pnpm 12.29.0; details and troubleshooting in [docs/SETUP.md](docs/SETUP.md)):
+### pnpm
+
+Needs Node 26 and pnpm 12.29.0; details and troubleshooting in [docs/SETUP.md](docs/SETUP.md).
+
+Install dependencies:
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev          # http://localhost:5173
-pnpm test         # unit, property, component and golden tests with coverage
-pnpm verify       # all local gates: typecheck, lint, format, tests, traceability, build
-pnpm exec playwright install --with-deps chromium && pnpm test:e2e   # optional: end-to-end
 ```
 
-**Docker** (no Node needed):
+Start the dev server at http://localhost:5173:
 
 ```sh
-docker compose up                      # http://localhost:8080 (PORT=3000 docker compose up to change it)
-docker compose run --rm verify         # runs pnpm verify in a container
+pnpm dev
+```
+
+Run the unit, property, component and golden tests with coverage:
+
+```sh
+pnpm test
+```
+
+Run all local gates (typecheck, lint, format, tests, traceability, build):
+
+```sh
+pnpm verify
+```
+
+Optional, end-to-end: install the Playwright browser once, then run the tests:
+
+```sh
+pnpm exec playwright install --with-deps chromium
+```
+
+```sh
+pnpm test:e2e
+```
+
+### Docker
+
+No Node needed.
+
+Serve the app at http://localhost:8080:
+
+```sh
+docker compose up
+```
+
+Or on another port:
+
+```sh
+PORT=3000 docker compose up
+```
+
+Run `pnpm verify` in a container:
+
+```sh
+docker compose run --rm verify
 ```
 
 ## Using the calculator
@@ -184,11 +230,15 @@ docs/           SPEC, PLAN, QUALITY-GATES, SETUP, adr/, design/ (Lovable deliver
 Dockerfile, compose.yaml   Docker path
 ```
 
-## Limitations and out of scope
+## Limitations, out of scope and next steps
 
-Out of scope by design (SPEC §1.4): parentheses, percent, memory keys, clear-entry (CE), repeating
-the last operation with `=`, history, free-text expressions, scientific functions, copy and paste,
-and right-to-left layout or a Hebrew UI.
+Out of scope by design (SPEC §1.4; D-6, D-10, D-19): parentheses, percent, memory keys,
+clear-entry (CE), repeating the last operation with `=`, history, free-text expressions,
+scientific functions, copy and paste, and right-to-left layout or a Hebrew UI.
 
-Backlog: full WCAG 2.2 AA conformance beyond accessible names and automated axe checks, end-to-end
-on Firefox and WebKit (Chromium only for now), and mutation testing (G-4).
+Next steps (nice-to-have, PLAN §7):
+
+- Full WCAG 2.2 AA conformance, beyond the accessible names and automated axe checks of the MVP.
+- End-to-end tests on Firefox and WebKit (Chromium only for now).
+- Mutation testing on the domain (G-4).
+- TypeScript 7, once typescript-eslint supports it.
