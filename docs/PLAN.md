@@ -111,7 +111,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
 | 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Done |
 | 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
-| 12 | `feat/12-c-key` | Show the clear key as `C` (SPEC v0.9) | FR-19, NFR-2, D-10, D-30 | In progress |
+| 12 | `feat/12-c-key` | Show the clear key as `C` (SPEC v0.9) | FR-15, FR-19, FR-25, FR-30, NFR-2, D-10, D-12, D-30 | In progress |
 
 ### Increment 0: bootstrap (`chore/00-bootstrap`)
 

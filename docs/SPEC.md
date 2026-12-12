@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8 after Increment 10 and in Increment 12 |
+| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8, after Increment 10 and in Increment 12 |
 | Version | 0.9 |
 | Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
