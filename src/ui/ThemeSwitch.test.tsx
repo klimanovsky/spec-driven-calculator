@@ -54,6 +54,25 @@ describe('ThemeSwitch', () => {
     expect(screen.getByTestId('display-main')).toHaveTextContent('123');
   });
 
+  it('[NFR-27] blocked storage, where reading localStorage itself throws, still renders with System (review R1)', async () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new DOMException('The operation is insecure.', 'SecurityError');
+      },
+    });
+    try {
+      const user = userEvent.setup();
+      render(<App />);
+      expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+      await user.click(screen.getByRole('radio', { name: 'Dark' }));
+      expect(root.dataset.theme).toBe('dark');
+    } finally {
+      if (original !== undefined) Object.defineProperty(window, 'localStorage', original);
+    }
+  });
+
   it('[NFR-8] axe finds no violations with the switch', async () => {
     const { container } = render(<App />);
     expect(await axeViolations(container)).toEqual([]);
