@@ -200,6 +200,22 @@ describe('reduce', () => {
     });
   });
 
+  it('[FR-10][FR-8] an operator after a result-derived entry appends it as it is: 2 + 3 = + ⌫ × gives 5 ×', () => {
+    expect(reduce(derivedFive, { type: 'operator', op: '×' })).toEqual({
+      kind: 'editing',
+      terms: [{ operand: derived(Dec.parse('5')), op: '×' }],
+      entry: typed(''),
+    });
+  });
+
+  it('[FR-13][FR-8] = after a result-derived entry evaluates it: 2 + 3 = + ⌫ = gives 5', () => {
+    expect(reduce(derivedFive, { type: 'equals' })).toEqual({
+      kind: 'result',
+      expression: { terms: [], last: derived(Dec.parse('5')) },
+      value: Dec.parse('5'),
+    });
+  });
+
   it('[FR-5] a digit replaces a result-derived entry: 2 + 3 = + ⌫ 7 gives 7 (SPEC v0.5)', () => {
     expect(reduce(derivedFive, { type: 'digit', digit: '7' })).toEqual({
       ...derivedFive,
