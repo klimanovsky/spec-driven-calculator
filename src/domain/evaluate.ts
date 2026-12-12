@@ -11,15 +11,30 @@ function isAdditive(op: Operator): op is AdditiveOperator {
 }
 
 /**
- * A completed operand: text exactly as typed (ADR-0004), or a result-derived value (FR-16, D-26)
- * that is atomic and never edited digit by digit. Told apart with `typeof`, like a Java
- * `instanceof` pattern over two record types.
+ * A completed operand (ADR-0004, amended): text exactly as typed (FR-8, FR-27), or a value derived
+ * from a previous result (FR-16, D-26), which is atomic and never edited digit by digit. A
+ * discriminated union on `kind`, like a sealed interface with two records in Java.
  */
-export type Operand = string | Dec;
+export type Operand =
+  | { readonly kind: 'typed'; readonly text: string }
+  | { readonly kind: 'derived'; readonly value: Dec };
+
+export function typed(text: string): Operand {
+  return { kind: 'typed', text };
+}
+
+export function derived(value: Dec): Operand {
+  return { kind: 'derived', value };
+}
 
 /** The value of an operand: typed text is parsed, a result-derived value is used as it is. */
 export function operandValue(operand: Operand): Dec {
-  return typeof operand === 'string' ? Dec.parse(operand) : operand;
+  switch (operand.kind) {
+    case 'typed':
+      return Dec.parse(operand.text);
+    case 'derived':
+      return operand.value;
+  }
 }
 
 /** A completed operand and the operator after it. */
@@ -77,8 +92,15 @@ function step(pass: Pass, op: Operator, operand: Dec): Pass {
  * both left to right. `+ − ×` are exact and `÷` keeps 20 significant digits (FR-3).
  */
 export function evaluate({ terms, last }: Expression): Dec {
-  const operandAfter = (i: number): Dec => operandValue(terms[i + 1]?.operand ?? last);
-  const first: Group = { sign: '+', product: operandValue(terms[0]?.operand ?? last) };
+  const operandAfter = (i: number): Dec => {
+    const next = terms[i + 1];
+    return next === undefined ? Dec.parse(last) : operandValue(next.operand);
+  };
+  const head = terms[0];
+  const first: Group = {
+    sign: '+',
+    product: head === undefined ? Dec.parse(last) : operandValue(head.operand),
+  };
   const pass = terms.reduce<Pass>((acc, { op }, i) => step(acc, op, operandAfter(i)), {
     closed: [],
     open: first,

@@ -10,7 +10,12 @@ export interface DisplayModel {
 
 /** A typed operand as typed (FR-27); a result-derived one in the result format (FR-28). */
 function operandText(operand: Operand): string {
-  return typeof operand === 'string' ? formatEntry(operand) : formatResult(operand);
+  switch (operand.kind) {
+    case 'typed':
+      return formatEntry(operand.text);
+    case 'derived':
+      return formatResult(operand.value);
+  }
 }
 
 /** Each operand followed by its operator. */

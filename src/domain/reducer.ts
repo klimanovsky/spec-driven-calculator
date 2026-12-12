@@ -1,5 +1,5 @@
 import { appendDigit, appendPoint, completeEntry } from './entry.ts';
-import { evaluate } from './evaluate.ts';
+import { derived, evaluate, typed } from './evaluate.ts';
 import type { Key, Operator } from './keys.ts';
 import { type Editing, initialState, type Result, type State } from './state.ts';
 
@@ -11,12 +11,12 @@ function pressOperator(state: Editing, op: Operator): State {
   if (state.entry !== '') {
     return {
       ...state,
-      terms: [...state.terms, { operand: completeEntry(state.entry), op }],
+      terms: [...state.terms, { operand: typed(completeEntry(state.entry)), op }],
       entry: '',
     };
   }
   const last = state.terms.at(-1);
-  if (last === undefined) return { ...state, terms: [{ operand: '0', op }] };
+  if (last === undefined) return { ...state, terms: [{ operand: typed('0'), op }] };
   return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
@@ -66,7 +66,7 @@ function reduceResult(state: Result, key: Key): State {
     case 'point':
       return reduce(initialState, key);
     case 'operator':
-      return { kind: 'editing', terms: [{ operand: state.value, op: key.op }], entry: '' };
+      return { kind: 'editing', terms: [{ operand: derived(state.value), op: key.op }], entry: '' };
     case 'equals':
       return state;
     case 'sign':
