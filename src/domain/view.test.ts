@@ -25,6 +25,11 @@ describe('view', () => {
     expect(view(state)).toEqual({ main: '2.5', secondary: '1.50 + 1 =' });
   });
 
+  it('[FR-18][FR-26] a negated result has an empty secondary line', () => {
+    const state = { kind: 'result', expression: null, value: Dec.parse('-5') } satisfies State;
+    expect(view(state)).toEqual({ main: '−5', secondary: '' });
+  });
+
   it.each<[string, State, string]>([
     [
       '2 + 0.',
