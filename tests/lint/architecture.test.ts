@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Proves the architecture lint rules fire (G-1). The snippets are linted in memory under a
- * virtual file path, so the real config (eslint.config.mjs) decides which rules apply.
+ * virtual file path, so the real config (eslint.config.ts) decides which rules apply.
  * Typed rules are switched off because the virtual files belong to no tsconfig project.
  */
 const eslint = new ESLint({
+  // Same flag as `pnpm lint`: load eslint.config.ts with Node's type stripping, not jiti.
+  flags: ['unstable_native_nodejs_ts_config'],
   overrideConfig: {
     languageOptions: { parserOptions: { projectService: false, project: null } },
   },

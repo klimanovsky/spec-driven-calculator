@@ -64,7 +64,13 @@
         "vitest.explorer",
         "ms-playwright.playwright",
         "github.vscode-github-actions"
-      ]
+      ],
+      "settings": {
+        // Same flag as `pnpm lint`: the editor loads eslint.config.ts with Node's type stripping,
+        // not the transitive jiti (ADR-0002, review R1 of PR #23). eslint.options is passed to the
+        // ESLint class API (https://github.com/microsoft/vscode-eslint#settings-options).
+        "eslint.options": { "flags": ["unstable_native_nodejs_ts_config"] }
+      }
     }
   }
 }
