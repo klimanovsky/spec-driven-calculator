@@ -57,3 +57,42 @@ jobs:
       - run: curl --fail --silent --show-error --retry 5 --retry-connrefused http://localhost:8081/ | grep -q '<div id="root">'
       - if: ${{ always() }}
         run: docker compose down
+
+  # L6 / NFR-24 (D-22): on push to main only, after verify and e2e pass, deploys the build to GitHub Pages.
+  # Sources: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages,
+  # https://vite.dev/guide/static-deploy#github-pages (action versions re-checked against their tags, 2026-12-12).
+  deploy:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [verify, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@26
+          cache: true
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: pnpm build
+        env:
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      - name: Smoke-check the live site (page and a self-hosted font)
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          base="${PAGE_URL%/}/"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$base" | grep -q '<div id="root">'
+          curl --fail --silent --show-error --retry 5 --retry-all-errors -o /dev/null "${base}fonts/JetBrainsMono-Medium.woff2"
