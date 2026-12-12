@@ -60,4 +60,16 @@ describe('entry', () => {
       expect(toggleSign(entry)).toBe(entry);
     },
   );
+
+  it('[FR-5] a digit replaces an entry that is exactly −0: −0 then 5 gives −5', () => {
+    expect(appendDigit('-0', '5')).toBe('-5');
+  });
+
+  it('[FR-7] the sign does not count: −12345678901 then 2 gives −123456789012', () => {
+    expect(appendDigit('-12345678901', '2')).toBe('-123456789012');
+  });
+
+  it('[FR-7] the leading 0 of an entry starting with −0. does not count: −0.00000000001 then 2 gives −0.000000000012', () => {
+    expect(appendDigit('-0.00000000001', '2')).toBe('-0.000000000012');
+  });
 });
