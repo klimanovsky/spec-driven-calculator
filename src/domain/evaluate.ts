@@ -27,6 +27,11 @@ export function derived(value: Dec): Operand {
   return { kind: 'derived', value };
 }
 
+/** The empty entry: typed text with no characters (ADR-0004). */
+export function isEmpty(operand: Operand): boolean {
+  return operand.kind === 'typed' && operand.text === '';
+}
+
 /** The value of an operand: typed text is parsed, a result-derived value is used as it is. */
 export function operandValue(operand: Operand): Dec {
   switch (operand.kind) {
@@ -45,11 +50,13 @@ export interface Term {
 
 /**
  * An expression ready to evaluate: completed terms, then the last operand. `2 + 3` is
- * `{ terms: [{ operand: '2', op: '+' }], last: '3' }`. Non-empty and alternating by construction.
+ * `{ terms: [{ operand: typed('2'), op: '+' }], last: typed('3') }`. Alternating by construction.
+ * `last` is never the empty entry `typed('')`: `pressEquals` checks `isEmpty` and calls `complete`
+ * first (FR-14). Any other code that builds an Expression must do the same.
  */
 export interface Expression {
   readonly terms: readonly Term[];
-  readonly last: string;
+  readonly last: Operand;
 }
 
 /**
@@ -94,12 +101,12 @@ function step(pass: Pass, op: Operator, operand: Dec): Pass {
 export function evaluate({ terms, last }: Expression): Dec {
   const operandAfter = (i: number): Dec => {
     const next = terms[i + 1];
-    return next === undefined ? Dec.parse(last) : operandValue(next.operand);
+    return operandValue(next === undefined ? last : next.operand);
   };
   const head = terms[0];
   const first: Group = {
     sign: '+',
-    product: head === undefined ? Dec.parse(last) : operandValue(head.operand),
+    product: operandValue(head === undefined ? last : head.operand),
   };
   const pass = terms.reduce<Pass>((acc, { op }, i) => step(acc, op, operandAfter(i)), {
     closed: [],

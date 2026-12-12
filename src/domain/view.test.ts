@@ -10,7 +10,7 @@ describe('view', () => {
   });
 
   it('[FR-26][FR-27] while editing, the main line shows the formatted entry: 1234 shows 1,234', () => {
-    expect(view({ kind: 'editing', terms: [], entry: '1234' })).toEqual({
+    expect(view({ kind: 'editing', terms: [], entry: typed('1234') })).toEqual({
       main: '1,234',
       secondary: '',
     });
@@ -19,22 +19,31 @@ describe('view', () => {
   it('[FR-13][FR-26] a result shows the value on the main line and the expression with = on the secondary line', () => {
     const state = {
       kind: 'result',
-      expression: { terms: [{ operand: typed('1.50'), op: '+' }], last: '1' },
+      expression: { terms: [{ operand: typed('1.50'), op: '+' }], last: typed('1') },
       value: Dec.parse('2.5'),
     } satisfies State;
     expect(view(state)).toEqual({ main: '2.5', secondary: '1.50 + 1 =' });
   });
 
+  it('[FR-18][FR-26] a negated result has an empty secondary line', () => {
+    const state = { kind: 'result', expression: null, value: Dec.parse('-5') } satisfies State;
+    expect(view(state)).toEqual({ main: '−5', secondary: '' });
+  });
+
   it.each<[string, State, string]>([
     [
       '2 + 0.',
-      { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: '0.' },
+      { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: typed('0.') },
       '2 + 0.',
     ],
-    ['0 +', { kind: 'editing', terms: [{ operand: typed('0'), op: '+' }], entry: '' }, '0 +'],
+    [
+      '0 +',
+      { kind: 'editing', terms: [{ operand: typed('0'), op: '+' }], entry: typed('') },
+      '0 +',
+    ],
     [
       '1,234 − 5',
-      { kind: 'editing', terms: [{ operand: typed('1234'), op: '−' }], entry: '5' },
+      { kind: 'editing', terms: [{ operand: typed('1234'), op: '−' }], entry: typed('5') },
       '1,234 − 5',
     ],
   ])(
@@ -53,7 +62,7 @@ describe('view', () => {
       const state = {
         kind: 'editing',
         terms: [{ operand: derived(value), op: '×' }],
-        entry: '',
+        entry: typed(''),
       } satisfies State;
       expect(view(state)).toEqual({ main, secondary: '' });
     },

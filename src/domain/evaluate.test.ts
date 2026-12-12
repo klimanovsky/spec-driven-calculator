@@ -4,13 +4,13 @@ import { derived, evaluate, operandValue, type Term, typed } from './evaluate.ts
 
 describe('evaluate', () => {
   it('[FR-1][FR-3] adds two typed decimals exactly: 0.1 + 0.2 = 0.3', () => {
-    const result = evaluate({ terms: [{ operand: typed('0.1'), op: '+' }], last: '0.2' });
+    const result = evaluate({ terms: [{ operand: typed('0.1'), op: '+' }], last: typed('0.2') });
 
     expect(result.toFixed()).toBe('0.3');
   });
 
   it('[FR-1][FR-3] subtracts two typed decimals exactly: 0.3 − 0.1 = 0.2', () => {
-    const result = evaluate({ terms: [{ operand: typed('0.3'), op: '−' }], last: '0.1' });
+    const result = evaluate({ terms: [{ operand: typed('0.3'), op: '−' }], last: typed('0.1') });
 
     expect(result.toFixed()).toBe('0.2');
   });
@@ -21,14 +21,14 @@ describe('evaluate', () => {
         { operand: typed('10'), op: '−' },
         { operand: typed('4'), op: '−' },
       ],
-      last: '3',
+      last: typed('3'),
     });
 
     expect(result.toFixed()).toBe('3');
   });
 
   it('[FR-13] an expression with a single operand evaluates to that operand: 5 = 5', () => {
-    const result = evaluate({ terms: [], last: '5' });
+    const result = evaluate({ terms: [], last: typed('5') });
 
     expect(result.toFixed()).toBe('5');
   });
@@ -39,7 +39,7 @@ describe('evaluate', () => {
         { operand: typed('0.000000000001'), op: '+' },
         { operand: typed('100000000000'), op: '−' },
       ],
-      last: '100000000000',
+      last: typed('100000000000'),
     });
 
     expect(result.toFixed()).toBe('0.000000000001');
@@ -48,20 +48,20 @@ describe('evaluate', () => {
   it('[FR-3] a sum with 24 significant digits is exact: 100000000000 + 0.499999999995 = 100000000000.499999999995', () => {
     const result = evaluate({
       terms: [{ operand: typed('100000000000'), op: '+' }],
-      last: '0.499999999995',
+      last: typed('0.499999999995'),
     });
 
     expect(result.toFixed()).toBe('100000000000.499999999995');
   });
 
   it('[FR-1][FR-3] multiplies typed decimals exactly: 1.5 × 4 = 6', () => {
-    const result = evaluate({ terms: [{ operand: typed('1.5'), op: '×' }], last: '4' });
+    const result = evaluate({ terms: [{ operand: typed('1.5'), op: '×' }], last: typed('4') });
 
     expect(result.toFixed()).toBe('6');
   });
 
   it('[FR-1][FR-3] divides to 20 significant digits, rounded half-up: 2 ÷ 3 = 0.66666666666666666667', () => {
-    const result = evaluate({ terms: [{ operand: typed('2'), op: '÷' }], last: '3' });
+    const result = evaluate({ terms: [{ operand: typed('2'), op: '÷' }], last: typed('3') });
 
     expect(result.toFixed()).toBe('0.66666666666666666667');
   });
@@ -96,7 +96,7 @@ describe('evaluate', () => {
       '4',
     ],
   ])('[FR-2] × and ÷ bind before + and −: %s = %s', (_label, expected, terms, last) => {
-    expect(evaluate({ terms, last }).toFixed()).toBe(expected);
+    expect(evaluate({ terms, last: typed(last) }).toFixed()).toBe(expected);
   });
 
   it('[FR-3] × after ÷ stays exact: 2 ÷ 3 × 3 = 2.00000000000000000001', () => {
@@ -105,14 +105,17 @@ describe('evaluate', () => {
         { operand: typed('2'), op: '÷' },
         { operand: typed('3'), op: '×' },
       ],
-      last: '3',
+      last: typed('3'),
     });
 
     expect(result.toFixed()).toBe('2.00000000000000000001');
   });
 
   it('[FR-3] ÷ rounds an exact tie up at 20 digits: 1 ÷ 536870912 = 0.0000000018626451492309570313', () => {
-    const result = evaluate({ terms: [{ operand: typed('1'), op: '÷' }], last: '536870912' });
+    const result = evaluate({
+      terms: [{ operand: typed('1'), op: '÷' }],
+      last: typed('536870912'),
+    });
 
     expect(result.toFixed()).toBe('0.0000000018626451492309570313');
   });

@@ -1,17 +1,23 @@
 import type { Dec } from './decimal.ts';
-import type { Expression, Term } from './evaluate.ts';
+import { type Expression, type Operand, type Term, typed } from './evaluate.ts';
 
-/** Typing: the completed terms and the entry being typed, exactly as typed ('' is empty). */
+/**
+ * Typing: the completed terms and the entry. The entry is typed text (`typed('')` is empty) or,
+ * after ⌫ removes the operator behind it, a result-derived operand (FR-20).
+ */
 export interface Editing {
   readonly kind: 'editing';
   readonly terms: readonly Term[];
-  readonly entry: string;
+  readonly entry: Operand;
 }
 
-/** After `=` (FR-13): the evaluated expression and its value. */
+/**
+ * After `=` (FR-13): the evaluated expression and its value. `±` (FR-18) negates the value and
+ * clears the expression, so the secondary line is empty.
+ */
 export interface Result {
   readonly kind: 'result';
-  readonly expression: Expression;
+  readonly expression: Expression | null;
   readonly value: Dec;
 }
 
@@ -21,4 +27,4 @@ export interface Result {
  */
 export type State = Editing | Result;
 
-export const initialState: State = { kind: 'editing', terms: [], entry: '' };
+export const initialState: State = { kind: 'editing', terms: [], entry: typed('') };
