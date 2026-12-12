@@ -19,7 +19,7 @@ describe('parseKeys (golden key notation)', () => {
     ['=', { type: 'equals' }],
     ['±', { type: 'sign' }],
     ['⌫', { type: 'backspace' }],
-    ['AC', { type: 'clear' }],
+    ['C', { type: 'clear' }],
   ])('[D-23] maps the symbol %s to one key', (token, key) => {
     expect(parseKeys(token)).toEqual([key]);
   });

@@ -74,7 +74,7 @@ export function buttonName(key: Key): string {
     case 'backspace':
       return 'backspace';
     case 'clear':
-      return 'AC, all clear';
+      return 'C, clear';
     default:
       return assertNever(key);
   }

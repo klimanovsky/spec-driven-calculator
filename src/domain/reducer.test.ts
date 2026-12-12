@@ -7,7 +7,7 @@ import { initialState, type State } from './state.ts';
 import { view } from './view.ts';
 
 describe('reduce', () => {
-  it('[FR-19] AC returns the initial state', () => {
+  it('[FR-19] C returns the initial state', () => {
     expect(reduce(initialState, { type: 'clear' })).toBe(initialState);
   });
 
@@ -246,7 +246,7 @@ describe('reduce', () => {
     value: Dec.parse('5'),
   };
 
-  it('[FR-19] AC after a result returns the initial state', () => {
+  it('[FR-19] C after a result returns the initial state', () => {
     expect(reduce(result, { type: 'clear' })).toBe(initialState);
   });
 
@@ -410,7 +410,7 @@ describe('reduce', () => {
       },
     );
 
-    it('[FR-25][FR-19] AC after an error resets', () => {
+    it('[FR-25][FR-19] C after an error resets', () => {
       expect(reduce(divideByZero, { type: 'clear' })).toBe(initialState);
     });
   });

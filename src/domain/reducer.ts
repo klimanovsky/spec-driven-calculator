@@ -126,7 +126,7 @@ function reduceEditing(state: Editing, key: Key): State {
 }
 
 /**
- * SPEC §3.9, Result row. FR-15: a digit or point starts a new expression, as after AC. FR-16
+ * SPEC §3.9, Result row. FR-15: a digit or point starts a new expression, as after C. FR-16
  * (D-26): an operator continues from the displayed, already rounded value. FR-17: = does nothing.
  */
 function reduceResult(state: Result, key: Key): State {
@@ -157,7 +157,7 @@ function reduceResult(state: Result, key: Key): State {
 
 /**
  * SPEC §3.9, Error row (FR-25): a digit or point starts a new expression, ⌫ returns to the
- * expression as it was before =, AC resets; an operator, ± and = do nothing.
+ * expression as it was before =, C resets; an operator, ± and = do nothing.
  */
 function reduceError(state: ErrorState, key: Key): State {
   switch (key.type) {

@@ -20,7 +20,7 @@ describe('App', () => {
   });
 
   it.each([
-    'AC, all clear',
+    'C, clear',
     'backspace',
     'toggle sign',
     'divided by',
@@ -81,12 +81,12 @@ describe('App', () => {
     expect(await axeViolations(container)).toEqual([]);
   });
 
-  it('[D-30] the keys follow the §4.2 layout, row by row, with an empty cell after AC', () => {
+  it('[D-30] the keys follow the §4.2 layout, row by row, with an empty cell after C', () => {
     render(<App />);
     const keypad = screen.getByRole('group', { name: 'Keypad' });
     const cells = [...keypad.children].map((cell) => cell.getAttribute('aria-label') ?? '(empty)');
     expect(cells).toEqual([
-      ...['AC, all clear', '(empty)', 'backspace', 'divided by'],
+      ...['C, clear', '(empty)', 'backspace', 'divided by'],
       ...['7', '8', '9', 'times'],
       ...['4', '5', '6', 'minus'],
       ...['1', '2', '3', 'plus'],
@@ -130,7 +130,7 @@ describe('App', () => {
 
   it('[NFR-26] keys other than operators are not toggle buttons', () => {
     render(<App />);
-    for (const name of ['7', 'equals', 'AC, all clear', 'toggle sign']) {
+    for (const name of ['7', 'equals', 'C, clear', 'toggle sign']) {
       expect(screen.getByRole('button', { name })).not.toHaveAttribute('aria-pressed');
     }
   });

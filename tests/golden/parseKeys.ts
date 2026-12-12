@@ -2,7 +2,7 @@ import type { Digit, Key, Operator } from '../../src/domain/keys.ts';
 
 /**
  * Turns a key string from a SPEC acceptance table into Keys (ADR-0007).
- * Tokens are separated by spaces: numbers (`12.5` → digit and point keys), `+ − × ÷ = ± ⌫ AC`,
+ * Tokens are separated by spaces: numbers (`12.5` → digit and point keys), `+ − × ÷ = ± ⌫ C`,
  * and the FR-25 macros `T` (100000000000, 10¹¹) and `S` (0.000000000001, 10⁻¹²).
  */
 const MACROS: Readonly<Record<string, string>> = {
@@ -14,7 +14,7 @@ const SINGLE: Readonly<Record<string, Key>> = {
   '=': { type: 'equals' },
   '±': { type: 'sign' },
   '⌫': { type: 'backspace' },
-  AC: { type: 'clear' },
+  C: { type: 'clear' },
 };
 
 const OPERATORS: readonly Operator[] = ['+', '−', '×', '÷'];

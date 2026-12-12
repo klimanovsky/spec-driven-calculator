@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8 and after Increment 10 |
-| Version | 0.8 |
+| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8, after Increment 10 and in Increment 12 |
+| Version | 0.9 |
 | Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -28,6 +28,7 @@
 | 0.6 | 2026-12-12 | §3.7 table: the secondary line of `…then ÷ 10000 =` becomes `1e-96 ÷ 10,000 =`. The row contradicted FR-27 (typed operands are grouped in thousands); found by golden row FR-24/04 in Increment 6. `tests/golden/acceptance.json` changes with it. Author's decision. |
 | 0.7 | 2026-12-12 | Author's decisions on the Lovable deliverables (`docs/design/lovable/`). The Lovable design becomes the source of truth for the **key layout** as well as the styling (D-30 amended): `±` moves to the bottom-left, `0` is one column wide, and row 1 has an empty cell (§4.2). The **token table** is replaced by Lovable's values, with new tokens `display-bg`, `key-op-bg`, `key-sign-bg`, `body-outline`, `hard-shadow` and `display-shade`; contrast ratios recomputed. **Font:** JetBrains Mono, self-hosted (no new dependency, NFR-16, NFR-21). New **NFR-26**: the active operator key carries `aria-pressed`. |
 | 0.8 | 2026-12-12 | D-22 Accepted after the first `deploy` run on `main` passed (PR #16, Increment 10): the live site serves this build under `/spec-driven-calculator/`, checked by the job's smoke step and confirmed by the author. |
+| 0.9 | 2026-12-12 | Author's design decision (Increment 12): the clear key shows `C` instead of `AC`, and its accessible name becomes "C, clear" (NFR-2; it still starts with the visible label, WCAG 2.5.3). The notation token, FR-19 (title "Clear"), FR-15, FR-25, §3.7, §3.9, the FR-30 key map, §4.2, D-10 and D-12 use `C`; behaviour is unchanged. `tests/golden/acceptance.json` changes with it. |
 
 ---
 
@@ -82,7 +83,7 @@ Parentheses; percent; memory keys (M+, MR, MC); clear-entry (CE); repeating the 
 | **Guard digits** | Extra internal precision kept during division and dropped only when the final result is rounded (D-3). |
 | **Half-up rounding** | Ties round away from zero: `0.5 → 1`, `−0.5 → −1`. Same as Java `RoundingMode.HALF_UP`. |
 
-**Notation in acceptance tables.** Keys are separated by spaces: `0`–`9`, `.`, `+`, `−`, `×`, `÷`, `=`, `±`, `⌫`, `AC`. Multi-digit numbers are written together for readability (`12` means `1 2`). `∅` means the line is empty.
+**Notation in acceptance tables.** Keys are separated by spaces: `0`–`9`, `.`, `+`, `−`, `×`, `÷`, `=`, `±`, `⌫`, `C`. Multi-digit numbers are written together for readability (`12` means `1 2`). `∅` means the line is empty.
 
 ---
 
@@ -216,7 +217,7 @@ Each FR lists what it derives from and the tests that cover it. Tests are tagged
 
 ### 3.5 After a result
 
-**FR-15 — Digit or point after a result.** In the Result state, a digit or `.` shall start a new expression, as if `AC` had been pressed first.
+**FR-15 — Digit or point after a result.** In the Result state, a digit or `.` shall start a new expression, as if `C` had been pressed first.
 *Derives from:* D-6. *Verified by:* domain unit tests.
 
 **FR-16 — Operator after a result.** In the Result state, an operator shall start a new expression whose first operand is the **displayed** result (rounded to 12 significant digits), followed by the operator. That operand is result-derived (§2).
@@ -242,7 +243,7 @@ The last row is the intended effect of D-26: what you see is what you calculate 
 
 ### 3.6 Clearing and backspace
 
-**FR-19 — All clear.** In any state, `AC` shall reset the calculator to its initial state: empty expression, main line `0`, secondary line empty, state Editing.
+**FR-19 — Clear.** In any state, `C` shall reset the calculator to its initial state: empty expression, main line `0`, secondary line empty, state Editing.
 *Derives from:* D-10. *Verified by:* domain unit tests.
 
 **FR-20 — Backspace while editing.** In the Editing state, `⌫` shall remove the last element of the expression:
@@ -283,7 +284,7 @@ The last row is the intended effect of D-26: what you see is what you calculate 
 **FR-25 — Keys in the Error state.** In the Error state:
 - a digit or `.` shall start a new expression (as FR-15);
 - `⌫` shall return to the Editing state with the expression exactly as it was before `=`;
-- `AC` shall reset (FR-19);
+- `C` shall reset (FR-19);
 - operators, `±` and `=` shall do nothing.
 
 *Derives from:* D-12. *Verified by:* domain unit tests, component tests.
@@ -300,7 +301,7 @@ In the table, `T` stands for the 12-digit entry `100000000000` (10¹¹) and `S` 
 | `5 ÷ 0 = ⌫` | `5 ÷ 0` | ∅ |
 | `5 ÷ 0 = ⌫ ⌫ 2 =` | `2.5` | `5 ÷ 2 =` |
 | `5 ÷ 0 = + ± =` | `Can't divide by zero` | `5 ÷ 0 =` |
-| `5 ÷ 0 = AC` | `0` | ∅ |
+| `5 ÷ 0 = C` | `0` | ∅ |
 | `T × T × T × T × T × T × T × T × T =` | `1e+99` | (9 factors) |
 | …then `× 10 =` | `Out of range` | `1e+99 × 10 =` |
 | `S × S × S × S × S × S × S × S =` | `1e-96` | (8 factors) |
@@ -349,7 +350,7 @@ In the table, `T` stands for the 12-digit entry `100000000000` (10¹¹) and `S` 
 
 ### 3.9 State model (summary of §3.2–§3.7)
 
-| State \ Key | Digit / `.` | Operator | `=` | `±` | `⌫` | `AC` |
+| State \ Key | Digit / `.` | Operator | `=` | `±` | `⌫` | `C` |
 |---|---|---|---|---|---|---|
 | **Editing** | Edit entry (FR-5…7) | Append or replace (FR-10…12) | Evaluate → Result or Error (FR-13, 14, 23, 24) | Toggle entry sign (FR-9) | Remove last element (FR-20, 21) | Reset (FR-19) |
 | **Result** | New expression (FR-15) | Continue from result (FR-16) | Nothing (FR-17) | Negate result (FR-18) | Nothing (FR-22) | Reset |
@@ -369,7 +370,7 @@ In the table, `T` stands for the 12-digit entry `100000000000` (10¹¹) and `S` 
 | `/` | `÷` |
 | `Enter`, `=` | `=` |
 | `Backspace` | `⌫` |
-| `Escape`, `Delete` | `AC` |
+| `Escape`, `Delete` | `C` |
 | `F9` | `±` |
 
 *Derives from:* D-14. *Verified by:* component tests (each row), end-to-end smoke test.
@@ -391,7 +392,7 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 | ID | Requirement | Derives from | Verified |
 |---|---|---|---|
 | NFR-1 | **Withdrawn from the MVP in v0.5; backlog.** The app shall conform to WCAG 2.2 level AA. | D-13 | T (NFR-2…8), I |
-| NFR-2 | Every button shall have an accessible name: digits by their digit; `.` "decimal point"; `+` "plus"; `−` "minus"; `×` "times"; `÷` "divided by"; `=` "equals"; `±` "toggle sign"; `⌫` "backspace"; `AC` "AC, all clear" (the name contains the visible label, WCAG 2.5.3). | D-13 | T |
+| NFR-2 | Every button shall have an accessible name: digits by their digit; `.` "decimal point"; `+` "plus"; `−` "minus"; `×` "times"; `÷` "divided by"; `=` "equals"; `±` "toggle sign"; `⌫` "backspace"; `C` "C, clear" (the name contains the visible label, WCAG 2.5.3). | D-13 | T |
 | NFR-3 | **Withdrawn from the MVP in v0.5; backlog.** The main line shall be a polite, atomic live region, so changes are announced. Error messages shall be announced immediately (`role="alert"`). | D-13 | T |
 | NFR-4 | **Withdrawn from the MVP in v0.5; backlog.** Every focusable element shall have a visible focus indicator: a 2 px outline with a 2 px offset, at least 3:1 against the surrounding background. Tab order shall follow the visual order of the keys. | D-13 | T, I |
 | NFR-5 | **Withdrawn from the MVP in v0.5; backlog.** Text contrast shall be at least 4.5:1 in both themes (values in §4.2). | D-13 | T, I |
@@ -414,7 +415,7 @@ Verification methods: **T** automated test, **G** quality gate (§6), **I** insp
 
 | Col 1 | Col 2 | Col 3 | Col 4 |
 |---|---|---|---|
-| `AC` | (empty) | `⌫` | `÷` |
+| `C` | (empty) | `⌫` | `÷` |
 | `7` | `8` | `9` | `×` |
 | `4` | `5` | `6` | `−` |
 | `1` | `2` | `3` | `+` |
@@ -432,7 +433,7 @@ Since v0.7 the layout follows the Lovable design (D-30); the empty cell in row 1
 | `text` | Ink: labels, key outlines | `#232326` | `#232326` | on display: 10.98 / 10.98 |
 | `text-secondary` | Secondary display line | `#3D4856` | `#3D4856` | on display: 6.51 / 6.51 |
 | `key-bg` | Digits, `.` | `#ECEBF4` | `#ECEBF4` | text on it: 13.25 / 13.25 |
-| `key-fn-bg` | `AC`, `⌫` | `#62F5BD` | `#62F5BD` | text on it: 11.43 / 11.43 |
+| `key-fn-bg` | `C`, `⌫` | `#62F5BD` | `#62F5BD` | text on it: 11.43 / 11.43 |
 | `key-sign-bg` | `±` | `#F9CDD6` | `#F9CDD6` | text on it: 10.99 / 10.99 |
 | `key-op-bg` | Resting operators | `#FBC6B3` | `#F69A7B` | text on it: 10.32 / 7.33 |
 | `accent` | `=`, active operator (NFR-26) | `#F69A7B` | `#F8F392` | — |
@@ -445,7 +446,7 @@ Since v0.7 the layout follows the Lovable design (D-30); the empty cell in row 1
 
 The active-operator highlight is not the only cue: the operator is also shown in the main line (WCAG 1.4.1), and the key is underlined and carries `aria-pressed` (NFR-26).
 
-**Other tokens:** radius: key 14 px, display 16 px, body 28 px; outline width 3 px; hard shadow offset 4 px with no blur (key travel on press; 6 px for the body); focus ring gap 4 px; key gap 8 px; spacing scale 4 / 8 / 12 / 16 / 24 px; main line 2.5 rem (minimum 1.5 rem), bold; secondary line 1 rem; key label 1.5 rem (`AC`, `⌫`, `±`: 1.25 rem), bold; press feedback 75 ms (moves by the shadow offset, shadow removed, 90 % brightness), no transition under `prefers-reduced-motion`. **Font:** JetBrains Mono (SIL OFL 1.1), weights 500 and 700, self-hosted as files served with the app (no CDN, no font dependency: NFR-16, NFR-21), with `tabular-nums`; fallback `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
+**Other tokens:** radius: key 14 px, display 16 px, body 28 px; outline width 3 px; hard shadow offset 4 px with no blur (key travel on press; 6 px for the body); focus ring gap 4 px; key gap 8 px; spacing scale 4 / 8 / 12 / 16 / 24 px; main line 2.5 rem (minimum 1.5 rem), bold; secondary line 1 rem; key label 1.5 rem (`C`, `⌫`, `±`: 1.25 rem), bold; press feedback 75 ms (moves by the shadow offset, shadow removed, 90 % brightness), no transition under `prefers-reduced-motion`. **Font:** JetBrains Mono (SIL OFL 1.1), weights 500 and 700, self-hosted as files served with the app (no CDN, no font dependency: NFR-16, NFR-21), with `tabular-nums`; fallback `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
 
 ### 4.3 Language
 
@@ -491,9 +492,9 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-7 | Entry rules: (1) leading zero replaced; (2) `.` on empty → `0.`; (3) second `.` ignored; (4) trailing point dropped on completion; (5) at most 12 digits; (6) `±` on empty or zero does nothing; (7) operator first → `0 op`; (8) `=` after an operator ignored. | `2 + =` as `2 + 2`, or dropping the operator. | Predictable, no hidden behavior. | Accepted | FR-5 … FR-9, FR-12, FR-14 |
 | D-8 | Fixed notation for `10⁻⁶ ≤ |x| < 10¹²` (and 0), scientific notation outside; at most 12 significant digits; trailing zeros removed. | Overflow error; always show every digit. | Readable output; pure formatting function. | Accepted | FR-28 |
 | D-9 | en-US grouping (`1,234,567.89`) in every locale. | Browser locale; no grouping. | Same output on every machine; tests don't depend on the reviewer's locale. | Accepted | FR-27, FR-28 |
-| D-10 | Extra keys: `AC` and `⌫` only. | CE, %, memory keys. | Recovery and typo fixing without scope creep. | Accepted | FR-19, FR-20 |
+| D-10 | Extra keys: `C` and `⌫` only. | CE, %, memory keys. | Recovery and typo fixing without scope creep. | Accepted | FR-19, FR-20 |
 | D-11 | `⌫` deletes the last character; removes the sign when no digits remain; does nothing after `=`. | `⌫` clears the result. | A result is not something the user typed. | Accepted | FR-20 … FR-22 |
-| D-12 | Errors (division by zero; results ≥ 10¹⁰⁰ or non-zero < 10⁻¹⁰⁰) enter an Error state you can recover from: digit → new expression, `⌫` → back to the expression, `AC` → reset, other keys ignored. | Locked error until `AC`; preventing the error. | Lets the user fix the divisor; a range limit like common scientific calculators. | Accepted | FR-23 … FR-25 |
+| D-12 | Errors (division by zero; results ≥ 10¹⁰⁰ or non-zero < 10⁻¹⁰⁰) enter an Error state you can recover from: digit → new expression, `⌫` → back to the expression, `C` → reset, other keys ignored. | Locked error until `C`; preventing the error. | Lets the user fix the divisor; a range limit like common scientific calculators. | Accepted | FR-23 … FR-25 |
 | D-13 | WCAG 2.2 AA with automated axe checks as a gate. *Amended in v0.5 (author):* the MVP keeps accessible names (NFR-2) and the axe gate (NFR-8); the rest of WCAG 2.2 AA is in the backlog. | Basic keyboard and labels; semantic HTML only. | Expected of a senior submission; machine-checkable. Integration: axe-core in component tests, `@axe-core/playwright` end-to-end (Q-3 closed; ADR-0007). | Accepted | NFR-1 … NFR-8 |
 | D-14 | Keyboard mapping per FR-30 (`F9` for `±`, as in the Windows calculator). | — | Covers main and numeric keypads; `F9` is documented in the README. | Accepted | FR-30 … FR-32 |
 | D-15 | Flat, neutral style; one accent for `=` and the active operator; 12 px radius; tabular numerals; press feedback only. | — | Author's choice. | Superseded by D-30 (v0.5) | NFR-7, NFR-9 |
