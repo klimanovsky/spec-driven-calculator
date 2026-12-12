@@ -150,8 +150,77 @@ describe('reduce', () => {
     expect(reduce(state, { type: 'sign' })).toEqual({ ...state, entry: typed('-3') });
   });
 
-  it('[D-24] leaves the state unchanged for a key whose increment has not started: ⌫', () => {
+  it('[FR-20] ⌫ on an empty expression does nothing', () => {
     expect(reduce(initialState, { type: 'backspace' })).toBe(initialState);
+  });
+
+  it.each([
+    ['123', '12'],
+    ['5.', '5'],
+    ['-5.2', '-5.'],
+    ['-0.', '-0'],
+  ])('[FR-20] ⌫ removes the last character of a typed entry: %s gives %s', (entry, left) => {
+    const state: State = { kind: 'editing', terms: [], entry: typed(entry) };
+    expect(reduce(state, { type: 'backspace' })).toEqual({ ...state, entry: typed(left) });
+  });
+
+  it('[FR-21] ⌫ that leaves a sign with no digits removes the sign too: −5 gives the empty entry', () => {
+    const state: State = { kind: 'editing', terms: [], entry: typed('-5') };
+    expect(reduce(state, { type: 'backspace' })).toEqual({ ...state, entry: typed('') });
+  });
+
+  it('[FR-20] ⌫ after an operator removes it, and the operand before it becomes the entry: 2 + gives 2', () => {
+    const state: State = {
+      kind: 'editing',
+      terms: [{ operand: typed('2'), op: '+' }],
+      entry: typed(''),
+    };
+    expect(reduce(state, { type: 'backspace' })).toEqual({
+      kind: 'editing',
+      terms: [],
+      entry: typed('2'),
+    });
+  });
+
+  const derivedFive: State = { kind: 'editing', terms: [], entry: derived(Dec.parse('5')) };
+
+  it('[FR-20][FR-16] ⌫ after an operator that follows a result-derived operand makes it the entry, still atomic', () => {
+    const state: State = {
+      kind: 'editing',
+      terms: [{ operand: derived(Dec.parse('5')), op: '+' }],
+      entry: typed(''),
+    };
+    expect(reduce(state, { type: 'backspace' })).toEqual(derivedFive);
+  });
+
+  it('[FR-20] ⌫ on a result-derived entry removes the whole operand', () => {
+    expect(reduce(derivedFive, { type: 'backspace' })).toEqual({
+      ...derivedFive,
+      entry: typed(''),
+    });
+  });
+
+  it('[FR-5] a digit replaces a result-derived entry: 2 + 3 = + ⌫ 7 gives 7 (SPEC v0.5)', () => {
+    expect(reduce(derivedFive, { type: 'digit', digit: '7' })).toEqual({
+      ...derivedFive,
+      entry: typed('7'),
+    });
+  });
+
+  it('[FR-6] a point replaces a result-derived entry with 0. (SPEC v0.5)', () => {
+    expect(reduce(derivedFive, { type: 'point' })).toEqual({ ...derivedFive, entry: typed('0.') });
+  });
+
+  it('[FR-9] ± negates a result-derived entry as a value: 2 + 3 = + ⌫ ± gives −5 (SPEC v0.5)', () => {
+    expect(reduce(derivedFive, { type: 'sign' })).toEqual({
+      ...derivedFive,
+      entry: derived(Dec.parse('-5')),
+    });
+  });
+
+  it('[FR-9] ± does nothing on a result-derived entry of 0', () => {
+    const zero: State = { kind: 'editing', terms: [], entry: derived(Dec.parse('0')) };
+    expect(reduce(zero, { type: 'sign' })).toBe(zero);
   });
 
   const result: State = {
@@ -196,7 +265,16 @@ describe('reduce', () => {
     expect(reduce(result, { type: 'backspace' })).toBe(result);
   });
 
-  it('[D-24] after a result, ± leaves the state unchanged until Increment 5 (FR-18)', () => {
-    expect(reduce(result, { type: 'sign' })).toBe(result);
+  it('[FR-18] ± after a result negates it, clears the secondary line and stays a result', () => {
+    expect(reduce(result, { type: 'sign' })).toEqual({
+      kind: 'result',
+      expression: null,
+      value: Dec.parse('-5'),
+    });
+  });
+
+  it('[FR-18] ± on a result of 0 does nothing', () => {
+    const zero: State = { ...result, value: Dec.parse('0') };
+    expect(reduce(zero, { type: 'sign' })).toBe(zero);
   });
 });
