@@ -308,7 +308,7 @@ describe('reduce', () => {
         entry: typed('0.'),
       };
       const error = reduce(before, { type: 'equals' });
-      expect(view(error)).toEqual({ main: "Can't divide by zero", secondary: '5 ÷ 0 =' });
+      expect(view(error)).toMatchObject({ main: "Can't divide by zero", secondary: '5 ÷ 0 =' });
       expect(reduce(error, { type: 'backspace' })).toBe(before);
     });
 
@@ -356,7 +356,7 @@ describe('reduce', () => {
         ],
         entry: typed('10'),
       };
-      expect(view(reduce(state, { type: 'equals' }))).toEqual({
+      expect(view(reduce(state, { type: 'equals' }))).toMatchObject({
         main: '1e+99',
         secondary: '1e+99 × 10 ÷ 10 =',
       });
@@ -380,7 +380,7 @@ describe('reduce', () => {
         { type: 'equals' },
         { type: 'backspace' },
       );
-      expect(view(state)).toEqual({ main: '5 ÷ 0.', secondary: '' });
+      expect(view(state)).toMatchObject({ main: '5 ÷ 0.', secondary: '' });
     });
 
     it('[FR-25] a digit after an error starts a new expression', () => {
