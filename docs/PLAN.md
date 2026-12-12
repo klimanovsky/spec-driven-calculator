@@ -109,7 +109,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Done |
 | 8 | `feat/08-lovable-styling` | Apply the Lovable styling and layout (SPEC v0.5, v0.7) | D-30, NFR-12, NFR-17 (Chromium), NFR-18, NFR-26 | Done |
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
-| 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | In progress |
+| 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Done |
 | 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
 
 ### Increment 0: bootstrap (`chore/00-bootstrap`)

@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6 and before Increment 8 |
-| Version | 0.7 |
+| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8 and after Increment 10 |
+| Version | 0.8 |
 | Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -27,6 +27,7 @@
 | 0.5 | 2026-12-12 | Author's decisions after Increment 4. **Accessibility** beyond accessible names and automated axe checks moves to the backlog: NFR-1, NFR-3 … NFR-7 Withdrawn from the MVP; NFR-2 and NFR-8 stay (D-13 amended, §1.3, §7.4). **Visual design** comes from a Lovable design, styling only (new D-30): NFR-9, NFR-10, NFR-13 Withdrawn, D-15 and D-16 Superseded, the §4.2 token values become initial values; NFR-11, NFR-12 and the key layout stay. **Result-derived entry** (gap found in the Increment 4 review): a digit or `.` replaces it, `±` negates it (glossary, FR-5, FR-6, FR-9, FR-20). D-26 Accepted. |
 | 0.6 | 2026-12-12 | §3.7 table: the secondary line of `…then ÷ 10000 =` becomes `1e-96 ÷ 10,000 =`. The row contradicted FR-27 (typed operands are grouped in thousands); found by golden row FR-24/04 in Increment 6. `tests/golden/acceptance.json` changes with it. Author's decision. |
 | 0.7 | 2026-12-12 | Author's decisions on the Lovable deliverables (`docs/design/lovable/`). The Lovable design becomes the source of truth for the **key layout** as well as the styling (D-30 amended): `±` moves to the bottom-left, `0` is one column wide, and row 1 has an empty cell (§4.2). The **token table** is replaced by Lovable's values, with new tokens `display-bg`, `key-op-bg`, `key-sign-bg`, `body-outline`, `hard-shadow` and `display-shade`; contrast ratios recomputed. **Font:** JetBrains Mono, self-hosted (no new dependency, NFR-16, NFR-21). New **NFR-26**: the active operator key carries `aria-pressed`. |
+| 0.8 | 2026-12-12 | D-22 Accepted after the first `deploy` run on `main` passed (PR #16, Increment 10): the live site serves this build under `/spec-driven-calculator/`, checked by the job's smoke step and confirmed by the author. |
 
 ---
 
@@ -502,7 +503,7 @@ Status: **Accepted** (approved by the author), **Proposed** (introduced while wr
 | D-19 | English UI, README and spec. | Hebrew UI with right-to-left layout; English plus a Hebrew summary. | Consistent with the code and transcript; no right-to-left work. | Accepted | NFR-14 |
 | D-20 | pnpm 12 path with pinned Node 26 LTS, lockfile and a single `verify` command (amended in v0.2: pnpm instead of npm). | npm. | A single `verify` command, like `mvn verify`; pnpm for strict dependency isolation (author's choice at G2). Node version: Q-4 closed (ADR-0002). | Accepted | NFR-22 |
 | D-21 | Docker path in addition to pnpm. | pnpm only. | Reviewers without Node can run the app and the gates. Base image: Q-6 answered (ADR-0009); verified by the `docker` CI job (builds the images, runs `pnpm verify` in the container, serves the app). | Accepted | NFR-23 |
-| D-22 | Deploy to GitHub Pages. | No live URL; another host. | Reviewers can try the app without installing anything. Requirements: Q-5 answered (public repository, Actions deployment). The author confirms before the first public push. | Pending verification | NFR-24 |
+| D-22 | Deploy to GitHub Pages. | No live URL; another host. | Reviewers can try the app without installing anything. Requirements: Q-5 answered (public repository, Actions deployment). Verified by the `deploy` CI job (deploys after `verify` and `e2e`, then smoke-checks the live site under the base path); live at https://klimanovsky.github.io/spec-driven-calculator/. | Accepted | NFR-24 |
 | D-23 | Test strategy: domain unit tests, property-based tests, component tests, end-to-end tests; gates G-1 … G-5. | Without mutation and property tests; minimal. | Shows the methodology; the gates check the tests, not only the code. Tools: Q-3 closed (ADR-0007). Mutation testing (G-4) is in the backlog since v0.2. | Accepted | NFR-8, NFR-19, §6 |
 | D-24 | Architecture: the domain is a pure state machine `(state, key) → state` plus an evaluator and a formatter, with no React or DOM imports. The UI is a thin layer; buttons and keyboard send the same key actions. | Logic inside React components. | Follows from D-1: the domain can be tested in isolation, like a plain Java domain package with no framework dependency. | Proposed | NFR-20, NFR-21 |
 | D-25 | Two-line display: the main line shows the expression while editing; after `=` the secondary line shows `expression =` and the main line the result. | Separate entry and expression lines while editing. | Matches modern phone calculators; one place to look while typing. | Proposed | FR-13, FR-26, FR-29 |
