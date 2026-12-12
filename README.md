@@ -69,6 +69,37 @@ docker compose run --rm verify         # runs pnpm verify in a container
 `Enter` always means `=`, even when a button has focus. `Space` still activates the focused
 button. Keys pressed with `Ctrl`, `Meta` or `Alt` are left to the browser.
 
+## Design direction
+
+The look of the calculator was art-directed by the author. Lovable was used as a design tool, not as
+a code generator.
+
+1. **References and taste.** The author picked two public references and wrote down what to keep and
+   what to leave out ([design-questionnaire.md](docs/design/design-questionnaire.md)). From the pastel
+   calculator: the palette, calm contrast that is pale but not "crying", and a retro-futuristic feel.
+   From the 8-bit-style page: the monospace type and the hard, pseudo-3D shadows, but only the keys,
+   outlines and shadows, because the page as a whole is overloaded. The author also flagged a doubt
+   up front: whether the first reference's light and dark themes meet the accessibility bar. That
+   became a measured requirement, not an assumption.
+2. **A written direction.** Mood (calm, tactile, retro-futuristic, playful), must-haves and
+   must-avoids, a single coral accent, rounded-square keys with a thick outline, and one press
+   behaviour: the key moves down by its shadow offset and the shadow disappears, with no scaling.
+3. **Layout decisions.** All keys are the same size. `=` sits in the operator column, which makes
+   that column continuous, and there is a deliberate empty cell between the clear key and `⌫`, so
+   that a slip of the thumb does not wipe the calculation.
+4. **Lovable rounds.** The brief, the fixed constraints from the SPEC and a token vocabulary went into
+   one prompt ([lovable-prompt.md](docs/design/lovable-prompt.md)). Lovable returned mockups of six
+   states (typing, result, error, a very long value, a pressed key, keyboard focus) in light and
+   dark at 375 px. The author reviewed each round against the brief and sent corrections until the
+   palette, outlines, shadows and type read as one system. A later round added the Light · System ·
+   Dark switch (ADR-0011). The deliverables of both rounds are kept in
+   [docs/design/lovable/](docs/design/lovable/) and
+   [docs/design/lovable-with-theme-slider/](docs/design/lovable-with-theme-slider/).
+5. **Only the styling crossed over.** The token values live in `src/index.css` under Tailwind v4
+   `@theme`, and components use Tailwind utilities with no one-off colours. No Lovable code,
+   component library or icon set was imported, and JetBrains Mono is self-hosted, with no font CDN.
+   Contrast is checked by axe in both themes on every PR, not judged by eye.
+
 ## Architecture
 
 ```
@@ -116,8 +147,8 @@ testing) is in the backlog. Details: [docs/QUALITY-GATES.md](docs/QUALITY-GATES.
 ## How AI was used
 
 All code, tests and documents were written by **Claude Code** (Claude Opus 5.5). The author
-reviewed and approved every decision, and the visual design came from **Lovable** (styling only, no
-Lovable code).
+reviewed and approved every decision, and the visual design was art-directed by the author in **Lovable** (styling only, no Lovable code;
+see [Design direction](#design-direction)).
 
 1. **Plan before code.** A requirements interview with Claude produced [docs/SPEC.md](docs/SPEC.md)
    (IDs for every requirement, decision, gate and open question), then [docs/PLAN.md](docs/PLAN.md)
