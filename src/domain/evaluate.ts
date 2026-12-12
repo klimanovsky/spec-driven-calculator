@@ -50,7 +50,9 @@ export interface Term {
 
 /**
  * An expression ready to evaluate: completed terms, then the last operand. `2 + 3` is
- * `{ terms: [{ operand: typed('2'), op: '+' }], last: typed('3') }`. Non-empty and alternating by construction.
+ * `{ terms: [{ operand: typed('2'), op: '+' }], last: typed('3') }`. Alternating by construction.
+ * `last` is never the empty entry `typed('')`: `pressEquals` checks `isEmpty` and calls `complete`
+ * first (FR-14). Any other code that builds an Expression must do the same.
  */
 export interface Expression {
   readonly terms: readonly Term[];
