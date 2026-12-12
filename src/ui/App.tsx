@@ -4,13 +4,16 @@ import { initialState } from '../domain/state.ts';
 import { view } from '../domain/view.ts';
 import { Display } from './Display.tsx';
 import { Keypad } from './Keypad.tsx';
+import { useKeyboard } from './useKeyboard.ts';
 
 /**
  * The calculator: the domain reducer behind React's useReducer (ADR-0004). The UI renders
- * view(state) and turns presses into Keys; it holds no calculator logic.
+ * view(state) and turns button presses and physical keys into Keys through one dispatch (NFR-20);
+ * it holds no calculator logic.
  */
 export function App() {
   const [state, dispatch] = useReducer(reduce, initialState);
+  useKeyboard(dispatch);
   return (
     <main className="bg-page text-text flex min-h-dvh items-center justify-center p-4 font-sans">
       <section
