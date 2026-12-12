@@ -4,8 +4,8 @@
 
 | Field | Value |
 |---|---|
-| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8, after Increment 10, in Increment 12 and in Increment 13 |
-| Version | 0.11 |
+| Status | Approved at G1; amended at G2, in Increment 0, after Increment 4, in Increment 6, before Increment 8, after Increment 10, in Increment 12, in Increment 13 and in Increment 11 |
+| Version | 0.12 |
 | Date | 2026-12-12 |
 | Source assignment | https://ai-course-premium-exam.vercel.app/ (Hebrew) |
 | Method | Requirements interview with an AI assistant (Claude Code, Opus 5.5); every decision approved by the author |
@@ -31,6 +31,7 @@
 | 0.9 | 2026-12-12 | Author's design decision (Increment 12): the clear key shows `C` instead of `AC`, and its accessible name becomes "C, clear" (NFR-2; it still starts with the visible label, WCAG 2.5.3). The notation token, FR-19 (title "Clear"), FR-15, FR-25, §3.7, §3.9, the FR-30 key map, §4.2, D-10 and D-12 use `C`; behaviour is unchanged. `tests/golden/acceptance.json` changes with it. |
 | 0.10 | 2026-12-12 | Author's decision (Increment 13): a manual **theme switch**, Light · System · Dark, remembered on the device (new D-31, which supersedes D-17; new NFR-27). System is the default and follows `prefers-color-scheme` as before; NFR-11 is amended, §1.3 and §1.4 and the §4.2 token note change with it. No change to behaviour, golden rows or dependencies. |
 | 0.11 | 2026-12-12 | Author's design decision (Increment 13): the theme switch takes the **slider** design from `docs/design/lovable-with-theme-slider/` (D-30 amended): a recessed track with a raised knob and the marks ☀ ◐ ☾, in a row inside the calculator body above the display, so the calculator grows by that row. Only the slider elements and the body height come from the new folder; the rest of the design is unchanged (the clear key stays `C`, v0.9). NFR-27 reworded; §4.2 gains the `toggle-text`, `toggle-track-bg` and `toggle-thumb-bg` tokens and the slider sizes. The positions stay native radio inputs, so the design's Home and End keys are not added (D-31). |
+| 0.12 | 2026-12-12 | Author's decisions on the submission (Increment 11). **Q-7:** `.git/` is not in the ZIP; the README links to the GitHub repository for the history. **Q-8:** `TRANSCRIPT.txt` is never committed and the README does not point into it; the author assembles it and adds it to the ZIP, with the questionnaire and a cover letter that points to the transcript and the decisions. **No packaging script:** the ZIP is GitHub's download of `main` plus the files the author adds, so NFR-25 is verified by inspection (was T) and §7.1, §7.2 (items 1 and 6), §7.3, §7.4, DL-3 and Q-1 change with it. |
 
 ---
 
@@ -53,7 +54,7 @@
 |---|---|---|
 | DL-1 | Application code, tests and run instructions. | NFR-22 … NFR-24, §7.2 |
 | DL-2 | `README.md`: what was built, how to run it, how AI was used. | §7.2 |
-| DL-3 | `TRANSCRIPT.txt`: one text file with all prompts and model responses, start to finish. | §7.3 |
+| DL-3 | `TRANSCRIPT.txt`: one text file with all prompts and model responses, start to finish. Assembled by the author and added to the ZIP; never committed (v0.12). | §7.3 |
 | DL-4 | Candidate questionnaire saved as PDF (filled in by the author, not by AI). | §7.1 |
 
 Submission: one ZIP file, at most 5 MB, emailed to the address on the assignment page (NFR-25).
@@ -479,7 +480,7 @@ The active-operator highlight is not the only cue: the operator is also shown in
 | NFR-22 | **pnpm path.** Node pinned to the current Active LTS, Node 26 (`.nvmrc` and `engines`); pnpm 12 pinned with `packageManager`; `pnpm-lock.yaml` committed. Commands: `pnpm install --frozen-lockfile`, `pnpm dev`, `pnpm test`, `pnpm verify` (all gates in §6 marked "verify"), optional `pnpm test:e2e`. | D-20 | I, G (G-5 runs the same commands) |
 | NFR-23 | **Docker path.** `docker compose up` serves the production build on localhost; a compose service runs `pnpm verify` in the container. | D-21 | I |
 | NFR-24 | **GitHub Pages.** A GitHub Actions workflow deploys the production build after G-5 passes; the README links to the live URL. | D-22 | I |
-| NFR-25 | **Packaging.** The submission ZIP is at most 5 MB and has the layout in §7.1. A packaging script builds it from the committed sources, adds the transcript and the questionnaire, and fails if the size limit is exceeded. | DL-1…4 | T (packaging script) |
+| NFR-25 | **Packaging.** The submission ZIP is at most 5 MB and has the layout in §7.1: GitHub's ZIP download of `main` (committed files only, no `.git/`), plus the transcript, the questionnaire and the cover letter, added by the author (v0.12). | DL-1…4 | I |
 
 ---
 
@@ -547,44 +548,47 @@ Script names are the planned names; they are fixed when the project is set up.
 
 ```
 submission.zip   (≤ 5 MB)
-├── README.md
-├── TRANSCRIPT.txt
-├── questionnaire.pdf      ← added at packaging time only; never committed (personal data)
-├── docs/SPEC.md
-├── src/ …, tests/ …, e2e/ …
-├── package.json, pnpm-lock.yaml, .nvmrc, tsconfig*.json, config files
-├── Dockerfile, compose.yaml
-└── .github/workflows/ …
+├── spec-driven-calculator-main/   ← GitHub's ZIP download of `main`: committed files only
+│   ├── README.md
+│   ├── docs/ (SPEC, PLAN, QUALITY-GATES, SETUP, adr/, design/)
+│   ├── src/ …, tests/ …, e2e/ …, scripts/ …
+│   ├── package.json, pnpm-lock.yaml, .nvmrc, tsconfig*.json, config files
+│   ├── Dockerfile, compose.yaml
+│   └── .github/ …, .claude/ …, .husky/ …
+├── TRANSCRIPT.txt         ← added by the author; never committed (Q-8)
+├── questionnaire.pdf      ← added by the author; never committed (personal data)
+└── cover letter           ← added by the author; points to the transcript and the decisions
 ```
 
-Excluded: `node_modules/`, `dist/`, `coverage/`, mutation and end-to-end reports, caches. Whether `.git/` is included: Q-7.
+Not included: `.git/` (Q-7: the README links to the GitHub repository instead), and everything git ignores (`node_modules/`, `dist/`, `coverage/`, reports, caches, raw session exports). There is no packaging script (v0.12).
 
 ### 7.2 README outline
 
-1. What it is (one paragraph, screenshot, live URL).
+1. What it is (one paragraph, screenshot, live URL, link to the GitHub repository).
 2. Quick start: live URL · pnpm (`pnpm install --frozen-lockfile`, `pnpm dev`, `pnpm test`, `pnpm verify`) · Docker (`docker compose up`).
 3. Using the calculator: behavior summary and the keyboard mapping (FR-30).
 4. Architecture: domain and UI layers (D-24), with a short diagram.
 5. Testing and quality gates: the test layers and G-1 … G-5, how to run each one.
-6. **How AI was used:** tools and models; the workflow (requirements interview → spec → test-driven development with gates); how model output was checked (tests first, gates, documentation checks, cases where the author corrected the model); pointers into `TRANSCRIPT.txt`.
+6. **How AI was used:** tools and models; the workflow (requirements interview → spec → test-driven development with gates); how model output was checked (tests first, gates, documentation checks, cases where the author corrected the model). Short; the transcript and the detailed decisions are in the author's cover letter, outside the repository (v0.12).
 7. Project structure.
 8. Limitations and out-of-scope items (§1.4).
 
 ### 7.3 Transcript procedure
 
+- The author assembles `TRANSCRIPT.txt` from the session exports and adds it to the ZIP. It is never committed (Q-8, v0.12).
 - `TRANSCRIPT.txt` contains every AI session of the project in time order, starting with the first prompt of the first session.
 - Each session starts with a header: date, tool, model, session identifier.
 - Subagent work appears as the report it returned to the main session. If the tool can export subagent conversations, they are appended in an annex.
-- How sessions are exported and combined: Q-1 (answered in v0.2: Claude Code's `/export [filename]` writes a session as plain text; the procedure is set in Increment 11).
+- How sessions are exported and combined: Q-1 (answered in v0.2: Claude Code's `/export [filename]` writes a session as plain text; combining them is the author's step, v0.12).
 
 ### 7.4 Submission checklist
 
 - [ ] `pnpm verify` passes on a clean clone; CI is green; the live URL works.
 - [ ] `docker compose up` works on a machine without Node.
 - [ ] Inspection items checked: NFR-12, NFR-14, the Lovable styling applied (D-30), NFR-17, NFR-21 … NFR-24.
-- [ ] README complete (§7.2); `TRANSCRIPT.txt` complete (§7.3).
+- [ ] README complete (§7.2); `TRANSCRIPT.txt` complete (§7.3); cover letter written.
 - [ ] Questionnaire PDF filled in by the author.
-- [ ] ZIP built by the packaging script; ≤ 5 MB (NFR-25).
+- [ ] ZIP = GitHub's download of `main` + transcript, questionnaire, cover letter; ≤ 5 MB (NFR-25).
 
 ---
 
@@ -594,11 +598,11 @@ Each question is closed by updating the decision it belongs to (status Accepted)
 
 | ID | Question | Blocks | How it will be resolved |
 |---|---|---|---|
-| Q-1 | How are Claude Code sessions exported to text, and how are several sessions and subagent work combined into one file? | §7.3, DL-3 | **Answered (v0.2):** `/export [filename]` exports the current session as plain text (code.claude.com/docs/en/commands). Combining sessions: Increment 11. |
+| Q-1 | How are Claude Code sessions exported to text, and how are several sessions and subagent work combined into one file? | §7.3, DL-3 | **Answered (v0.2):** `/export [filename]` exports the current session as plain text (code.claude.com/docs/en/commands). Combining sessions: done by the author outside the repository (v0.12). |
 | Q-2 | Which decimal library? It needs arbitrary precision, division to a given number of significant digits, half-up rounding, and must be small and maintained. Candidates: big.js, decimal.js. | D-2 | **Closed (v0.2):** decimal.js; precision is in significant digits (ADR-0005). |
 | Q-3 | Current versions and recommended setup for Vitest, React Testing Library and user-event, fast-check, Playwright, Stryker, and the axe integrations (component and end-to-end). Which build tool (expected: Vite)? | D-13, D-23 | **Closed (v0.2):** Vite 8, Vitest 5, RTL 16, user-event 14, fast-check 4, Playwright 1.66, axe-core 4.14; Stryker in the backlog (ADR-0007, `docs/PLAN.md` §2). |
 | Q-4 | Which Node.js version is the current Active LTS? | D-20 | **Closed (v0.2):** Node 26 "Lithium", Active LTS since 2026-10-28 (ADR-0002). |
 | Q-5 | GitHub Pages: is a public repository needed on the author's plan; deployment with GitHub Actions; the Vite `base` path. | D-22 | **Answered (v0.2):** on GitHub Free, Pages needs a public repository; deploy with GitHub Actions; `base` = `/<repo>/` (set in CI only). |
 | Q-6 | Docker base image and how to serve the production build (static web server vs. `vite preview`). | D-21 | **Answered (v0.3):** build on `ghcr.io/pnpm/pnpm:12.29.0` with Node 26; serve with `nginx/nginx-unprivileged:1.30-alpine`, a static server (ADR-0009). |
-| Q-7 | Include `.git/` in the ZIP (shows the history) or leave it out (size)? | §7.1 | Author's decision; measure the size first. |
-| Q-8 | Should `TRANSCRIPT.txt` be committed to the public repository, or only added to the ZIP? It may contain local paths and personal details. | §7.1, §7.3 | Author's decision. |
+| Q-7 | Include `.git/` in the ZIP (shows the history) or leave it out (size)? | §7.1 | **Answered (v0.12):** left out; the README links to the GitHub repository for the history. Measured: committed files zip to 1.48 MB. |
+| Q-8 | Should `TRANSCRIPT.txt` be committed to the public repository, or only added to the ZIP? It may contain local paths and personal details. | §7.1, §7.3 | **Answered (v0.12):** only in the ZIP, added by the author; the README does not point into it. |
