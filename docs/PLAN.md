@@ -110,9 +110,9 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 8 | `feat/08-lovable-styling` | Apply the Lovable styling and layout (SPEC v0.5, v0.7) | D-30, NFR-12, NFR-17 (Chromium), NFR-18, NFR-26 | Done |
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
 | 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Done |
-| 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
+| 11 | `docs/11-submission` | README; submission decisions (SPEC v0.12) | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Done |
 | 12 | `feat/12-c-key` | Show the clear key as `C` (SPEC v0.9) | FR-15, FR-19, FR-25, FR-30, NFR-2, D-10, D-12, D-30 | Done |
-| 13 | `feat/13-theme-switch` | Light · System · Dark theme switch, remembered (SPEC v0.10) | NFR-11, NFR-27, D-31 | In progress |
+| 13 | `feat/13-theme-switch` | Light · System · Dark theme switch, remembered (SPEC v0.10) | NFR-11, NFR-27, D-31 | Done |
 
 ### Increment 0: bootstrap (`chore/00-bootstrap`)
 
@@ -151,7 +151,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 
 - **9. Docker.** Moved into Increment 0 at the author's request. Q-6 answered in [ADR-0009](adr/0009-docker-path.md): build on `ghcr.io/pnpm/pnpm`, serve with `nginx/nginx-unprivileged`. The `docker` CI job builds both images, runs `pnpm verify` in the container and serves the app (NFR-23).
 - **10. GitHub Pages.** `deploy` job in `ci.yml`: `needs: [verify, e2e]`, only on push to `main`. `base` comes from `VITE_BASE` set in CI only (`/<repo>/`), so local and Docker builds keep `/`. The README gets the live URL (NFR-24). **Prerequisite (author, before the merge; review R1):** Settings → Pages → Source = **GitHub Actions**. That setting creates the `github-pages` environment; without it `configure-pages` fails and `main` goes red. **Closing step (review R4):** after the first green `deploy` run, a small docs PR proposes the SPEC change-log row for D-22 → Accepted (citing the run) and sets this increment to `Done`.
-- **11. Submission.** README per SPEC §7.2 (including "How AI was used" with pointers into the transcript). The README lists the full key map of FR-30, including `F9` for `±` (D-14; Increment 7 review R3). `TRANSCRIPT.txt` assembled from `/export` per session (Q-1, §7.3). Packaging script that builds the ZIP from committed files, adds the questionnaire at packaging time, and fails above 5 MB (NFR-25). Author decides Q-7 and Q-8. Work through the §7.4 checklist.
+- **11. Submission.** README per SPEC §7.2, with a short "How AI was used" and a link to the GitHub repository. The README lists the full key map of FR-30, including `F9` for `±` (D-14; Increment 7 review R3). Author's decisions (SPEC v0.12): Q-7, no `.git/` in the ZIP; DL-3, §7.3 and Q-8 Withdrawn as out of the repository's scope; no packaging script: the author takes GitHub's ZIP of `main` and adds their own files (NFR-25 by inspection). Work through the §7.4 checklist.
 
 ## 6. Coverage of the spec by increment
 
@@ -188,8 +188,8 @@ Not scheduled and not detailed. Picked up only after Increment 11, with the auth
 
 | ID | Status | Next step |
 |---|---|---|
-| Q-1 | Answered: `/export [filename]` exports a session as plain text | Procedure written in Increment 11 |
+| Q-1 | Answered: `/export [filename]` exports a session as plain text | Combining sessions: the author's step outside the repo (SPEC v0.12) |
 | Q-2, Q-3, Q-4 | Closed (ADR-0005, ADR-0007, ADR-0002) | — |
 | Q-5 | Answered: public repo; Pages from Actions; `base` = `/<repo>/` | Increment 10 |
 | Q-6 | Answered in Increment 0 (ADR-0009) | Closed: D-21 Accepted after the `docker` CI job passed on PR #1 |
-| Q-7, Q-8 | Open (author's decision) | Increment 11 |
+| Q-7, Q-8 | Q-7 answered (SPEC v0.12): no `.git/` in the ZIP. Q-8 Withdrawn: out of the repository's scope | Increment 11 |
