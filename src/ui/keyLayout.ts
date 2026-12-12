@@ -45,8 +45,3 @@ export const KEYPAD_CELLS: readonly KeypadCell[] = [
   { key: { type: 'point' }, label: '.', name: 'decimal point', variant: 'digit' },
   { key: { type: 'equals' }, label: '=', name: 'equals', variant: 'equals' },
 ];
-
-/** The keys alone, in layout order. */
-export const KEY_LAYOUT: readonly KeySpec[] = KEYPAD_CELLS.filter(
-  (cell): cell is KeySpec => cell !== 'empty',
-);

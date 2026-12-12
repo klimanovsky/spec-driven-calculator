@@ -3,7 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { toKey } from '../domain/keymap.ts';
 import { App } from './App.tsx';
-import { KEY_LAYOUT } from './keyLayout.ts';
+import { KEYPAD_CELLS, type KeySpec } from './keyLayout.ts';
+
+/** Every key of the layout, without the empty cell. */
+const KEYS = KEYPAD_CELLS.filter((cell): cell is KeySpec => cell !== 'empty');
 
 const main = (): HTMLElement => screen.getByTestId('display-main');
 
@@ -72,7 +75,7 @@ describe('keyboard', () => {
     expect(fireEvent.keyDown(window, { key: 'a' })).toBe(true);
   });
 
-  it.each(KEY_LAYOUT.map((spec) => [spec.name, spec]))(
+  it.each(KEYS.map((spec) => [spec.name, spec]))(
     '[NFR-20] the "%s" button has a physical key that produces the same Key',
     (_name, spec) => {
       const physical = [
