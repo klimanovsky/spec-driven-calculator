@@ -107,7 +107,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 5 | `feat/05-sign-clear-backspace` | `±`, `AC`, `⌫` | FR-9, FR-18, FR-19, FR-20, FR-21, FR-22; NFR-2 (function keys) | Done |
 | 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific) | Done |
 | 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Done |
-| 8 | `feat/08-lovable-styling` | Apply the Lovable styling (SPEC v0.5) | D-30, NFR-12, NFR-17 (Chromium), NFR-18 | Planned |
+| 8 | `feat/08-lovable-styling` | Apply the Lovable styling (SPEC v0.5) | D-30, NFR-12, NFR-17 (Chromium), NFR-18, NFR-26 | Planned |
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
 | 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Planned |
 | 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
@@ -143,7 +143,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 - **5. Sign, clear, backspace.** Golden rows: FR-9, FR-18, the §3.6 table (FR-19 … FR-22).
 - **6. Errors and ranges.** Error state, scientific notation, range check after rounding. The live region and `role="alert"` of NFR-3 are in the backlog since SPEC v0.5. Golden rows: the §3.7 table (with the `T`/`S` macros) and the FR-28 table.
 - **7. Keyboard.** `keymap.toKey` (pure, table-driven test per FR-30 row), the `useKeyboard` hook (FR-31 Enter, FR-32 modifiers and `preventDefault`). A component test proves that buttons and keys dispatch the same `Key` (NFR-20). e2e: a keyboard-only run of selected golden rows.
-- **8. Lovable styling (SPEC v0.5).** The author supplies a Lovable design. Only its styling is applied: token values in `src/index.css` and Tailwind utilities on the named tokens (D-28, D-30). No Lovable code, components or dependencies (NFR-21). Behavior, `KEY_LAYOUT`, accessible names and `view(state)` stay as they are. e2e: 320 px with no horizontal scroll and the main line shrinking then wrapping (NFR-12), axe still at zero violations in both schemes (NFR-8, so the colors must pass its contrast check), Chromium (NFR-17 MVP part). Unit benchmark for NFR-18 (1,000 keys under 16 ms) as an ordinary timed test.
+- **8. Lovable styling (SPEC v0.5, v0.7).** The Lovable design (`docs/design/lovable/`) is applied: the §4.2 key layout in `KEY_LAYOUT`, token values in `src/index.css` and Tailwind utilities on the named tokens (D-28, D-30). JetBrains Mono is self-hosted as font files, with no font dependency. No Lovable code, components or dependencies (NFR-21). Behavior, accessible names and the display strings of `view(state)` stay as they are; `view` gains `activeOperator` for NFR-26 (ADR-0004), with a component test for `aria-pressed`. The main-line font size (2.5 → 1.5 rem by length) is a pure, unit-tested function, not computed inline in the component. e2e: 320 px with no horizontal scroll and the main line shrinking then wrapping (NFR-12), axe still at zero violations in both schemes (NFR-8, so the colors must pass its contrast check), Chromium (NFR-17 MVP part). Unit benchmark for NFR-18 (1,000 keys under 16 ms) as an ordinary timed test.
 
 ### Increments 9–11 (running and packaging)
 
@@ -170,6 +170,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 | NFR-21 | every PR (`pnpm add` is an ask action); inspection in 11 |
 | NFR-22 … NFR-24 | 0 (NFR-22, NFR-23), 10 |
 | NFR-25 | 11 |
+| NFR-26 | 8 |
 
 ## 7. Backlog (nice-to-have)
 
