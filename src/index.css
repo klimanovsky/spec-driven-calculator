@@ -22,41 +22,40 @@
 }
 
 /*
- * Design tokens from SPEC §4.2 v0.7, i.e. the Lovable deliverables (D-30, ADR-0006). Light values
- * in :root, dark values under prefers-color-scheme (NFR-11, no toggle). Mapped to utilities with
+ * Design tokens from SPEC §4.2 v0.7, i.e. the Lovable deliverables (D-30, ADR-0006). A token that
+ * changes in dark is one light-dark(light, dark) value; the others (display and key fills) keep one
+ * value. color-scheme picks the side: the OS with System, data-theme with Light or Dark (NFR-11,
+ * NFR-27, ADR-0011). Mapped to utilities with
  * @theme inline under the deliverables' names (bg-key-bg, text-accent), so markup uses semantic
  * classes only, never raw palette classes.
  */
 :root {
-  --page-bg: #f6f3f1;
-  --body-bg: #ffffff;
+  color-scheme: light dark;
+  --page-bg: light-dark(#f6f3f1, #18181b);
+  --body-bg: light-dark(#ffffff, #38383c);
   --display-bg: #b9ddf4;
   --text: #232326;
   --text-secondary: #3d4856;
   --key-bg: #ecebf4;
   --key-fn-bg: #62f5bd;
   --key-sign-bg: #f9cdd6;
-  --key-op-bg: #fbc6b3;
-  --accent: #f69a7b;
+  --key-op-bg: light-dark(#fbc6b3, #f69a7b);
+  --accent: light-dark(#f69a7b, #f8f392);
   --on-accent: #232326;
-  --focus-ring: #232326;
+  --focus-ring: light-dark(#232326, #ecebf4);
   --error: #9e2416;
-  --body-outline: #232326;
-  --hard-shadow: #a19dae;
+  --body-outline: light-dark(#232326, #ecebf4);
+  --hard-shadow: light-dark(#a19dae, #1f1f22);
   --display-shade: #86b6d8;
 }
 
-/* Only these tokens change in dark; the display and key fills keep their light values (§4.2). */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page-bg: #18181b;
-    --body-bg: #38383c;
-    --key-op-bg: #f69a7b;
-    --accent: #f8f392;
-    --focus-ring: #ecebf4;
-    --body-outline: #ecebf4;
-    --hard-shadow: #1f1f22;
-  }
+/* The switch's Light and Dark override the OS; System removes the attribute (NFR-27, ADR-0011). */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -92,10 +91,14 @@
 /* Press feedback (§4.2): the key travels by the shadow offset while held. */
 @custom-variant pressed (&:active);
 
-/* Keyboard focus: the ring wraps the raised key and its hard shadow, so it follows the 3D shape. */
+/*
+ * Keyboard focus: the ring wraps the raised key and its hard shadow, so it follows the 3D shape.
+ * `:has(:focus-visible)` gives a theme-switch label the ring when its hidden radio is focused (NFR-27).
+ */
 @utility key-focus {
   position: relative;
-  &:focus-visible::after {
+  &:focus-visible::after,
+  &:has(:focus-visible)::after {
     content: '';
     position: absolute;
     pointer-events: none;
