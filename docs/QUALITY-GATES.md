@@ -287,7 +287,7 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
-  # deploy (Increment 10): needs [verify, e2e], if push to main; configure-pages@v5, upload-pages-artifact@v4, deploy-pages@v4
+  # deploy (Increment 10): needs [verify, e2e], if push to main; configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5
 ```
 
 Sources: [pnpm CI](https://pnpm.io/continuous-integration) (pnpm/setup, no Corepack, no separate setup-node), [Playwright CI](https://playwright.dev/docs/ci-intro) (`--with-deps`, report artifact), [actions/checkout README](https://github.com/actions/checkout) (v7; docs.github.com examples still show v6).

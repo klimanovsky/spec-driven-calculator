@@ -44,7 +44,7 @@ Versions come from the npm registry (`npm view <pkg> version peerDependencies en
 | @axe-core/playwright, axe-core | 4.14.1 | [accessibility testing](https://playwright.dev/docs/accessibility-testing), registry | Component tests use axe-core directly. **Flag:** `vitest-axe` 0.1.0 (last release 2025-01) is stale and not used |
 | decimal.js | 10.6.0 | [docs](https://mikemcl.github.io/decimal.js/) | Precision in significant digits, `ROUND_HALF_UP` (ADR-0005) |
 | husky, lint-staged | 9.1.7, 17.7.0 | registry | husky installs from the root `prepare` script |
-| GitHub Actions | checkout@v7, upload-artifact@v5, configure-pages@v5, upload-pages-artifact@v4, deploy-pages@v4 | [checkout](https://github.com/actions/checkout), [Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [Playwright CI](https://playwright.dev/docs/ci-intro) | **Flag:** docs.github.com and pnpm.io examples still show `checkout@v6`; the README is at v7 |
+| GitHub Actions | checkout@v7, upload-artifact@v5, configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5 (re-checked 2026-12-12 against the tags; docs.github.com still shows v5/v4/v4) | [checkout](https://github.com/actions/checkout), [Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [Playwright CI](https://playwright.dev/docs/ci-intro) | **Flag:** docs.github.com and pnpm.io examples still show `checkout@v6`; the README is at v7 |
 | Claude Code | — | [hooks](https://code.claude.com/docs/en/hooks), [permissions](https://code.claude.com/docs/en/permissions), [memory](https://code.claude.com/docs/en/memory), [commands](https://code.claude.com/docs/en/commands) | Stop hook, deny → ask → allow, CLAUDE.md under 200 lines, `/export [filename]` (Q-1) |
 
 ## 3. Architecture (summary)
@@ -109,7 +109,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Done |
 | 8 | `feat/08-lovable-styling` | Apply the Lovable styling and layout (SPEC v0.5, v0.7) | D-30, NFR-12, NFR-17 (Chromium), NFR-18, NFR-26 | Done |
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
-| 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Planned |
+| 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | In progress |
 | 11 | `docs/11-submission` | README, packaging, transcript | DL-1 … DL-4, NFR-25, NFR-14; Q-7, Q-8 | Planned |
 
 ### Increment 0: bootstrap (`chore/00-bootstrap`)
