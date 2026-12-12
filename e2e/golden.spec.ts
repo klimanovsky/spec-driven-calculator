@@ -59,6 +59,8 @@ test.describe('golden cases (UI level)', () => {
   for (const row of cases) {
     test(caseTitle(row), async ({ page }) => {
       await page.goto('/');
+      // A user types only once the calculator is shown; physical keys have no element to wait for.
+      await expect(page.getByTestId('display-main')).toBeVisible();
       expect(await runCase(uiDriver(page), row)).toEqual(expectedOf(row));
     });
   }

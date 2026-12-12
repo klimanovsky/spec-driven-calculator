@@ -106,7 +106,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 4 | `feat/04-after-result` | Continue or restart after `=` | FR-15, FR-16, FR-17 (D-26) | Done |
 | 5 | `feat/05-sign-clear-backspace` | `±`, `AC`, `⌫` | FR-9, FR-18, FR-19, FR-20, FR-21, FR-22; NFR-2 (function keys) | Done |
 | 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific) | Done |
-| 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Planned |
+| 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Done |
 | 8 | `feat/08-lovable-styling` | Apply the Lovable styling (SPEC v0.5) | D-30, NFR-12, NFR-17 (Chromium), NFR-18 | Planned |
 | 9 | `feat/09-docker` | Docker path: done in Increment 0 (author, 2026-12-11) | — | Done |
 | 10 | `feat/10-pages-deploy` | Live URL | NFR-24 (D-22) | Planned |
@@ -149,7 +149,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 
 - **9. Docker.** Moved into Increment 0 at the author's request. Q-6 answered in [ADR-0009](adr/0009-docker-path.md): build on `ghcr.io/pnpm/pnpm`, serve with `nginx/nginx-unprivileged`. The `docker` CI job builds both images, runs `pnpm verify` in the container and serves the app (NFR-23).
 - **10. GitHub Pages.** `deploy` job in `ci.yml`: `needs: [verify, e2e]`, only on push to `main`. `base` comes from `VITE_BASE` set in CI only (`/<repo>/`), so local and Docker builds keep `/`. The README gets the live URL (NFR-24).
-- **11. Submission.** README per SPEC §7.2 (including "How AI was used" with pointers into the transcript). `TRANSCRIPT.txt` assembled from `/export` per session (Q-1, §7.3). Packaging script that builds the ZIP from committed files, adds the questionnaire at packaging time, and fails above 5 MB (NFR-25). Author decides Q-7 and Q-8. Work through the §7.4 checklist.
+- **11. Submission.** README per SPEC §7.2 (including "How AI was used" with pointers into the transcript). The README lists the full key map of FR-30, including `F9` for `±` (D-14; Increment 7 review R3). `TRANSCRIPT.txt` assembled from `/export` per session (Q-1, §7.3). Packaging script that builds the ZIP from committed files, adds the questionnaire at packaging time, and fails above 5 MB (NFR-25). Author decides Q-7 and Q-8. Work through the §7.4 checklist.
 
 ## 6. Coverage of the spec by increment
 

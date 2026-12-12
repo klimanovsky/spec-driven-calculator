@@ -176,8 +176,9 @@ function reduceError(state: ErrorState, key: Key): State {
 }
 
 /**
- * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9). Keys of later increments leave
- * the state unchanged (PLAN §5). Every case is listed, with no default (ADR-0004, amended).
+ * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9): every key in every state, from
+ * buttons and the keyboard alike (NFR-20). Every case is listed, with no default (ADR-0004,
+ * amended).
  */
 export function reduce(state: State, key: Key): State {
   switch (state.kind) {
