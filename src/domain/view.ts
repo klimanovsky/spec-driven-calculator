@@ -1,4 +1,4 @@
-import type { Operand, Term } from './evaluate.ts';
+import { isEmpty, type Operand, type Term } from './evaluate.ts';
 import { formatEntry, formatResult } from './format.ts';
 import type { State } from './state.ts';
 
@@ -24,13 +24,13 @@ function termParts(terms: readonly Term[]): string[] {
 }
 
 /** Joined with one space on each side of every operator (FR-29). */
-function expressionText(terms: readonly Term[], last: string): string {
-  return [...termParts(terms), formatEntry(last)].join(' ');
+function expressionText(terms: readonly Term[], last: Operand): string {
+  return [...termParts(terms), operandText(last)].join(' ');
 }
 
 /** FR-26 Editing: the expression so far, or 0 when it is empty. */
-function editingText(terms: readonly Term[], entry: string): string {
-  if (entry !== '') return expressionText(terms, entry);
+function editingText(terms: readonly Term[], entry: Operand): string {
+  if (!isEmpty(entry)) return expressionText(terms, entry);
   return terms.length === 0 ? '0' : termParts(terms).join(' ');
 }
 

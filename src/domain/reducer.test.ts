@@ -14,7 +14,7 @@ describe('reduce', () => {
     expect(reduce(initialState, { type: 'digit', digit: '7' })).toEqual({
       kind: 'editing',
       terms: [],
-      entry: '7',
+      entry: typed('7'),
     });
   });
 
@@ -22,26 +22,30 @@ describe('reduce', () => {
     expect(reduce(initialState, { type: 'point' })).toEqual({
       kind: 'editing',
       terms: [],
-      entry: '0.',
+      entry: typed('0.'),
     });
   });
 
   it('[FR-10][FR-8] an operator after an entry completes it and appends the operator', () => {
     expect(
-      reduce({ kind: 'editing', terms: [], entry: '5.' }, { type: 'operator', op: '+' }),
+      reduce({ kind: 'editing', terms: [], entry: typed('5.') }, { type: 'operator', op: '+' }),
     ).toEqual({
       kind: 'editing',
       terms: [{ operand: typed('5'), op: '+' }],
-      entry: '',
+      entry: typed(''),
     });
   });
 
   it('[FR-11] an operator after an operator replaces it: 2 + − gives 2 −', () => {
-    const state: State = { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: '' };
+    const state: State = {
+      kind: 'editing',
+      terms: [{ operand: typed('2'), op: '+' }],
+      entry: typed(''),
+    };
     expect(reduce(state, { type: 'operator', op: '−' })).toEqual({
       kind: 'editing',
       terms: [{ operand: typed('2'), op: '−' }],
-      entry: '',
+      entry: typed(''),
     });
   });
 
@@ -49,7 +53,7 @@ describe('reduce', () => {
     expect(reduce(initialState, { type: 'operator', op: '+' })).toEqual({
       kind: 'editing',
       terms: [{ operand: typed('0'), op: '+' }],
-      entry: '',
+      entry: typed(''),
     });
   });
 
@@ -57,20 +61,24 @@ describe('reduce', () => {
     const state: State = {
       kind: 'editing',
       terms: [{ operand: typed('5'), op: '−' }],
-      entry: '5.',
+      entry: typed('5.'),
     };
     expect(reduce(state, { type: 'equals' })).toEqual({
       kind: 'result',
-      expression: { terms: [{ operand: typed('5'), op: '−' }], last: '5' },
+      expression: { terms: [{ operand: typed('5'), op: '−' }], last: typed('5') },
       value: Dec.parse('0'),
     });
   });
 
   it('[FR-4] = rounds the final result half-up to 12 significant digits: 2 ÷ 3 = 0.666666666667', () => {
-    const state: State = { kind: 'editing', terms: [{ operand: typed('2'), op: '÷' }], entry: '3' };
+    const state: State = {
+      kind: 'editing',
+      terms: [{ operand: typed('2'), op: '÷' }],
+      entry: typed('3'),
+    };
     expect(reduce(state, { type: 'equals' })).toEqual({
       kind: 'result',
-      expression: { terms: [{ operand: typed('2'), op: '÷' }], last: '3' },
+      expression: { terms: [{ operand: typed('2'), op: '÷' }], last: typed('3') },
       value: Dec.parse('0.666666666667'),
     });
   });
@@ -79,7 +87,7 @@ describe('reduce', () => {
     const state: State = {
       kind: 'editing',
       terms: [{ operand: typed('100000000000'), op: '+' }],
-      entry: '0.5',
+      entry: typed('0.5'),
     };
     expect(reduce(state, { type: 'equals' })).toMatchObject({
       kind: 'result',
@@ -94,7 +102,7 @@ describe('reduce', () => {
         { operand: typed('1'), op: '÷' },
         { operand: typed('3'), op: '×' },
       ],
-      entry: '3',
+      entry: typed('3'),
     };
     const next = reduce(state, { type: 'equals' });
     expect(next).toMatchObject({ kind: 'result', value: Dec.parse('1') });
@@ -104,7 +112,7 @@ describe('reduce', () => {
     ['the expression is empty', initialState],
     [
       'it ends with an operator',
-      { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: '' },
+      { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: typed('') },
     ],
   ])('[FR-14] = changes nothing when %s', (_label, state) => {
     expect(reduce(state, { type: 'equals' })).toBe(state);
@@ -114,20 +122,20 @@ describe('reduce', () => {
     [
       'after an entry, × is appended: 5 ×',
       '×',
-      { kind: 'editing', terms: [], entry: '5' },
-      { kind: 'editing', terms: [{ operand: typed('5'), op: '×' }], entry: '' },
+      { kind: 'editing', terms: [], entry: typed('5') },
+      { kind: 'editing', terms: [{ operand: typed('5'), op: '×' }], entry: typed('') },
     ],
     [
       'after +, × replaces it: 2 + × gives 2 ×',
       '×',
-      { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: '' },
-      { kind: 'editing', terms: [{ operand: typed('2'), op: '×' }], entry: '' },
+      { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: typed('') },
+      { kind: 'editing', terms: [{ operand: typed('2'), op: '×' }], entry: typed('') },
     ],
     [
       'after ×, ÷ replaces it: 2 × ÷ gives 2 ÷',
       '÷',
-      { kind: 'editing', terms: [{ operand: typed('2'), op: '×' }], entry: '' },
-      { kind: 'editing', terms: [{ operand: typed('2'), op: '÷' }], entry: '' },
+      { kind: 'editing', terms: [{ operand: typed('2'), op: '×' }], entry: typed('') },
+      { kind: 'editing', terms: [{ operand: typed('2'), op: '÷' }], entry: typed('') },
     ],
   ])('[FR-10][FR-11] × and ÷ work like + and −: %s', (_title, op, state, expected) => {
     expect(reduce(state, { type: 'operator', op })).toEqual(expected);
@@ -142,7 +150,7 @@ describe('reduce', () => {
 
   const result: State = {
     kind: 'result',
-    expression: { terms: [{ operand: typed('2'), op: '+' }], last: '3' },
+    expression: { terms: [{ operand: typed('2'), op: '+' }], last: typed('3') },
     value: Dec.parse('5'),
   };
 
@@ -154,19 +162,23 @@ describe('reduce', () => {
     expect(reduce(result, { type: 'digit', digit: '7' })).toEqual({
       kind: 'editing',
       terms: [],
-      entry: '7',
+      entry: typed('7'),
     });
   });
 
   it('[FR-15] a point after a result starts a new expression: 2 + 3 = . gives 0.', () => {
-    expect(reduce(result, { type: 'point' })).toEqual({ kind: 'editing', terms: [], entry: '0.' });
+    expect(reduce(result, { type: 'point' })).toEqual({
+      kind: 'editing',
+      terms: [],
+      entry: typed('0.'),
+    });
   });
 
   it('[FR-16][D-26] an operator after a result continues from the result value: 2 + 3 = × gives 5 ×', () => {
     expect(reduce(result, { type: 'operator', op: '×' })).toEqual({
       kind: 'editing',
       terms: [{ operand: derived(Dec.parse('5')), op: '×' }],
-      entry: '',
+      entry: typed(''),
     });
   });
 

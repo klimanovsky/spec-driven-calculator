@@ -1,18 +1,28 @@
 import { appendDigit, appendPoint, completeEntry } from './entry.ts';
-import { derived, evaluate, typed } from './evaluate.ts';
+import { derived, evaluate, isEmpty, type Operand, typed } from './evaluate.ts';
 import type { Key, Operator } from './keys.ts';
 import { type Editing, initialState, type Result, type State } from './state.ts';
+
+/** FR-8: the operand an entry becomes; a result-derived entry is already complete. */
+function complete(entry: Operand): Operand {
+  switch (entry.kind) {
+    case 'typed':
+      return typed(completeEntry(entry.text));
+    case 'derived':
+      return entry;
+  }
+}
 
 /**
  * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
  * FR-12: on an empty expression, the first operand is 0.
  */
 function pressOperator(state: Editing, op: Operator): State {
-  if (state.entry !== '') {
+  if (!isEmpty(state.entry)) {
     return {
       ...state,
-      terms: [...state.terms, { operand: typed(completeEntry(state.entry)), op }],
-      entry: '',
+      terms: [...state.terms, { operand: complete(state.entry), op }],
+      entry: typed(''),
     };
   }
   const last = state.terms.at(-1);
@@ -28,8 +38,8 @@ const RESULT_DIGITS = 12;
  * expression, or one ending with an operator), nothing changes.
  */
 function pressEquals(state: Editing): State {
-  if (state.entry === '') return state;
-  const expression = { terms: state.terms, last: completeEntry(state.entry) };
+  if (isEmpty(state.entry)) return state;
+  const expression = { terms: state.terms, last: complete(state.entry) };
   return {
     kind: 'result',
     expression,
@@ -37,13 +47,23 @@ function pressEquals(state: Editing): State {
   };
 }
 
+/** FR-5, FR-6: typed text is edited character by character; a result-derived entry is atomic. */
+function editEntry(entry: Operand, edit: (text: string) => string): Operand {
+  switch (entry.kind) {
+    case 'typed':
+      return typed(edit(entry.text));
+    case 'derived':
+      return entry;
+  }
+}
+
 /** SPEC §3.9, Editing row. */
 function reduceEditing(state: Editing, key: Key): State {
   switch (key.type) {
     case 'digit':
-      return { ...state, entry: appendDigit(state.entry, key.digit) };
+      return { ...state, entry: editEntry(state.entry, (text) => appendDigit(text, key.digit)) };
     case 'point':
-      return { ...state, entry: appendPoint(state.entry) };
+      return { ...state, entry: editEntry(state.entry, appendPoint) };
     case 'operator':
       return pressOperator(state, key.op);
     case 'equals':
@@ -66,7 +86,11 @@ function reduceResult(state: Result, key: Key): State {
     case 'point':
       return reduce(initialState, key);
     case 'operator':
-      return { kind: 'editing', terms: [{ operand: derived(state.value), op: key.op }], entry: '' };
+      return {
+        kind: 'editing',
+        terms: [{ operand: derived(state.value), op: key.op }],
+        entry: typed(''),
+      };
     case 'equals':
       return state;
     case 'sign':
