@@ -42,8 +42,9 @@ docker compose run --rm verify         # runs pnpm verify in a container
   computed to 20 significant digits, and the result is rounded half-up to 12 significant digits.
 - Entries hold up to 12 digits and are shown with thousands separators. Results switch to
   scientific notation at 10¹² and above or below 10⁻⁶ (`1e+12`, `1e-7`).
-- The main line shows the entry or the result. The secondary line shows the expression, and after
-  `=` the expression followed by `=`.
+- While typing, the main line shows the whole expression (`0` when empty) and the secondary line
+  is empty. After `=` the main line shows the result and the secondary line the expression followed
+  by `=`. An error shows its message with the expression above it (FR-26).
 - After a result: a digit starts over, an operator continues from the result.
 - Errors: `Can't divide by zero`, and `Out of range` for `|x| ≥ 10¹⁰⁰` or `0 < |x| < 10⁻¹⁰⁰`. `C`
   resets, and `⌫` goes back to the expression.
@@ -73,7 +74,7 @@ button. Keys pressed with `Ctrl`, `Meta` or `Alt` are left to the browser.
 ```
  keyboard ──► keymap.toKey ─┐
                             ├─► Key ──► dispatch ──► reducer(state, key) ──► state ──► view(state) ──► React components
- buttons ──► KEY_LAYOUT ────┘                          │
+ buttons ──► KEYPAD_CELLS ──┘                          │
                                                        └─► evaluate ─► decimal.ts (decimal.js)
 ```
 
@@ -94,6 +95,8 @@ button. Keys pressed with `Ctrl`, `Meta` or `Alt` are left to the browser.
 | Golden | all 80 SPEC acceptance-table rows plus 13 keyboard replays, from one executable copy of the tables (`tests/golden/acceptance.json`) | `tests/golden/`, `e2e/golden.spec.ts` |
 | Property | precedence against a reference oracle, `a + b − b = a`, result digit limits (fast-check) | `tests/properties/` |
 | Component | React Testing Library with axe | `src/ui/*.test.tsx` |
+| UI helpers | theme preference, main-line font size | `src/ui/*.test.ts` |
+| Tooling | traceability, evals report, architecture lint rules | `scripts/*.test.ts`, `tests/lint/` |
 | End-to-end | Playwright on Chromium, light and dark, axe at zero violations, 320 px layout | `e2e/` |
 
 491 tests in 23 files run in `pnpm test`, plus the e2e suite. Each test title starts with the IDs it
@@ -130,6 +133,10 @@ Lovable code).
    merge a read-only `code-reviewer` subagent reviewed the PR. The author accepted or rejected each
    finding, accepted ones were fixed test-first, and the record is posted on the PR. The golden
    rows also caught contradictions in the spec itself, which the author resolved (e.g. SPEC v0.6).
+   The author also corrected or overrode the model's proposals, for example: the gap in
+   result-derived entry found in the Increment 4 review was settled by the author (SPEC v0.5), the
+   Docker path moved into Increment 0 (ADR-0009), and review finding R2 on the theme switch was
+   accepted only in a narrower form (PR #20).
 
 ## Project structure
 
