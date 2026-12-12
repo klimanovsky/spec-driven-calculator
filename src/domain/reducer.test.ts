@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Dec } from './decimal.ts';
-import type { Operator } from './keys.ts';
+import type { Key, Operator } from './keys.ts';
 import { derived, typed } from './evaluate.ts';
 import { reduce } from './reducer.ts';
 import { initialState, type State } from './state.ts';
+import { view } from './view.ts';
 
 describe('reduce', () => {
   it('[FR-19] AC returns the initial state', () => {
@@ -292,5 +293,89 @@ describe('reduce', () => {
   it('[FR-18] ± on a result of 0 does nothing', () => {
     const zero: State = { ...result, value: Dec.parse('0') };
     expect(reduce(zero, { type: 'sign' })).toBe(zero);
+  });
+
+  describe('errors', () => {
+    const digit = (d: '0' | '2' | '5' | '7'): Key => ({ type: 'digit', digit: d });
+    const op = (o: Operator): Key => ({ type: 'operator', op: o });
+    const run = (...keys: Key[]): State => keys.reduce(reduce, initialState);
+    const divideByZero = run(digit('5'), op('÷'), digit('0'), { type: 'equals' });
+
+    it('[FR-23] = with a zero divisor enters the Error state and keeps the completed expression', () => {
+      const before: State = {
+        kind: 'editing',
+        terms: [{ operand: typed('5'), op: '÷' }],
+        entry: typed('0.'),
+      };
+      expect(reduce(before, { type: 'equals' })).toEqual({
+        kind: 'error',
+        reason: 'divide-by-zero',
+        expression: { terms: [{ operand: typed('5'), op: '÷' }], last: typed('0') },
+        before,
+      });
+    });
+
+    it('[FR-23] a zero divisor that is not the last operand is an error too: 2 ÷ 0 × 5 =', () => {
+      const state = run(digit('2'), op('÷'), digit('0'), op('×'), digit('5'), { type: 'equals' });
+      expect(state).toMatchObject({ kind: 'error', reason: 'divide-by-zero' });
+    });
+
+    it.each([
+      ['1e99 × 10 = 1e100', '1e99', '×', '10'],
+      ['1e-100 ÷ 10 = 1e-101', '1e-100', '÷', '10'],
+    ] as const)(
+      '[FR-24] a final result out of range is an error: %s',
+      (_label, value, o, entry) => {
+        const state: State = {
+          kind: 'editing',
+          terms: [{ operand: derived(Dec.parse(value)), op: o }],
+          entry: typed(entry),
+        };
+        expect(reduce(state, { type: 'equals' })).toMatchObject({
+          kind: 'error',
+          reason: 'out-of-range',
+        });
+      },
+    );
+
+    it('[FR-24] 1e-100 is still in range', () => {
+      const state: State = {
+        kind: 'editing',
+        terms: [{ operand: derived(Dec.parse('1e-96')), op: '÷' }],
+        entry: typed('10000'),
+      };
+      expect(reduce(state, { type: 'equals' })).toMatchObject({ kind: 'result' });
+    });
+
+    it('[FR-25] ⌫ returns to the expression exactly as typed before =: 5 ÷ 0. = ⌫ shows 5 ÷ 0.', () => {
+      const state = run(
+        digit('5'),
+        op('÷'),
+        digit('0'),
+        { type: 'point' },
+        { type: 'equals' },
+        { type: 'backspace' },
+      );
+      expect(view(state)).toEqual({ main: '5 ÷ 0.', secondary: '' });
+    });
+
+    it('[FR-25] a digit after an error starts a new expression', () => {
+      expect(reduce(divideByZero, digit('7'))).toEqual({
+        kind: 'editing',
+        terms: [],
+        entry: typed('7'),
+      });
+    });
+
+    it.each<Key>([op('+'), { type: 'sign' }, { type: 'equals' }])(
+      '[FR-25] after an error, an operator, ± or = does nothing: %o',
+      (key) => {
+        expect(reduce(divideByZero, key)).toBe(divideByZero);
+      },
+    );
+
+    it('[FR-25][FR-19] AC after an error resets', () => {
+      expect(reduce(divideByZero, { type: 'clear' })).toBe(initialState);
+    });
   });
 });
