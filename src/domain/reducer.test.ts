@@ -174,10 +174,11 @@ describe('reduce', () => {
     expect(reduce(result, { type: 'equals' })).toBe(result);
   });
 
-  it.each<Key>([{ type: 'sign' }, { type: 'backspace' }])(
-    '[D-24] after a result, a key of Increment 5 leaves the state unchanged: %o',
-    (key) => {
-      expect(reduce(result, key)).toBe(result);
-    },
-  );
+  it('[FR-22] ⌫ after a result does nothing', () => {
+    expect(reduce(result, { type: 'backspace' })).toBe(result);
+  });
+
+  it('[D-24] after a result, ± leaves the state unchanged until Increment 5 (FR-18)', () => {
+    expect(reduce(result, { type: 'sign' })).toBe(result);
+  });
 });

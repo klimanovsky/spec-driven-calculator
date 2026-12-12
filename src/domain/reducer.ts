@@ -70,8 +70,10 @@ function reduceResult(state: Result, key: Key): State {
     case 'equals':
       return state;
     case 'sign':
+      // FR-18 comes with Increment 5.
+      return state;
     case 'backspace':
-      // FR-18 and FR-22 come with Increment 5.
+      // FR-22: a result is not something the user typed (D-11).
       return state;
     case 'clear':
       return initialState;
