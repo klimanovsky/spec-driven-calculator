@@ -4,8 +4,8 @@ A web calculator with four operators, standard precedence and exact decimal arit
 TypeScript, React and Vite. Every behaviour is specified in [docs/SPEC.md](docs/SPEC.md) with an ID,
 and every test names the IDs it verifies. `0.1 + 0.2` is `0.3`.
 
-This is an MVP: the in-scope features of SPEC §1.3, fully tested and deployed. Nice-to-haves are
-listed as [next steps](#limitations-out-of-scope-and-next-steps).
+This is an MVP: the in-scope features of SPEC §1.3, covered by tests at every level and deployed.
+Nice-to-haves are listed as [next steps](#limitations-out-of-scope-and-next-steps).
 
 - **Live:** https://klimanovsky.github.io/spec-driven-calculator/ (deployed from `main` by GitHub
   Actions once the `verify` and `e2e` checks pass; NFR-24)
@@ -20,7 +20,9 @@ listed as [next steps](#limitations-out-of-scope-and-next-steps).
 
 **Without installing anything:** open the live URL.
 
-**pnpm** (Node 26 and pnpm 12.29.0; details and troubleshooting in [docs/SETUP.md](docs/SETUP.md)):
+### pnpm
+
+Needs Node 26 and pnpm 12.29.0; details and troubleshooting in [docs/SETUP.md](docs/SETUP.md).
 
 Install dependencies:
 
@@ -56,7 +58,9 @@ pnpm exec playwright install --with-deps chromium
 pnpm test:e2e
 ```
 
-**Docker** (no Node needed):
+### Docker
+
+No Node needed.
 
 Serve the app at http://localhost:8080:
 
@@ -228,9 +232,9 @@ Dockerfile, compose.yaml   Docker path
 
 ## Limitations, out of scope and next steps
 
-Out of scope for this MVP by design (SPEC §1.4): parentheses, percent, memory keys, clear-entry
-(CE), repeating the last operation with `=`, history, free-text expressions, scientific functions,
-copy and paste, and right-to-left layout or a Hebrew UI.
+Out of scope by design (SPEC §1.4; D-6, D-10, D-19): parentheses, percent, memory keys,
+clear-entry (CE), repeating the last operation with `=`, history, free-text expressions,
+scientific functions, copy and paste, and right-to-left layout or a Hebrew UI.
 
 Next steps (nice-to-have, PLAN §7):
 
