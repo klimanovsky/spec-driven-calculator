@@ -4,19 +4,23 @@ import { initialState } from '../domain/state.ts';
 import { view } from '../domain/view.ts';
 import { Display } from './Display.tsx';
 import { Keypad } from './Keypad.tsx';
+import { ThemeSwitch } from './ThemeSwitch.tsx';
 import { useKeyboard } from './useKeyboard.ts';
+import { useTheme } from './useTheme.ts';
 
 /**
  * The calculator: the domain reducer behind React's useReducer (ADR-0004). The UI renders
  * view(state) and turns button presses and physical keys into Keys through one dispatch (NFR-20);
- * it holds no calculator logic.
+ * it holds no calculator logic. The theme switch (NFR-27) sits above the calculator, outside it.
  */
 export function App() {
   const [state, dispatch] = useReducer(reduce, initialState);
   useKeyboard(dispatch);
+  const [theme, setTheme] = useTheme();
   const model = view(state);
   return (
     <main className="bg-page-bg text-text min-h-dvh px-4 py-8 font-mono">
+      <ThemeSwitch value={theme} onChange={setTheme} />
       <section
         aria-labelledby="calc-title"
         className="rounded-body border-(length:--border-width-outline) border-body-outline bg-body-bg mx-auto w-full max-w-[400px] p-4 shadow-[6px_6px_0_0_var(--color-hard-shadow)]"
