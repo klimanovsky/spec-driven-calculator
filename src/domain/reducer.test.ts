@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Dec } from './decimal.ts';
-import type { Key, Operator } from './keys.ts';
+import type { Operator } from './keys.ts';
 import { derived, typed } from './evaluate.ts';
 import { reduce } from './reducer.ts';
 import { initialState, type State } from './state.ts';
@@ -141,12 +141,18 @@ describe('reduce', () => {
     expect(reduce(state, { type: 'operator', op })).toEqual(expected);
   });
 
-  it.each<Key>([{ type: 'sign' }, { type: 'backspace' }])(
-    '[D-24] leaves the state unchanged for a key whose increment has not started: %o',
-    (key) => {
-      expect(reduce(initialState, key)).toBe(initialState);
-    },
-  );
+  it('[FR-9] ± flips the sign of a typed entry: 2 × 3 ± gives 2 × −3', () => {
+    const state: State = {
+      kind: 'editing',
+      terms: [{ operand: typed('2'), op: '×' }],
+      entry: typed('3'),
+    };
+    expect(reduce(state, { type: 'sign' })).toEqual({ ...state, entry: typed('-3') });
+  });
+
+  it('[D-24] leaves the state unchanged for a key whose increment has not started: ⌫', () => {
+    expect(reduce(initialState, { type: 'backspace' })).toBe(initialState);
+  });
 
   const result: State = {
     kind: 'result',

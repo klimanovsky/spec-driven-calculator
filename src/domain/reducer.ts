@@ -1,4 +1,4 @@
-import { appendDigit, appendPoint, completeEntry } from './entry.ts';
+import { appendDigit, appendPoint, completeEntry, toggleSign } from './entry.ts';
 import { derived, evaluate, isEmpty, type Operand, typed } from './evaluate.ts';
 import type { Key, Operator } from './keys.ts';
 import { type Editing, initialState, type Result, type State } from './state.ts';
@@ -69,6 +69,7 @@ function reduceEditing(state: Editing, key: Key): State {
     case 'equals':
       return pressEquals(state);
     case 'sign':
+      return { ...state, entry: editEntry(state.entry, toggleSign) };
     case 'backspace':
       return state;
     case 'clear':

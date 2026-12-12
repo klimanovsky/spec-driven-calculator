@@ -3,6 +3,17 @@ import { Dec } from './decimal.ts';
 import { formatEntry, formatResult } from './format.ts';
 
 describe('formatEntry', () => {
+  it.each([
+    ['-5', '−5'],
+    ['-1234.50', '−1,234.50'],
+    ['-0.', '−0.'],
+  ])(
+    '[FR-27][FR-29] a negative entry has U+2212 directly before its digits: %s shows %s',
+    (entry, shown) => {
+      expect(formatEntry(entry)).toBe(shown);
+    },
+  );
+
   it('[FR-27] groups the integer part in thousands: 1234 shows 1,234', () => {
     expect(formatEntry('1234')).toBe('1,234');
   });

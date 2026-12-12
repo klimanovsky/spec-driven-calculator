@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { appendDigit, appendPoint, completeEntry } from './entry.ts';
+import { appendDigit, appendPoint, completeEntry, toggleSign } from './entry.ts';
 
 describe('entry', () => {
   it('[FR-5] appends a digit to the entry: 1 then 0 gives 10', () => {
@@ -45,4 +45,19 @@ describe('entry', () => {
   it('[FR-8] completing an entry keeps other digits as typed, including trailing zeros: 1.50 stays 1.50', () => {
     expect(completeEntry('1.50')).toBe('1.50');
   });
+
+  it.each([
+    ['5', '-5'],
+    ['-5', '5'],
+    ['12.50', '-12.50'],
+  ])('[FR-9] ± flips the sign of the entry: %s gives %s', (entry, toggled) => {
+    expect(toggleSign(entry)).toBe(toggled);
+  });
+
+  it.each(['', '0', '0.', '0.00'])(
+    '[FR-9] ± does nothing on an empty entry or one whose value is zero: "%s"',
+    (entry) => {
+      expect(toggleSign(entry)).toBe(entry);
+    },
+  );
 });

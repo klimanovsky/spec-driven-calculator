@@ -25,6 +25,15 @@ export function appendPoint(entry: string): string {
   return entry === '' ? '0.' : entry + '.';
 }
 
+/**
+ * FR-9: flip the sign of the entry; nothing on an empty entry or one whose value is zero. The text
+ * keeps an ASCII `-`, which decimal.js parses; format.ts shows it as U+2212 (FR-29).
+ */
+export function toggleSign(entry: string): string {
+  if (!/[1-9]/.test(entry)) return entry;
+  return entry.startsWith('-') ? entry.slice(1) : `-${entry}`;
+}
+
 /** FR-8: the operand an entry becomes when an operator or `=` is pressed. */
 export function completeEntry(entry: string): string {
   return entry.endsWith('.') ? entry.slice(0, -1) : entry;
