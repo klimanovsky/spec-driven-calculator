@@ -72,4 +72,19 @@ describe('entry', () => {
   it('[FR-7] the leading 0 of an entry starting with −0. does not count: −0.00000000001 then 2 gives −0.000000000012', () => {
     expect(appendDigit('-0.00000000001', '2')).toBe('-0.000000000012');
   });
+
+  it.each([
+    ['-0.', '0'],
+    ['-0.00', '0.00'],
+    ['-0', '0'],
+  ])(
+    '[FR-8] completing an entry whose value is zero drops the minus sign: %s becomes %s',
+    (entry, operand) => {
+      expect(completeEntry(entry)).toBe(operand);
+    },
+  );
+
+  it('[FR-8] completing a non-zero negative entry keeps the sign: −0.50 stays −0.50', () => {
+    expect(completeEntry('-0.50')).toBe('-0.50');
+  });
 });
