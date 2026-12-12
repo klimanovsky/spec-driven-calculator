@@ -7,13 +7,20 @@ import { type DisplayStatus, view } from './view.ts';
 
 describe('view', () => {
   it('[FR-26] the empty expression shows 0 on the main line and nothing on the secondary line', () => {
-    expect(view(initialState)).toMatchObject({ main: '0', secondary: '' });
+    expect(view(initialState)).toEqual({
+      main: '0',
+      secondary: '',
+      status: 'editing',
+      activeOperator: null,
+    });
   });
 
   it('[FR-26][FR-27] while editing, the main line shows the formatted entry: 1234 shows 1,234', () => {
-    expect(view({ kind: 'editing', terms: [], entry: typed('1234') })).toMatchObject({
+    expect(view({ kind: 'editing', terms: [], entry: typed('1234') })).toEqual({
       main: '1,234',
       secondary: '',
+      status: 'editing',
+      activeOperator: null,
     });
   });
 
@@ -23,34 +30,47 @@ describe('view', () => {
       expression: { terms: [{ operand: typed('1.50'), op: '+' }], last: typed('1') },
       value: Dec.parse('2.5'),
     } satisfies State;
-    expect(view(state)).toMatchObject({ main: '2.5', secondary: '1.50 + 1 =' });
+    expect(view(state)).toEqual({
+      main: '2.5',
+      secondary: '1.50 + 1 =',
+      status: 'result',
+      activeOperator: null,
+    });
   });
 
   it('[FR-18][FR-26] a negated result has an empty secondary line', () => {
     const state = { kind: 'result', expression: null, value: Dec.parse('-5') } satisfies State;
-    expect(view(state)).toMatchObject({ main: '−5', secondary: '' });
+    expect(view(state)).toEqual({
+      main: '−5',
+      secondary: '',
+      status: 'result',
+      activeOperator: null,
+    });
   });
 
-  it.each<[string, State, string]>([
+  it.each<[string, State, string, Operator | null]>([
     [
       '2 + 0.',
       { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: typed('0.') },
       '2 + 0.',
+      null,
     ],
     [
       '0 +',
       { kind: 'editing', terms: [{ operand: typed('0'), op: '+' }], entry: typed('') },
       '0 +',
+      '+',
     ],
     [
       '1,234 − 5',
       { kind: 'editing', terms: [{ operand: typed('1234'), op: '−' }], entry: typed('5') },
       '1,234 − 5',
+      null,
     ],
   ])(
     '[FR-26][FR-29] while editing, the main line shows the whole expression: %s',
-    (_label, state, main) => {
-      expect(view(state)).toMatchObject({ main, secondary: '' });
+    (_label, state, main, activeOperator) => {
+      expect(view(state)).toEqual({ main, secondary: '', status: 'editing', activeOperator });
     },
   );
 
@@ -65,7 +85,7 @@ describe('view', () => {
         terms: [{ operand: derived(value), op: '×' }],
         entry: typed(''),
       } satisfies State;
-      expect(view(state)).toMatchObject({ main, secondary: '' });
+      expect(view(state)).toEqual({ main, secondary: '', status: 'editing', activeOperator: '×' });
     },
   );
 
