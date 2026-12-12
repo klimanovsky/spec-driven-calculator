@@ -526,7 +526,7 @@
     "id": "FR-25",
     "also": ["FR-19"],
     "increment": 6,
-    "keys": "5 ÷ 0 = AC",
+    "keys": "5 ÷ 0 = C",
     "main": "0",
     "secondary": ""
   },
