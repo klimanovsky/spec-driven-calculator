@@ -22,41 +22,44 @@
 }
 
 /*
- * Design tokens from SPEC §4.2 v0.7, i.e. the Lovable deliverables (D-30, ADR-0006). Light values
- * in :root, dark values under prefers-color-scheme (NFR-11, no toggle). Mapped to utilities with
+ * Design tokens from SPEC §4.2 v0.7, i.e. the Lovable deliverables (D-30, ADR-0006). A token that
+ * changes in dark is one light-dark(light, dark) value; the others (display and key fills) keep one
+ * value. color-scheme picks the side: the OS with System, data-theme with Light or Dark (NFR-11,
+ * NFR-27, ADR-0011). Mapped to utilities with
  * @theme inline under the deliverables' names (bg-key-bg, text-accent), so markup uses semantic
  * classes only, never raw palette classes.
  */
 :root {
-  --page-bg: #f6f3f1;
-  --body-bg: #ffffff;
+  color-scheme: light dark;
+  --page-bg: light-dark(#f6f3f1, #18181b);
+  --body-bg: light-dark(#ffffff, #38383c);
   --display-bg: #b9ddf4;
   --text: #232326;
   --text-secondary: #3d4856;
   --key-bg: #ecebf4;
   --key-fn-bg: #62f5bd;
   --key-sign-bg: #f9cdd6;
-  --key-op-bg: #fbc6b3;
-  --accent: #f69a7b;
+  --key-op-bg: light-dark(#fbc6b3, #f69a7b);
+  --accent: light-dark(#f69a7b, #f8f392);
   --on-accent: #232326;
-  --focus-ring: #232326;
+  --focus-ring: light-dark(#232326, #ecebf4);
   --error: #9e2416;
-  --body-outline: #232326;
-  --hard-shadow: #a19dae;
+  --body-outline: light-dark(#232326, #ecebf4);
+  --hard-shadow: light-dark(#a19dae, #1f1f22);
   --display-shade: #86b6d8;
+  /* Theme slider (§4.2 v0.11, docs/design/lovable-with-theme-slider) */
+  --toggle-text: light-dark(#232326, #ecebf4);
+  --toggle-track-bg: light-dark(#e4e1ec, #242427);
+  --toggle-thumb-bg: var(--key-bg);
 }
 
-/* Only these tokens change in dark; the display and key fills keep their light values (§4.2). */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page-bg: #18181b;
-    --body-bg: #38383c;
-    --key-op-bg: #f69a7b;
-    --accent: #f8f392;
-    --focus-ring: #ecebf4;
-    --body-outline: #ecebf4;
-    --hard-shadow: #1f1f22;
-  }
+/* The switch's Light and Dark override the OS; System removes the attribute (NFR-27, ADR-0011). */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -76,6 +79,9 @@
   --color-body-outline: var(--body-outline);
   --color-hard-shadow: var(--hard-shadow);
   --color-display-shade: var(--display-shade);
+  --color-toggle-text: var(--toggle-text);
+  --color-toggle-track-bg: var(--toggle-track-bg);
+  --color-toggle-thumb-bg: var(--toggle-thumb-bg);
 }
 
 /* Shape and type (§4.2 "Other tokens"). */
@@ -86,6 +92,16 @@
   --spacing-shadow: 4px;
   --spacing-focus-gap: 4px;
   --border-width-outline: 3px;
+  /* Theme slider sizes (§4.2 v0.11), the same in both themes. */
+  --radius-toggle: 12px;
+  --radius-toggle-thumb: 10px;
+  --border-width-cap: 2px;
+  --spacing-toggle-thumb: 26px;
+  --spacing-toggle-inset: 2px;
+  --spacing-toggle-shadow: 2px;
+  --spacing-toggle-track-h: 34px;
+  --spacing-toggle-h: 60px;
+  --spacing-toggle-mark-size: 15px;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
@@ -110,6 +126,71 @@
     border: var(--border-width-outline) solid var(--color-focus-ring);
     border-radius: calc(var(--radius-key) + var(--spacing-focus-gap));
   }
+}
+
+/*
+ * Theme slider (NFR-27, §4.2 v0.11), from docs/design/lovable-with-theme-slider. One knob position
+ * is one knob width. The knob lives inside the track, so its offsets start inside the track border.
+ */
+@utility theme-slider {
+  position: relative;
+  width: calc(
+    3 * var(--spacing-toggle-thumb) + 2 * var(--border-width-cap) + 2 * var(--spacing-toggle-inset)
+  );
+  height: var(--spacing-toggle-h);
+}
+
+@utility theme-slider-track {
+  position: relative;
+  height: var(--spacing-toggle-track-h);
+  border: var(--border-width-cap) solid var(--color-body-outline);
+  border-radius: var(--radius-toggle);
+  background: var(--color-toggle-track-bg);
+  box-shadow: inset var(--spacing-toggle-inset) var(--spacing-toggle-inset) 0
+    var(--color-hard-shadow);
+}
+
+/* Keyboard focus on any position rings the whole track. */
+@utility track-focus {
+  .theme-slider:has(:focus-visible) &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    /* + border-width-cap: ::after starts inside the track border; this keeps the §4.2 4 px focus gap
+       (the deliverables' formula, without it, would leave 2 px; review R5). */
+    inset: calc(
+      -1 * (var(--border-width-cap) + var(--border-width-outline) + var(--spacing-focus-gap))
+    );
+    border: var(--border-width-outline) solid var(--color-focus-ring);
+    border-radius: calc(var(--radius-toggle) + var(--spacing-focus-gap));
+  }
+}
+
+@utility theme-slider-thumb {
+  position: absolute;
+  top: var(--spacing-toggle-inset);
+  left: var(--spacing-toggle-inset);
+  width: var(--spacing-toggle-thumb);
+  height: var(--spacing-toggle-thumb);
+  border: var(--border-width-cap) solid var(--color-text);
+  border-radius: var(--radius-toggle-thumb);
+  background: var(--color-toggle-thumb-bg);
+  box-shadow: var(--spacing-toggle-shadow) var(--spacing-toggle-shadow) 0 var(--color-hard-shadow);
+  transition: transform 150ms ease;
+  &[data-position='system'] {
+    transform: translateX(var(--spacing-toggle-thumb));
+  }
+  &[data-position='dark'] {
+    transform: translateX(calc(2 * var(--spacing-toggle-thumb)));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+@utility theme-slider-mark {
+  width: var(--spacing-toggle-mark-size);
+  height: var(--spacing-toggle-mark-size);
 }
 
 body {

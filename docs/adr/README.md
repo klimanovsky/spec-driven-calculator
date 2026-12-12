@@ -14,3 +14,4 @@ Short records of the decisions that shape the code, the toolchain and the delive
 | [0008](0008-guardrails-and-delivery.md) | Guardrails and delivery: agent rules, hooks, PR-only `main` | Accepted | D-22, D-29, G-1, G-5 |
 | [0009](0009-docker-path.md) | Docker path: pnpm image to build, unprivileged nginx to serve | Accepted | D-21, NFR-23, Q-6 |
 | [0010](0010-golden-evals-runner.md) | Golden evals: every case up front, one runner at two levels, scoped by increment (amends 0007) | Accepted | D-23, G-2, G-3, G-5, FR-1 … FR-32 |
+| [0011](0011-theme-switch.md) | Theme switch with `light-dark()`, `color-scheme` and a `data-theme` override (amends 0006) | Accepted | D-31, NFR-11, NFR-27 |
