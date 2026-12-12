@@ -31,6 +31,11 @@ test.describe('layout', () => {
       expect(box?.x).toBeGreaterThanOrEqual(0);
       expect((box?.x ?? Infinity) + (box?.width ?? 0)).toBeLessThanOrEqual(320);
     }
+    // The whole page, not only the parts above (code review R2): nothing makes it scroll sideways.
+    // An expression string: the e2e project has no DOM types (tsconfig), so a function body
+    // using `document` would not type-check.
+    const pageWidth = await page.evaluate<number>('document.documentElement.scrollWidth');
+    expect(pageWidth).toBeLessThanOrEqual(320);
   });
 
   test('[NFR-12] the calculator is centered with a maximum width of 400 px', async ({ page }) => {
@@ -57,6 +62,29 @@ test.describe('layout', () => {
     expect((await main.boundingBox())?.height).toBeGreaterThanOrEqual(60);
     await expect(main).toHaveCSS('overflow-wrap', 'anywhere');
     await expect(main).toHaveCSS('overflow-x', 'visible');
+  });
+
+  test('[NFR-12] at 320 CSS px an 11-character number shrinks below 2.5 rem instead of wrapping', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/');
+    const main = page.getByTestId('display-main');
+    const oneLine = (await main.boundingBox())?.height ?? 0;
+    await press(page, '123456789'.split(''));
+    await expect(main).toHaveText('123,456,789');
+    await expect(main).not.toHaveCSS('font-size', '40px');
+    expect((await main.boundingBox())?.height).toBeLessThanOrEqual(oneLine);
+  });
+
+  test('[NFR-12] at 375 CSS px an 11-character number still fits at 2.5 rem', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 700 });
+    await page.goto('/');
+    const main = page.getByTestId('display-main');
+    const oneLine = (await main.boundingBox())?.height ?? 0;
+    await press(page, '123456789'.split(''));
+    await expect(main).toHaveCSS('font-size', '40px');
+    expect((await main.boundingBox())?.height).toBeLessThanOrEqual(oneLine);
   });
 
   test('[NFR-26][NFR-8] the active operator is pressed in, and axe finds no violations', async ({
