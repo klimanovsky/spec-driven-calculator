@@ -1,14 +1,11 @@
-/** NFR-12 / §4.2: the main line's full size, its minimum, and the length that still fits at full size. */
-const MAX_REM = 2.5;
-const MIN_REM = 1.5;
-const FULL_SIZE_CHARS = 11;
-
 /**
- * The main line's font size in rem (NFR-12): full size up to 11 characters, then shrinking in
- * proportion to the length, down to the minimum. Longer text wraps at the minimum, never clipped.
- * Presentation maths on a string length, so it lives in the UI, not the domain (CLAUDE.md).
+ * The main line's font size as a CSS value (NFR-12, code review R1 on PR #15): as large as lets
+ * the text fill the display's width, between 1.5 rem and 2.5 rem. A JetBrains Mono glyph is
+ * 0.6 em wide, so n glyphs fit in the display (a size container, `100cqi` = its content width)
+ * at 100cqi / 0.6 / n. Below the minimum the line wraps, never clipped. The deliverables' formula
+ * used the length alone and wrapped at full size at 320 px. The maths is in CSS, not JS floats.
  */
-export function mainLineSize(text: string): number {
-  if (text.length <= FULL_SIZE_CHARS) return MAX_REM;
-  return Math.max(MIN_REM, (MAX_REM * FULL_SIZE_CHARS) / text.length);
+export function mainLineSize(text: string): string {
+  const glyphs = Math.max(1, text.length);
+  return `clamp(1.5rem, calc(100cqi / 0.6 / ${String(glyphs)}), 2.5rem)`;
 }

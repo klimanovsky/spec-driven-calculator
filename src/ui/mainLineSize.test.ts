@@ -2,17 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { mainLineSize } from './mainLineSize.ts';
 
 describe('mainLineSize', () => {
-  it.each<[string, string, number]>([
-    ['one character', '0', 2.5],
-    ['11 characters still fit at full size', '123,456,789', 2.5],
-    ['15 characters shrink in proportion', '123,456,789,012', 27.5 / 15],
-    ['18 characters are just above the minimum', '−999,999,999,999 ×', 27.5 / 18],
-    ['the minimum is 1.5 rem: below it the line wraps', '9.99999999998e+23 × 999,999', 1.5],
-  ])('[NFR-12] %s: "%s" → %f rem', (_label, text, rem) => {
-    expect(mainLineSize(text)).toBeCloseTo(rem, 10);
-  });
+  it.each<[string, string, string]>([
+    ['one character', '0', 'clamp(1.5rem, calc(100cqi / 0.6 / 1), 2.5rem)'],
+    ['11 characters', '123,456,789', 'clamp(1.5rem, calc(100cqi / 0.6 / 11), 2.5rem)'],
+    [
+      'an expression with operators',
+      '−999,999,999,999 ×',
+      'clamp(1.5rem, calc(100cqi / 0.6 / 18), 2.5rem)',
+    ],
+  ])(
+    '[NFR-12] %s: the text fills the display width (0.6 em a glyph), between 1.5 and 2.5 rem',
+    (_label, text, size) => {
+      expect(mainLineSize(text)).toBe(size);
+    },
+  );
 
-  it('[NFR-12] the empty string gets the full size', () => {
-    expect(mainLineSize('')).toBe(2.5);
+  it('[NFR-12] the empty string is sized as one character (no division by zero)', () => {
+    expect(mainLineSize('')).toBe('clamp(1.5rem, calc(100cqi / 0.6 / 1), 2.5rem)');
   });
 });

@@ -135,19 +135,17 @@ describe('App', () => {
     }
   });
 
-  it('[NFR-12] the main line shrinks with its length, from 2.5 rem to 1.5 rem', async () => {
+  it('[NFR-12] the main line size follows its length, within 1.5 rem and 2.5 rem', async () => {
     const user = userEvent.setup();
     render(<App />);
     const main = screen.getByTestId('display-main');
-    expect(main.style.fontSize).toBe('2.5rem');
-    for (const name of '999999999999'.split('')) {
+    const atStart = main.style.fontSize;
+    expect(atStart).toMatch(/^clamp\(1\.5rem, .+cqi.*, 2\.5rem\)$/);
+    for (const name of '123456789'.split('')) {
       await user.click(screen.getByRole('button', { name }));
     }
-    await user.click(screen.getByRole('button', { name: 'times' }));
-    for (const name of '999999999999'.split('')) {
-      await user.click(screen.getByRole('button', { name }));
-    }
-    expect(main.style.fontSize).toBe('1.5rem');
+    expect(main.style.fontSize).toMatch(/^clamp\(1\.5rem, .+cqi.*, 2\.5rem\)$/);
+    expect(main.style.fontSize).not.toBe(atStart);
   });
 
   it('[FR-23][FR-26] the error message uses the error token', async () => {
