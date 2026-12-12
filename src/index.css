@@ -156,6 +156,8 @@
     content: '';
     position: absolute;
     pointer-events: none;
+    /* + border-width-cap: ::after starts inside the track border; this keeps the §4.2 4 px focus gap
+       (the deliverables' formula, without it, would leave 2 px; review R5). */
     inset: calc(
       -1 * (var(--border-width-cap) + var(--border-width-outline) + var(--spacing-focus-gap))
     );

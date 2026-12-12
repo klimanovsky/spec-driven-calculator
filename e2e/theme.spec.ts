@@ -4,12 +4,12 @@ import { expect, test, type Page } from '@playwright/test';
 /** Page background tokens from SPEC §4.2: the clearest single sign of which scheme is active. */
 const PAGE_BG = { light: 'rgb(246, 243, 241)', dark: 'rgb(24, 24, 27)' } as const;
 
-/** Auto-retrying check of the computed page background (toHaveCSS reads getComputedStyle). */
 /** The visible target of a position: its label (the mark), as a pointer user clicks it. */
 function position(page: Page, name: string) {
   return page.locator('label', { has: page.getByRole('radio', { name }) });
 }
 
+/** Auto-retrying check of the computed page background (toHaveCSS reads getComputedStyle). */
 async function expectPageBackground(page: Page, color: string): Promise<void> {
   await expect(page.getByRole('main')).toHaveCSS('background-color', color);
 }
