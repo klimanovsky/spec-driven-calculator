@@ -1,4 +1,5 @@
 # L4 gate (QUALITY-GATES §6, G-5): runs on every pull request to main and every push to main.
+# L6: the `deploy` job publishes to GitHub Pages on push to main only (NFR-24).
 # Sources: pnpm CI https://pnpm.io/continuous-integration (pnpm/setup, no Corepack, frozen lockfile in CI),
 # Playwright CI https://playwright.dev/docs/ci-intro, actions/checkout https://github.com/actions/checkout.
 name: ci
@@ -11,7 +12,8 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Review R3: superseded PR runs are cancelled; runs on main finish, so a deploy is never cut off.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -57,3 +59,56 @@ jobs:
       - run: curl --fail --silent --show-error --retry 5 --retry-connrefused http://localhost:8081/ | grep -q '<div id="root">'
       - if: ${{ always() }}
         run: docker compose down
+
+  # L6 / NFR-24 (D-22): on push to main only, after verify and e2e pass, deploys the build to GitHub Pages.
+  # Sources: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages,
+  # https://vite.dev/guide/static-deploy#github-pages (action versions re-checked against their tags, 2026-12-12).
+  deploy:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [verify, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/setup@fa36a5ef7dcdefc3a7cb25655c122e00cf6e636e # v3.1.2
+        with:
+          runtime: node@26
+          cache: true
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: pnpm build
+        env:
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
+      # Review R2: checks what depends on the base path (e2e runs at `/` and can't): the live index.html is
+      # this build, its script and stylesheet sit under the base, and the CSS font url() resolves.
+      - name: Smoke-check the live site under the base path
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          base="${PAGE_URL%/}/"
+          path="${BASE_PATH%/}/"
+          get() { curl --fail --silent --show-error --retry 5 --retry-all-errors "$@"; }
+          # Cache-busting query: github.io's CDN may still hold the previous index.html.
+          html=$(get "${base}?smoke=${GITHUB_SHA}")
+          js=$(grep -o "src=\"${path}assets/[^\"]*\.js\"" <<<"$html" | cut -d'"' -f2 || true)
+          css=$(grep -o "href=\"${path}assets/[^\"]*\.css\"" <<<"$html" | cut -d'"' -f2 || true)
+          [ -n "$js" ] && [ -n "$css" ] || { echo "::error::no script/stylesheet under ${path}assets/ (wrong base?)"; exit 1; }
+          grep -qF "src=\"${js}\"" dist/index.html || { echo "::error::live index.html is not this build (${js})"; exit 1; }
+          get -o /dev/null "${base}${js#"$path"}"
+          font=$(get "${base}${css#"$path"}" | grep -o "${path}fonts/[^)\"']*\.woff2" | head -n 1 || true)
+          [ -n "$font" ] || { echo "::error::stylesheet has no font url under ${path}fonts/"; exit 1; }
+          get -o /dev/null "${base}${font#"$path"}"
+          echo "smoke OK: ${js}, ${css}, ${font}"

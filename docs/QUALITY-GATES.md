@@ -19,7 +19,7 @@ Defense in depth, from advisory (top) to enforcing (bottom). Each layer is cheap
 | **L3** Pre-commit (husky) | `git commit` | No commits on `main`; lint-staged (ESLint fix, Prettier); typecheck | **No** | `--no-verify` is denied in L1 |
 | **L4** CI on pull requests | Every push to a PR branch | `verify` job (G-1, G-2, G-3, build); `e2e` job (G-5) | **Yes** | No: runs on GitHub |
 | **L5** Ruleset on `main` | Merge | PR required; `verify` and `e2e` green; squash only; no force push or deletion; no bypass | — | No: enforced by GitHub, empty bypass list |
-| **L6** Deploy | Push to `main` (after merge) | Pages deploy `needs: [verify, e2e]` (Increment 10) | — | — |
+| **L6** Deploy | Push to `main` (after merge) | Pages deploy `needs: [verify, e2e]`, then a smoke check of the live site under the base path (Increment 10) | — | — |
 
 **Why no tests in L2 and L3.** Strict TDD means a turn or a commit can end on a red test on purpose (the outer golden test stays red for the whole increment). Typecheck and lint must always pass. Tests must pass before merge, and L4 and L5 enforce that.
 
@@ -260,7 +260,7 @@ permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # runs on main finish (Increment 10 review R3)
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -287,7 +287,7 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
-  # deploy (Increment 10): needs [verify, e2e], if push to main; configure-pages@v5, upload-pages-artifact@v4, deploy-pages@v4
+  # deploy (Increment 10): needs [verify, e2e], if push to main; configure-pages@v6, upload-pages-artifact@v5, deploy-pages@v5; see §10
 ```
 
 Sources: [pnpm CI](https://pnpm.io/continuous-integration) (pnpm/setup, no Corepack, no separate setup-node), [Playwright CI](https://playwright.dev/docs/ci-intro) (`--with-deps`, report artifact), [actions/checkout README](https://github.com/actions/checkout) (v7; docs.github.com examples still show v6).
@@ -361,6 +361,7 @@ The committed files are authoritative. Where they differ from the design above:
 - **G-3 scope.** `pnpm trace` requires tagged tests only for IDs of increments marked `In progress` or `Done` in PLAN §5 (author's decision; SPEC v0.3).
 - **Gate tests.** `tests/lint/architecture.test.ts` lints snippets in memory to prove that the NFR-15, NFR-16 and NFR-20 rules, `noInlineConfig` and the `.only`/`.skip` ban actually fire. `scripts/trace.test.ts` covers the trace parser with fixture docs.
 - **Prettier scope.** Markdown is in `.prettierignore`: Prettier would re-pad every table in SPEC, PLAN and the ADRs and hide real changes in review diffs. Code, JSON, CSS and YAML are checked.
+- **L6 (Increment 10).** The `deploy` job runs only on push to `main` after `verify` and `e2e`. `pages: write` and `id-token: write` are granted to that job only. After deploying, it smoke-checks the live site: the served `index.html` is this build (cache-busting query), its script and stylesheet sit under the base path, and the stylesheet's font `url()` resolves. Workflow concurrency cancels superseded PR runs only, so a deploy on `main` is never cut off (review R3).
 - **L4.** A third job, `docker`, builds the images, runs `pnpm verify` in the container and serves the app (NFR-23, ADR-0009). It is not in the ruleset's required checks.
 - **Lint extras.** `@typescript-eslint/switch-exhaustiveness-check` (exhaustive switches over unions), `no-restricted-syntax` for default exports in `src/`, `no-restricted-globals` for network APIs in `src/` (NFR-16) and for `Number`, `parseFloat`, `parseInt` and `Math` in `src/domain/` (ADR-0005).
 - **L3 pre-push.** `.husky/pre-push` refuses any push that updates or deletes the remote `main`, and the L1 deny list blocks `git push` to `main`, `+refspec` force pushes and `git push --no-verify`. Both are client-side conveniences. The L5 ruleset (`.github/rulesets/main.json`, applied as ruleset 29314492) is what enforces it on GitHub.
