@@ -151,7 +151,7 @@ Each follows §4. The golden rows are the acceptance-table rows of the listed FR
 
 - **9. Docker.** Moved into Increment 0 at the author's request. Q-6 answered in [ADR-0009](adr/0009-docker-path.md): build on `ghcr.io/pnpm/pnpm`, serve with `nginx/nginx-unprivileged`. The `docker` CI job builds both images, runs `pnpm verify` in the container and serves the app (NFR-23).
 - **10. GitHub Pages.** `deploy` job in `ci.yml`: `needs: [verify, e2e]`, only on push to `main`. `base` comes from `VITE_BASE` set in CI only (`/<repo>/`), so local and Docker builds keep `/`. The README gets the live URL (NFR-24). **Prerequisite (author, before the merge; review R1):** Settings → Pages → Source = **GitHub Actions**. That setting creates the `github-pages` environment; without it `configure-pages` fails and `main` goes red. **Closing step (review R4):** after the first green `deploy` run, a small docs PR proposes the SPEC change-log row for D-22 → Accepted (citing the run) and sets this increment to `Done`.
-- **11. Submission.** README per SPEC §7.2, with a short "How AI was used" and a link to the GitHub repository. The README lists the full key map of FR-30, including `F9` for `±` (D-14; Increment 7 review R3). Author's decisions (SPEC v0.12): Q-7, no `.git/` in the ZIP; Q-8, `TRANSCRIPT.txt` is never committed and the README does not point into it; no packaging script: the author takes GitHub's ZIP of `main` and adds the transcript, the questionnaire and a cover letter (NFR-25 by inspection). Work through the §7.4 checklist.
+- **11. Submission.** README per SPEC §7.2, with a short "How AI was used" and a link to the GitHub repository. The README lists the full key map of FR-30, including `F9` for `±` (D-14; Increment 7 review R3). Author's decisions (SPEC v0.12): Q-7, no `.git/` in the ZIP; DL-3, §7.3 and Q-8 Withdrawn as out of the repository's scope; no packaging script: the author takes GitHub's ZIP of `main` and adds their own files (NFR-25 by inspection). Work through the §7.4 checklist.
 
 ## 6. Coverage of the spec by increment
 
@@ -192,4 +192,4 @@ Not scheduled and not detailed. Picked up only after Increment 11, with the auth
 | Q-2, Q-3, Q-4 | Closed (ADR-0005, ADR-0007, ADR-0002) | — |
 | Q-5 | Answered: public repo; Pages from Actions; `base` = `/<repo>/` | Increment 10 |
 | Q-6 | Answered in Increment 0 (ADR-0009) | Closed: D-21 Accepted after the `docker` CI job passed on PR #1 |
-| Q-7, Q-8 | Answered (SPEC v0.12): no `.git/` in the ZIP; transcript only in the ZIP, added by the author | Increment 11 |
+| Q-7, Q-8 | Q-7 answered (SPEC v0.12): no `.git/` in the ZIP. Q-8 Withdrawn: out of the repository's scope | Increment 11 |
