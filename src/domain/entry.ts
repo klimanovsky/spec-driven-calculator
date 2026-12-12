@@ -6,6 +6,11 @@ import type { Digit } from './keys.ts';
  */
 const MAX_DIGITS = 12;
 
+/** True when the text has no non-zero digit: `''`, `0`, `-0.`, `0.00`. */
+function isZeroText(entry: string): boolean {
+  return !/[1-9]/.test(entry);
+}
+
 /** Digits that count toward FR-7: not the sign, not the point, and not the leading 0 of `0.`. */
 function digitCount(entry: string): number {
   const unsigned = entry.startsWith('-') ? entry.slice(1) : entry;
@@ -31,7 +36,7 @@ export function appendPoint(entry: string): string {
  * keeps an ASCII `-`, which decimal.js parses; format.ts shows it as U+2212 (FR-29).
  */
 export function toggleSign(entry: string): string {
-  if (!/[1-9]/.test(entry)) return entry;
+  if (isZeroText(entry)) return entry;
   return entry.startsWith('-') ? entry.slice(1) : `-${entry}`;
 }
 
@@ -41,7 +46,11 @@ export function removeLast(entry: string): string {
   return left === '-' ? '' : left;
 }
 
-/** FR-8: the operand an entry becomes when an operator or `=` is pressed. */
+/**
+ * FR-8: the operand an entry becomes when an operator or `=` is pressed: no trailing point, and no
+ * minus sign on a value of zero.
+ */
 export function completeEntry(entry: string): string {
-  return entry.endsWith('.') ? entry.slice(0, -1) : entry;
+  const operand = entry.endsWith('.') ? entry.slice(0, -1) : entry;
+  return isZeroText(operand) ? operand.replace(/^-/, '') : operand;
 }
