@@ -1,6 +1,6 @@
-import { isEmpty, type Operand, type Term } from './evaluate.ts';
+import { type Expression, isEmpty, type Operand, type Term } from './evaluate.ts';
 import { formatEntry, formatResult } from './format.ts';
-import type { State } from './state.ts';
+import type { ErrorReason, State } from './state.ts';
 
 /** What the display shows (FR-26). ADR-0004 adds `status` and `activeOperator` in later increments. */
 export interface DisplayModel {
@@ -28,16 +28,28 @@ function expressionText(terms: readonly Term[], last: Operand): string {
   return [...termParts(terms), operandText(last)].join(' ');
 }
 
+/** FR-13, FR-23, FR-24: an evaluated expression followed by ` =`, for the secondary line. */
+function evaluatedText({ terms, last }: Expression): string {
+  return `${expressionText(terms, last)} =`;
+}
+
 /** FR-26 Editing: the expression so far, or 0 when it is empty. */
 function editingText(terms: readonly Term[], entry: Operand): string {
   if (!isEmpty(entry)) return expressionText(terms, entry);
   return terms.length === 0 ? '0' : termParts(terms).join(' ');
 }
 
+/** FR-23, FR-24: the error messages. A Record keyed by the union, so a new reason must get one. */
+const ERROR_MESSAGES: Readonly<Record<ErrorReason, string>> = {
+  'divide-by-zero': "Can't divide by zero",
+  'out-of-range': 'Out of range',
+};
+
 /**
  * The only place display strings are built (ADR-0004). FR-26: Editing shows the expression so far
  * (0 when it is empty) and an empty secondary line; Result shows the value (FR-28) and the
- * evaluated expression followed by ` =` (FR-13).
+ * evaluated expression followed by ` =` (FR-13); Error shows the message and the expression
+ * followed by ` =`.
  */
 export function view(state: State): DisplayModel {
   switch (state.kind) {
@@ -46,10 +58,12 @@ export function view(state: State): DisplayModel {
     case 'result':
       return {
         main: formatResult(state.value),
-        secondary:
-          state.expression === null
-            ? ''
-            : `${expressionText(state.expression.terms, state.expression.last)} =`,
+        secondary: state.expression === null ? '' : evaluatedText(state.expression),
+      };
+    case 'error':
+      return {
+        main: ERROR_MESSAGES[state.reason],
+        secondary: evaluatedText(state.expression),
       };
   }
 }

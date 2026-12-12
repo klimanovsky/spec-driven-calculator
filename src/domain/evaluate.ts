@@ -95,6 +95,17 @@ function step(pass: Pass, op: Operator, operand: Dec): Pass {
 }
 
 /**
+ * FR-23: true when any `÷` has a zero divisor, wherever it is in the expression. Checked before
+ * evaluating, so `Dec.div` never divides by zero.
+ */
+export function hasZeroDivisor({ terms, last }: Expression): boolean {
+  const divisors = terms.map((term, i) =>
+    term.op === '÷' ? (terms[i + 1]?.operand ?? last) : null,
+  );
+  return divisors.some((divisor) => divisor !== null && operandValue(divisor).isZero());
+}
+
+/**
  * Two passes (FR-2): fold each run of `×` `÷` into a product, then add and subtract the products,
  * both left to right. `+ − ×` are exact and `÷` keeps 20 significant digits (FR-3).
  */

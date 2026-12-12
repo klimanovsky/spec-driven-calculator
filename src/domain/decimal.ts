@@ -41,7 +41,7 @@ export class Dec {
     return new Dec(this.value.times(other.value));
   }
 
-  /** 20 significant digits, half-up (FR-3). Division by zero is FR-23 (Increment 6). */
+  /** 20 significant digits, half-up (FR-3). Never called with a zero divisor (FR-23, `hasZeroDivisor`). */
   div(other: Dec): Dec {
     return new Dec(new Exact(Division.div(this.value, other.value)));
   }
