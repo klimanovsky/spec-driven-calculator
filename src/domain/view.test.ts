@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Dec } from './decimal.ts';
+import { derived, typed } from './evaluate.ts';
 import { initialState, type State } from './state.ts';
 import { view } from './view.ts';
 
@@ -18,23 +19,42 @@ describe('view', () => {
   it('[FR-13][FR-26] a result shows the value on the main line and the expression with = on the secondary line', () => {
     const state = {
       kind: 'result',
-      expression: { terms: [{ operand: '1.50', op: '+' }], last: '1' },
+      expression: { terms: [{ operand: typed('1.50'), op: '+' }], last: '1' },
       value: Dec.parse('2.5'),
     } satisfies State;
     expect(view(state)).toEqual({ main: '2.5', secondary: '1.50 + 1 =' });
   });
 
   it.each<[string, State, string]>([
-    ['2 + 0.', { kind: 'editing', terms: [{ operand: '2', op: '+' }], entry: '0.' }, '2 + 0.'],
-    ['0 +', { kind: 'editing', terms: [{ operand: '0', op: '+' }], entry: '' }, '0 +'],
+    [
+      '2 + 0.',
+      { kind: 'editing', terms: [{ operand: typed('2'), op: '+' }], entry: '0.' },
+      '2 + 0.',
+    ],
+    ['0 +', { kind: 'editing', terms: [{ operand: typed('0'), op: '+' }], entry: '' }, '0 +'],
     [
       '1,234 − 5',
-      { kind: 'editing', terms: [{ operand: '1234', op: '−' }], entry: '5' },
+      { kind: 'editing', terms: [{ operand: typed('1234'), op: '−' }], entry: '5' },
       '1,234 − 5',
     ],
   ])(
     '[FR-26][FR-29] while editing, the main line shows the whole expression: %s',
     (_label, state, main) => {
+      expect(view(state)).toEqual({ main, secondary: '' });
+    },
+  );
+
+  it.each<[string, Dec, string]>([
+    ['a negative value has U+2212', Dec.parse('-3'), '−3 ×'],
+    ['the integer part is grouped', Dec.parse('12345.5'), '12,345.5 ×'],
+  ])(
+    '[FR-16][FR-28][FR-29] a result-derived operand is shown in the result format: %s',
+    (_label, value, main) => {
+      const state = {
+        kind: 'editing',
+        terms: [{ operand: derived(value), op: '×' }],
+        entry: '',
+      } satisfies State;
       expect(view(state)).toEqual({ main, secondary: '' });
     },
   );

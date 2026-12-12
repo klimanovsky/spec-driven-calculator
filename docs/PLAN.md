@@ -102,7 +102,7 @@ Details: [ADR-0003](adr/0003-layered-architecture.md), [ADR-0004](adr/0004-domai
 | 1 | `feat/01-number-entry` | Type a number and see it formatted | FR-5, FR-6, FR-7, FR-26 (Editing), FR-27; NFR-2 (digits, point) | Done |
 | 2 | `feat/02-add-subtract` | `+`, `−`, `=` with exact decimals | FR-1 (+ −), FR-3 (+ −), FR-8, FR-10, FR-11, FR-12, FR-13, FR-14, FR-26 (Result), FR-28 (fixed); NFR-2 (operators) | Done |
 | 3 | `feat/03-multiply-divide` | `×`, `÷`, precedence, rounding | FR-1, FR-2, FR-3 (÷), FR-4 | Done |
-| 4 | `feat/04-after-result` | Continue or restart after `=` | FR-15, FR-16, FR-17 (D-26) | Planned |
+| 4 | `feat/04-after-result` | Continue or restart after `=` | FR-15, FR-16, FR-17 (D-26) | Done |
 | 5 | `feat/05-sign-clear-backspace` | `±`, `AC`, `⌫` | FR-9, FR-18, FR-19, FR-20, FR-21, FR-22; NFR-2 (function keys) | Planned |
 | 6 | `feat/06-errors-and-ranges` | Division by zero, range, scientific notation | FR-23, FR-24, FR-25, FR-26 (Error), FR-28 (scientific); NFR-3 | Planned |
 | 7 | `feat/07-keyboard` | Physical keyboard | FR-30, FR-31, FR-32; NFR-20 (same path test) | Planned |

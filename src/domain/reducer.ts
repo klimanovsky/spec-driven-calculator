@@ -1,7 +1,7 @@
 import { appendDigit, appendPoint, completeEntry } from './entry.ts';
-import { evaluate } from './evaluate.ts';
+import { derived, evaluate, typed } from './evaluate.ts';
 import type { Key, Operator } from './keys.ts';
-import { type Editing, initialState, type State } from './state.ts';
+import { type Editing, initialState, type Result, type State } from './state.ts';
 
 /**
  * FR-10: complete the entry (FR-8) and append the operator. FR-11: after an operator, replace it.
@@ -11,12 +11,12 @@ function pressOperator(state: Editing, op: Operator): State {
   if (state.entry !== '') {
     return {
       ...state,
-      terms: [...state.terms, { operand: completeEntry(state.entry), op }],
+      terms: [...state.terms, { operand: typed(completeEntry(state.entry)), op }],
       entry: '',
     };
   }
   const last = state.terms.at(-1);
-  if (last === undefined) return { ...state, terms: [{ operand: '0', op }] };
+  if (last === undefined) return { ...state, terms: [{ operand: typed('0'), op }] };
   return { ...state, terms: [...state.terms.slice(0, -1), { ...last, op }] };
 }
 
@@ -57,6 +57,30 @@ function reduceEditing(state: Editing, key: Key): State {
 }
 
 /**
+ * SPEC §3.9, Result row. FR-15: a digit or point starts a new expression, as after AC. FR-16
+ * (D-26): an operator continues from the displayed, already rounded value. FR-17: = does nothing.
+ */
+function reduceResult(state: Result, key: Key): State {
+  switch (key.type) {
+    case 'digit':
+    case 'point':
+      return reduce(initialState, key);
+    case 'operator':
+      return { kind: 'editing', terms: [{ operand: derived(state.value), op: key.op }], entry: '' };
+    case 'equals':
+      return state;
+    case 'sign':
+      // FR-18 comes with Increment 5.
+      return state;
+    case 'backspace':
+      // FR-22: a result is not something the user typed (D-11).
+      return state;
+    case 'clear':
+      return initialState;
+  }
+}
+
+/**
  * The state machine `(state, key) → state` (ADR-0004, SPEC §3.9). Keys of later increments leave
  * the state unchanged (PLAN §5). Every case is listed, with no default (ADR-0004, amended).
  */
@@ -65,7 +89,6 @@ export function reduce(state: State, key: Key): State {
     case 'editing':
       return reduceEditing(state, key);
     case 'result':
-      // FR-15 … FR-18 and FR-22 come with Increments 4 and 5; only AC (FR-19) acts here now.
-      return key.type === 'clear' ? initialState : state;
+      return reduceResult(state, key);
   }
 }
